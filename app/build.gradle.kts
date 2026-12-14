@@ -328,12 +328,11 @@ if (!project.hasProperty("buildNative") && !project.hasProperty("skipNativeCheck
             ),
         )
     }
-    // 只在打包 APK/JAR 时校验：缺库或与 Kotlin 声明脱钩的 .so 不允许进产物，
-    // 但编译、单测等开发流程不再被陈旧的入库 .so 阻塞。
-    // 注意排除 AGP 的 package*Resources / package*Assets（资源打包，属于编译链路）。
+    // AGP 的单测也依赖 bundle*ClassesTo{Compile,Runtime}Jar，这两个中间产物不打包 JNI 库。
     tasks.matching { task ->
         val name = task.name
-        name.startsWith("assemble") || name.startsWith("bundle") ||
+        name.startsWith("assemble") ||
+            (name.startsWith("bundle") && !name.endsWith("ClassesToCompileJar") && !name.endsWith("ClassesToRuntimeJar")) ||
             (name.startsWith("package") && !name.contains("Resources") && !name.contains("Assets"))
     }.configureEach {
         dependsOn(checkNativeLibs)
