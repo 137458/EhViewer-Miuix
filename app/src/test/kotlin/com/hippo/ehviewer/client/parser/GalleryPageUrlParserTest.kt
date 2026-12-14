@@ -52,6 +52,16 @@ class GalleryPageUrlParserTest {
     }
 
     @Test
+    fun parse_zeroGid_isRejectedInStrictAndLooseModes() {
+        assertNull(GalleryPageUrlParser.parse("https://e-hentai.org/s/91ea4b6d89/0-1"))
+        assertNull(GalleryPageUrlParser.parse("91ea4b6d89/0-12", strict = false))
+        assertResult(
+            GalleryPageUrlParser.Result(1L, "91ea4b6d89", 0),
+            GalleryPageUrlParser.parse("91ea4b6d89/1-1", strict = false),
+        )
+    }
+
+    @Test
     fun parse_foreignHostInStrictMode_returnsNull() {
         assertNull(GalleryPageUrlParser.parse("https://evil.example/s/91ea4b6d89/901103-12"))
     }

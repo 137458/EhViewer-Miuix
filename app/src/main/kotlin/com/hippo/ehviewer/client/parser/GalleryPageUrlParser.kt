@@ -33,7 +33,8 @@ object GalleryPageUrlParser {
             // A ten character token followed by a non numeric or zero gid/page is not a page url;
             // report it as unparsable instead of throwing NumberFormatException.
             val pageIndex = page.toIntOrNull()?.minus(1)?.takeIf { it >= 0 } ?: return null
-            Result(gid.toLongOrNull() ?: return null, pToken, pageIndex)
+            val galleryId = gid.toLongOrNull()?.takeIf { it > 0 } ?: return null
+            Result(galleryId, pToken, pageIndex)
         }
     }
 
