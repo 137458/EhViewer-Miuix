@@ -1,4 +1,5 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
+import java.nio.file.Files
 import java.util.zip.ZipFile
 import org.gradle.api.tasks.PathSensitivity
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
@@ -96,6 +97,15 @@ kotlin {
                 implementation(kotlin("test"))
             }
         }
+    }
+}
+
+// 本地 HTTP 测试会写入和清空 Cookie。每次执行都要在加载桌面单例前隔离数据和代理设置。
+tasks.named<Test>("desktopTest") {
+    listOf("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy").forEach { environment(it, "") }
+    doFirst {
+        val root = Files.createTempDirectory(temporaryDir.toPath(), "ehviewer-")
+        (this as Test).systemProperty("ehviewer.data.dir", root.toString())
     }
 }
 

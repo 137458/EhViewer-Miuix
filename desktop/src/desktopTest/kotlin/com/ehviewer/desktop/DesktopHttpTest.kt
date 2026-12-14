@@ -4,18 +4,29 @@ import com.ehviewer.core.network.EhCookieStore
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import io.ktor.http.Url
+import java.io.File
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.nio.charset.Charset
 import java.nio.charset.StandardCharsets
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 class DesktopHttpTest {
+    @BeforeTest
+    fun checkTestDataDirectory() {
+        // 清空 Cookie 前先确认当前进程使用独立目录，避免从 IDE 单独运行时写入用户数据。
+        val root = assertNotNull(System.getProperty("ehviewer.data.dir")?.takeIf { it.isNotBlank() }, "请通过 desktopTest 运行网络测试")
+        assertEquals(File(root, "EhViewer"), DesktopDirs.dataRoot)
+        assertEquals(File(root, "EhViewer/cache"), DesktopDirs.cacheRoot)
+    }
+
     private fun withServer(handler: (HttpExchange) -> Unit, block: (String) -> Unit) {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
