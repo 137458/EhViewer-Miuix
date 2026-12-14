@@ -6,6 +6,7 @@ object GalleryDetailPageLinksParser {
     private val PATTERN_PAGE_LINK = Regex("href=\"([^\"]*/s/([0-9a-f]{10})/(\\d+)-(\\d+))(?:/)?\"")
 
     private val TRUSTED_HOSTS = setOf("e-hentai.org", "exhentai.org")
+    private val TRUSTED_SCHEMES = setOf("http", "https")
 
     data class PageLink(
         val page: Int,
@@ -26,8 +27,10 @@ object GalleryDetailPageLinksParser {
         .sortedBy { it.page }
         .toList()
 
-    // 只接受官方域（含子域）：主机名逐字比对，杜绝 evil.example/s/... 之类伪造链接进入阅读队列
+    // 只接受官方域（含子域）的 HTTP(S) 链接，杜绝伪造主机或非网页协议进入阅读队列
     private fun isTrustedUrl(url: String): Boolean {
+        val scheme = url.substringBefore("://", "").lowercase()
+        if (scheme !in TRUSTED_SCHEMES) return false
         val host = url.substringAfter("://", "")
             .substringBefore('/')
             .substringBefore('?')

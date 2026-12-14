@@ -48,6 +48,18 @@ class GalleryDetailPageLinksParserTest {
         assertEquals(listOf(3), GalleryDetailPageLinksParser.parse(body).map { it.page })
     }
 
+    @Test
+    fun parseRejectsNonHttpSchemesEvenWhenHostIsTrusted() {
+        val body = """
+            <a href="https://e-hentai.org/s/abc1234567/123456-1/">1</a>
+            <a href="http://exhentai.org/s/bbb2223333/123456-2/">2</a>
+            <a href="javascript://e-hentai.org/s/ccc3334444/123456-3/">3</a>
+            <a href="ftp://forums.e-hentai.org/s/ddd4445555/123456-4/">4</a>
+        """.trimIndent()
+
+        assertEquals(listOf(1, 2), GalleryDetailPageLinksParser.parse(body).map { it.page })
+    }
+
     // 页码必须为正：-0 或 0 会把阅读器导向不存在的页
     @Test
     fun parseRejectsNonPositivePageNumbers() {
