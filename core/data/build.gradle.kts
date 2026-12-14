@@ -47,3 +47,12 @@ dependencies {
 room {
     schemaDirectory("$projectDir/schemas")
 }
+
+tasks.named<Test>("desktopTest") {
+    // 切换到真实 JNI 库或重新构建 DLL 后，不能复用无原生库时的测试结果。
+    val dll = providers.environmentVariable("EHVIEWER_RUST_DLL").orNull
+    inputs.property("rustDllConfigured", !dll.isNullOrBlank())
+    if (!dll.isNullOrBlank()) {
+        inputs.file(dll).withPropertyName("rustDll")
+    }
+}

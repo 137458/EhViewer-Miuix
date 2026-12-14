@@ -7,15 +7,23 @@ import com.hippo.ehviewer.client.parser.rustGalleryBindingsAvailable
 import io.ktor.utils.io.core.toByteArray
 import java.nio.ByteBuffer
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 // Rust 原生列表解析绑定的冒烟验证：
-// dll 可用时，垃圾输入必须在 Rust 解析层失败（而非 JNI 符号缺失），
-// 以此证明符号绑定链路成立；无 dll 的环境（CI/Linux）跳过。
+// 有 DLL 时检查解析错误，无 DLL 时检查受控的加载错误。
 class GalleryListParserDesktopTest {
+    private fun assertParserFailure(thrown: IllegalStateException) {
+        if (rustGalleryBindingsAvailable || !System.getenv("EHVIEWER_RUST_DLL").isNullOrBlank()) {
+            assertEquals("Can't parse gallery list", thrown.message)
+        } else {
+            assertTrue(thrown.message.orEmpty().startsWith("Rust bindings unavailable:"))
+        }
+    }
+
     @Test
     fun nativeBindingResolvesAndRejectsGarbageInput() {
-        val dataDir = newIsolatedDataDir()
+        newIsolatedDataDir()
         try {
             // 构造 Direct ByteBuffer 模拟真实网络响应
             val bytes = "<html><body>not a gallery list</body></html>".toByteArray()
@@ -32,6 +40,7 @@ class GalleryListParserDesktopTest {
                 thrown is IllegalStateException,
                 "expected IllegalStateException but got: ${thrown::class.qualifiedName}: ${thrown.message}",
             )
+            assertParserFailure(thrown)
         } finally {
             clearIsolatedDataDir()
         }
@@ -39,7 +48,7 @@ class GalleryListParserDesktopTest {
 
     @Test
     fun nonDirectBufferIsAutoConvertedAndRejectsGarbageInput() {
-        val dataDir = newIsolatedDataDir()
+        newIsolatedDataDir()
         try {
             // 普通 Heap ByteBuffer
             val heapBuffer = ByteBuffer.wrap("<html><body>heap buffer test</body></html>".toByteArray())
@@ -53,6 +62,7 @@ class GalleryListParserDesktopTest {
                 thrown is IllegalStateException,
                 "expected IllegalStateException but got: ${thrown::class.qualifiedName}: ${thrown.message}",
             )
+            assertParserFailure(thrown)
         } finally {
             clearIsolatedDataDir()
         }
