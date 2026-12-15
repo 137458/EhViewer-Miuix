@@ -4,6 +4,8 @@ import com.ehviewer.core.i18n.MR
 import dev.icerock.moko.resources.desc.ResourceFormatted
 import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
@@ -16,10 +18,15 @@ object DesktopImageSaver {
     // Windows 非法字符 + 控制字符一并替换：文件名会被直接拼进目录，任何分隔符都可能改变落点
     private val ILLEGAL_NAME_CHARS = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
 
-    // 文件名单段长度上限：给 "（n）" 去重后缀与扩展名留余量（各文件系统上限多为 255 字节）
+    // 文件名单段长度上限：UTF-16 长度兼容 Windows，UTF-8 字节数兼容 Linux 等 255 字节上限，
+    // 并给 "(n)" 去重后缀留余量
     private const val MAX_FILE_NAME_LENGTH = 120
+    private const val MAX_FILE_NAME_BYTES = 240
 
     private const val TEMP_SUFFIX = ".tmp"
+
+    // 目标选择、临时文件写入与原子改名必须串行：否则并发保存同名图片会选中同一个目标，后写入者覆盖先写入者
+    private val saveLock = Mutex()
 
     private const val DEFAULT_SAVE_DIR_NAME = "Downloads/EhViewer"
 
@@ -51,11 +58,37 @@ object DesktopImageSaver {
         val ext = candidate.substringAfterLast('.', missingDelimiterValue = "")
         val safeBase = if (isWindowsReservedName(base)) "_$base" else base
         val withExt = if (ext.isEmpty() || base == candidate) safeBase else safeBase + "." + ext
-        if (withExt.length <= MAX_FILE_NAME_LENGTH) return withExt
+        if (withExt.length <= MAX_FILE_NAME_LENGTH && withExt.toByteArray(Charsets.UTF_8).size <= MAX_FILE_NAME_BYTES) return withExt
         // 截断保留扩展名：否则超长文件名落盘后没有可识别后缀
         val suffix = if (ext.isEmpty() || base == candidate) "" else ".$ext"
-        if (suffix.length >= MAX_FILE_NAME_LENGTH) return withExt.take(MAX_FILE_NAME_LENGTH)
-        return safeBase.take(MAX_FILE_NAME_LENGTH - suffix.length) + suffix
+        val maxBaseChars = MAX_FILE_NAME_LENGTH - suffix.length
+        val maxBaseBytes = MAX_FILE_NAME_BYTES - suffix.toByteArray(Charsets.UTF_8).size
+        if (suffix.isEmpty() || maxBaseChars <= 0 || maxBaseBytes <= 0) {
+            return withExt.takeWithinFileNameLimits(MAX_FILE_NAME_LENGTH, MAX_FILE_NAME_BYTES)
+        }
+        return safeBase.takeWithinFileNameLimits(maxBaseChars, maxBaseBytes) + suffix
+    }
+
+    // 按码点截断，避免把一个代理对拆成非法 UTF-16；同时不超过 UTF-8 字节预算
+    private fun String.takeWithinFileNameLimits(maxChars: Int, maxBytes: Int): String {
+        var end = 0
+        var chars = 0
+        var bytes = 0
+        while (end < length) {
+            val codePoint = codePointAt(end)
+            val charCount = Character.charCount(codePoint)
+            val byteCount = when {
+                codePoint <= 0x7F -> 1
+                codePoint <= 0x7FF -> 2
+                codePoint <= 0xFFFF -> 3
+                else -> 4
+            }
+            if (chars + charCount > maxChars || bytes + byteCount > maxBytes) break
+            end += charCount
+            chars += charCount
+            bytes += byteCount
+        }
+        return substring(0, end)
     }
 
     // 目标必须是 dir 下的单段文件名：拒绝分隔符、"." / ".."、非法字符与超长
@@ -123,11 +156,16 @@ object DesktopImageSaver {
         if (response.status !in 200..299 || response.bytes.isEmpty()) {
             throw java.io.IOException("HTTP ${response.status}")
         }
-        val target = uniqueTarget(saveDir(), fileNameForUrl(url, gid, page), fs)
+        saveBytes(response.bytes, saveDir(), fileNameForUrl(url, gid, page), fs)
+    }
+
+    // 把已下载的图片字节写入保存目录，返回实际落盘路径；网络抓取与文件写入分开便于验证并发与失败清理
+    internal suspend fun saveBytes(bytes: ByteArray, dir: Path, name: String, fs: FileSystem = FileSystem.SYSTEM): Path = saveLock.withLock {
+        val target = uniqueTarget(dir, name, fs)
         // 原子落盘：先写同目录 .tmp 再 rename，中断不会留下半截图片
         val temp = "$target$TEMP_SUFFIX".toPath()
         try {
-            fs.write(temp) { write(response.bytes) }
+            fs.write(temp) { write(bytes) }
             fs.atomicMove(temp, target)
         } catch (e: java.io.IOException) {
             runCatching { fs.delete(temp, mustExist = false) }

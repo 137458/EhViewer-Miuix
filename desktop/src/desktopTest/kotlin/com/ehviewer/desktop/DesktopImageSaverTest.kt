@@ -1,17 +1,28 @@
 package com.ehviewer.desktop
 
+import java.nio.charset.CodingErrorAction
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import okio.FileMetadata
 import okio.FileSystem
+import okio.ForwardingFileSystem
 import okio.Path.Companion.toPath
 
 class DesktopImageSaverTest {
     private fun tempDir(tag: String): okio.Path = Files.createTempDirectory("eh_saver_$tag").toFile().absolutePath.toPath()
 
-    private fun <T> withTempDir(tag: String, block: (okio.Path) -> T): T {
+    private inline fun <T> withTempDir(tag: String, block: (okio.Path) -> T): T {
         val dir = tempDir(tag)
         try {
             return block(dir)
@@ -69,6 +80,71 @@ class DesktopImageSaverTest {
         val sanitized = DesktopImageSaver.sanitizeFileName(longName)
         assertTrue(sanitized.length <= 160, "文件名应被截断，实际: $sanitized")
         assertTrue(sanitized.endsWith(".jpg"))
+    }
+
+    @Test
+    fun overlyLongUnicodeNamesStayWithinFileNameLimitsWithoutBrokenSurrogates() {
+        val emojiName = "😀".repeat(60) + ".webp"
+        val sanitizedEmoji = DesktopImageSaver.sanitizeFileName(emojiName)
+        assertTrue(sanitizedEmoji.endsWith(".webp"), "截断必须保留扩展名，实际: $sanitizedEmoji")
+        assertTrue(sanitizedEmoji.length <= 120, "UTF-16 长度必须受限，实际: ${sanitizedEmoji.length}")
+        val malformed = runCatching {
+            Charsets.UTF_8.newEncoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .encode(java.nio.CharBuffer.wrap(sanitizedEmoji))
+        }.exceptionOrNull()
+        assertNull(malformed, "截断不能拆开代理对，否则落盘会失败或产生替换字符")
+
+        val cjkName = "汉".repeat(200) + ".png"
+        val sanitizedCjk = DesktopImageSaver.sanitizeFileName(cjkName)
+        assertTrue(sanitizedCjk.endsWith(".png"), "截断必须保留扩展名，实际: $sanitizedCjk")
+        val byteLength = sanitizedCjk.toByteArray(Charsets.UTF_8).size
+        assertTrue(byteLength <= 255, "UTF-8 文件名不能超过常见文件系统的 255 字节上限，实际: $byteLength")
+        assertTrue(sanitizedCjk.length <= 120, "UTF-16 长度必须受限，实际: ${sanitizedCjk.length}")
+    }
+
+    @Test
+    fun concurrentSavesWithSameNameKeepEveryFileIntact() = runBlocking {
+        withTempDir("concurrent") { dir ->
+            val count = 8
+            val slowFs = SlowExistsFileSystem(FileSystem.SYSTEM, dir / "cover.jpg", delayMs = 150)
+            val payloads = (0 until count).map { index ->
+                ByteArray(2048) { offset -> ((index + 1) * 37 + offset).toByte() }
+            }
+            val results = withTimeout(15_000) {
+                coroutineScope {
+                    payloads.map { bytes ->
+                        async(Dispatchers.IO) {
+                            runCatching { DesktopImageSaver.saveBytes(bytes, dir, "cover.jpg", slowFs) }
+                        }
+                    }.awaitAll()
+                }
+            }
+            val failures = results.mapNotNull { it.exceptionOrNull() }
+            assertTrue(failures.isEmpty(), "并发保存不应因同名竞争失败: $failures")
+            val targets = results.map { it.getOrThrow() }
+            assertEquals(count, targets.toSet().size, "每次保存必须获得独立目标文件")
+            assertEquals(
+                (0 until count).map { if (it == 0) "cover.jpg" else "cover($it).jpg" }.toSet(),
+                targets.map { it.name }.toSet(),
+            )
+            targets.zip(payloads).forEach { (target, expected) ->
+                assertEquals(dir, target.parent)
+                assertContentEquals(expected, FileSystem.SYSTEM.read(target) { readByteArray() })
+            }
+        }
+    }
+
+    private class SlowExistsFileSystem(
+        delegate: FileSystem,
+        private val slowPath: okio.Path,
+        private val delayMs: Long,
+    ) : ForwardingFileSystem(delegate) {
+        override fun metadataOrNull(path: okio.Path): FileMetadata? {
+            if (path == slowPath) Thread.sleep(delayMs)
+            return super.metadataOrNull(path)
+        }
     }
 
     @Test
