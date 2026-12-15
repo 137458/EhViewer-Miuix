@@ -33,6 +33,27 @@ class AppUpdaterTest {
     }
 
     @Test
+    fun `compareVersions compares numeric base segments beyond Int range by value`() {
+        val larger = AppUpdater.compareVersions("1.10000000000.0", "1.9999999999.0")
+        assertTrue(larger > 0, "10000000000 must be greater than 9999999999, sign=$larger")
+        val smaller = AppUpdater.compareVersions("1.9999999999.0", "1.10000000000.0")
+        assertTrue(smaller < 0, "9999999999 must be less than 10000000000, sign=$smaller")
+        val beyondInt = AppUpdater.compareVersions("1.2147483648", "1.5")
+        assertTrue(beyondInt > 0, "2147483648 must be greater than 5, sign=$beyondInt")
+        val belowInt = AppUpdater.compareVersions("1.5", "1.2147483648")
+        assertTrue(belowInt < 0, "5 must be less than 2147483648, sign=$belowInt")
+        val padded = AppUpdater.compareVersions("1.00000000000000000001", "1.1")
+        assertEquals(0, padded, "leading zeros must not change the numeric value")
+    }
+
+    @Test
+    fun `compareVersions keeps missing numeric segments as zero`() {
+        assertEquals(0, AppUpdater.compareVersions("1.16", "1.16.0"))
+        assertTrue(AppUpdater.compareVersions("1.16.1", "1.16") > 0)
+        assertTrue(AppUpdater.compareVersions("1.16", "1.16.1") < 0)
+    }
+
+    @Test
     fun `only https github hosts are accepted as update source`() {
         assertTrue(AppUpdater.isAllowedUpdateUrl("https://github.com/o/r/releases/download/v1/app.apk"))
         assertTrue(AppUpdater.isAllowedUpdateUrl("https://api.github.com/repos/o/r/actions/artifacts/1/zip"))

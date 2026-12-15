@@ -152,12 +152,15 @@ object AppUpdater {
         for (i in 0 until maxLen) {
             val seg1 = segs1.getOrElse(i) { "" }
             val seg2 = segs2.getOrElse(i) { "" }
-            val num1 = seg1.toIntOrNull()
-            val num2 = seg2.toIntOrNull()
+            val digits1 = seg1.isNotEmpty() && seg1.all { it in '0'..'9' }
+            val digits2 = seg2.isNotEmpty() && seg2.all { it in '0'..'9' }
             val cmp = when {
-                num1 != null && num2 != null -> num1.compareTo(num2)
-                num1 != null -> if (seg2.isEmpty()) num1.compareTo(0) else 1
-                num2 != null -> if (seg1.isEmpty()) 0.compareTo(num2) else -1
+                // 不转 Int：长构建号/日期版本可能超过 Int.MAX_VALUE，溢出后会被误当非数字按字典序比较
+                digits1 && digits2 -> compareNumericSegment(seg1, seg2)
+                digits1 && seg2.isEmpty() -> compareNumericSegment(seg1, "0")
+                seg1.isEmpty() && digits2 -> compareNumericSegment("0", seg2)
+                digits1 -> 1
+                digits2 -> -1
                 else -> seg1.compareTo(seg2, ignoreCase = true)
             }
             if (cmp != 0) {
@@ -169,6 +172,13 @@ object AppUpdater {
         if (pre1.isEmpty() && pre2.isNotEmpty()) return 1
         if (pre1.isNotEmpty() && pre2.isEmpty()) return -1
         return comparePrerelease(pre1, pre2)
+    }
+
+    // 非负十进制数字段按数值比较：先去前导零，再比位数与字典序，不限制位数
+    private fun compareNumericSegment(a: String, b: String): Int {
+        val digitsA = a.trimStart('0')
+        val digitsB = b.trimStart('0')
+        return digitsA.length.compareTo(digitsB.length).takeIf { it != 0 } ?: digitsA.compareTo(digitsB)
     }
 
     // 预发布标识必须按标识逐个比较，且数字标识按数值比：直接比字符串会把 beta10 排在 beta2 前面
