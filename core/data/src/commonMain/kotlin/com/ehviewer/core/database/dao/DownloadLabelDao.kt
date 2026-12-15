@@ -15,8 +15,10 @@ interface DownloadLabelDao {
     @Query("SELECT * FROM DOWNLOAD_LABELS ORDER BY POSITION LIMIT :limit OFFSET :offset")
     suspend fun list(offset: Int, limit: Int): List<DownloadLabel>
 
-    @Query("SELECT LABEL FROM DOWNLOAD_LABELS WHERE LABEL LIKE :pattern ORDER BY POSITION LIMIT :limit")
-    suspend fun search(pattern: String, limit: Int): List<String>
+    @Query("SELECT LABEL FROM DOWNLOAD_LABELS WHERE LABEL LIKE :pattern ESCAPE '\\' ORDER BY POSITION LIMIT :limit")
+    suspend fun searchLike(pattern: String, limit: Int): List<String>
+
+    suspend fun search(keyword: String, limit: Int): List<String> = searchLike("%" + escapeLikeLiteral(keyword) + "%", limit)
 
     @Query("UPDATE DOWNLOAD_LABELS SET POSITION = POSITION - 1 WHERE POSITION > :position")
     suspend fun fill(position: Int)
