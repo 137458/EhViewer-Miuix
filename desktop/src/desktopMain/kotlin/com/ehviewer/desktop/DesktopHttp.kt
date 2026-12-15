@@ -1,6 +1,7 @@
 package com.ehviewer.desktop
 
 import com.ehviewer.core.network.EhCookieStore
+import io.ktor.http.ContentType
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -100,7 +101,10 @@ internal fun resolveRedirectUrl(currentUrl: String, location: String): String? {
 // Content-Type 里的 charset 优先，缺失/无法识别时按 UTF-8（e-hentai 全站 UTF-8；
 // 旧实现用平台默认字符集，在 GBK 等非 UTF-8 默认的 Windows 上会把页面解成乱码）
 internal fun charsetOf(contentType: String?): Charset {
-    val name = contentType?.substringAfter("charset=", "")?.substringBefore(';')?.trim()?.trim('"')
+    // 按 Content-Type 语法解析参数，参数名大小写不敏感，也不会把其他参数值里的 "charset=" 误当字符集。
+    val name = contentType?.let { runCatching { ContentType.parse(it).parameter("charset") }.getOrNull() }
+        ?.trim()
+        ?.trim('"')
     if (name.isNullOrEmpty()) return Charsets.UTF_8
     return try {
         Charset.forName(name)

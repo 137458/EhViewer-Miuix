@@ -52,6 +52,7 @@ object DesktopGalleryHydrator {
     ): Result<com.ehviewer.core.database.client.VoteCommentRequest.Result> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         runCatching {
             val response = post(GDATA_URL, com.ehviewer.core.database.client.VoteCommentRequest.json(apiUid, apiKey, gid, token, commentId, vote))
+            if (response.status !in 200..299) error("HTTP ${response.status}")
             com.ehviewer.core.database.client.VoteCommentRequest.parseResult(response.body)
                 ?: error("HTTP ${response.status}")
         }

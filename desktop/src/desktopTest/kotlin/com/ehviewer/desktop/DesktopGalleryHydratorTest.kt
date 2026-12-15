@@ -144,4 +144,23 @@ class DesktopGalleryHydratorTest {
         )
         assertTrue(result.isFailure)
     }
+
+    @Test
+    fun voteComment_non2xxWithParseableJson_returnsFailure() = kotlinx.coroutines.runBlocking {
+        listOf(302, 503).forEach { status ->
+            val result = DesktopGalleryHydrator.voteComment(
+                apiUid = 12345L,
+                apiKey = "secretkey",
+                gid = 778899L,
+                token = "abcdef",
+                commentId = 999L,
+                vote = 1,
+                post = { _, _ ->
+                    DesktopResponse(status, """{"comment_id":999,"comment_score":15,"comment_vote":1}""")
+                },
+            )
+            assertTrue(result.isFailure, "HTTP $status 即使响应体可解析也不能当作投票成功")
+            assertEquals("HTTP $status", result.exceptionOrNull()?.message)
+        }
+    }
 }

@@ -186,6 +186,13 @@ class DesktopHttpTest {
         assertEquals(Charset.forName("UTF-8"), charsetOf("application/json; charset=\"utf-8\"; x=1"))
         // 非法字符集名回落 UTF-8，不抛异常
         assertEquals(StandardCharsets.UTF_8, charsetOf("text/html; charset=not-a-charset"))
+        // 参数名大小写不敏感，允许等号两侧空白与带引号值
+        assertEquals(Charset.forName("GBK"), charsetOf("text/html; CHARSET=GBK"))
+        assertEquals(Charset.forName("GBK"), charsetOf("text/html; Charset = gbk; x=1"))
+        assertEquals(Charset.forName("GBK"), charsetOf("text/html; x=1; charset=\"GBK\"; y=2"))
+        // 其他参数值里出现 charset 字样不算顶层 charset 参数
+        assertEquals(StandardCharsets.UTF_8, charsetOf("text/html; note=\"x; charset=GBK\""))
+        assertEquals(Charset.forName("GBK"), charsetOf("text/html; note=\"x; charset=UTF-8\"; charset=GBK"))
     }
 
     @Test
