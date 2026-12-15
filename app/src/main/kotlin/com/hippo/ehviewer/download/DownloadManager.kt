@@ -74,7 +74,7 @@ import okio.Path
 import okio.Path.Companion.toOkioPath
 import okio.Path.Companion.toPath
 
-object DownloadManager : OnSpiderListener, CoroutineScope {
+object DownloadManager : CoroutineScope {
     override val coroutineContext = Dispatchers.IO + Job()
 
     // All download info list
@@ -102,7 +102,15 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
     // onPageDownload 是每 chunk 都会走的热路径：只投递样本，由单个消费者协程提交给 mSpeedReminder
     private val speedUpdates = Channel<SpeedUpdate>(Channel.UNLIMITED)
 
+    private class DownloadSession(
+        val info: DownloadInfo,
+        val spider: SpiderQueen?,
+    ) {
+        var listener: OnSpiderListener? = null
+    }
+
     private class SpeedUpdate(
+        val session: DownloadSession,
         val index: Int,
         val contentLength: Long,
         val receivedSize: Long,
@@ -111,7 +119,7 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
 
     private var mDownloadListener: DownloadListener? = null
     private var mCurrentTask: DownloadInfo? = null
-    private var mCurrentSpider: SpiderQueen? = null
+    private var mCurrentSession: DownloadSession? = null
 
     private val mutableNotifyFlow = MutableSharedFlow<DownloadInfo>(extraBufferCapacity = 1)
     val notifyFlow = mutableNotifyFlow.asSharedFlow()
@@ -136,7 +144,16 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
         }
         launch {
             for (update in speedUpdates) {
-                mSpeedReminder.onDownload(update.index, update.contentLength, update.receivedSize, update.bytesRead)
+                mutex.withLock {
+                    if (isCurrentSession(update.session)) {
+                        mSpeedReminder.onDownload(
+                            update.index,
+                            update.contentLength,
+                            update.receivedSize,
+                            update.bytesRead,
+                        )
+                    }
+                }
             }
         }
     }
@@ -179,10 +196,13 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
             if (!mWaitList.isEmpty()) {
                 val info = mWaitList.removeFirst()
                 mCurrentTask = info
+                if (info.archiveFile != null) {
+                    val session = DownloadSession(info, spider = null)
+                    mCurrentSession = session
+                    launch { finishDownload(session, info.pages, info.pages, info.pages, failed = false) }
+                    return@withLock
+                }
                 with(info) {
-                    archiveFile?.let {
-                        return onFinish(pages, pages, pages, failed = false)
-                    }
                     state = DownloadInfo.STATE_DOWNLOAD
                     speed = -1
                     remaining = -1
@@ -192,12 +212,15 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
                     legacy = -1
                 }
                 val spider = SpiderQueen.obtainSpiderQueen(info, SpiderQueen.MODE_DOWNLOAD)
-                mCurrentSpider = spider
-                spider.addOnSpiderListener(this)
+                val session = DownloadSession(info, spider)
+                val spiderListener = createSpiderListener(session)
+                session.listener = spiderListener
+                mCurrentSession = session
+                spider.addOnSpiderListener(spiderListener)
                 // Update in DB
                 EhDB.putDownloadInfo(info)
                 // Start speed count
-                mSpeedReminder.start()
+                mSpeedReminder.start(session)
                 // Notify start downloading
                 mDownloadListener?.onStart(info)
                 // Notify state update
@@ -390,21 +413,25 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
 
     suspend fun stopAllDownload() {
         mutex.withLock {
-            // Stop all in wait list
-            for (info in mWaitList) {
-                info.state = DownloadInfo.STATE_NONE
-                // Update in DB
-                EhDB.putDownloadInfo(info)
-
-                // Notify
-                mutableNotifyFlow.emit(info)
-            }
-            mWaitList.clear()
-
-            // Stop current
-            val info = stopCurrentDownloadInternalLocked()
-            info?.let { mutableNotifyFlow.emit(it) }
+            stopAllDownloadLocked()
         }
+    }
+
+    private suspend fun stopAllDownloadLocked() {
+        // Stop all in wait list
+        for (info in mWaitList) {
+            info.state = DownloadInfo.STATE_NONE
+            // Update in DB
+            EhDB.putDownloadInfo(info)
+
+            // Notify
+            mutableNotifyFlow.emit(info)
+        }
+        mWaitList.clear()
+
+        // Stop current
+        val info = stopCurrentDownloadInternalLocked()
+        info?.let { mutableNotifyFlow.emit(it) }
     }
 
     suspend fun deleteDownload(gid: Long, deleteFiles: Boolean = false) {
@@ -492,12 +519,12 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
     // Update mDownloadListener
     private suspend fun stopCurrentDownloadInternalLocked(): DownloadInfo? {
         val info = mCurrentTask
-        val spider = mCurrentSpider
+        val session = mCurrentSession
+        mCurrentSession = null
         // Release spider
-        if (spider != null) {
-            mCurrentSpider = null
-            spider.removeOnSpiderListener(this@DownloadManager)
-            SpiderQueen.releaseSpiderQueen(spider, SpiderQueen.MODE_DOWNLOAD)
+        if (session?.spider != null) {
+            session.listener?.let(session.spider::removeOnSpiderListener)
+            SpiderQueen.releaseSpiderQueen(session.spider, SpiderQueen.MODE_DOWNLOAD)
         }
         mCurrentTask = null
         // Stop speed reminder
@@ -667,90 +694,109 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
     val isIdle: Boolean
         get() = mCurrentTask == null && mWaitList.isEmpty()
 
-    override fun onGetPages(pages: Int) {
-        launch {
-            mCurrentTask?.let { info ->
-                info.total = pages
-                mutableNotifyFlow.emit(info)
-            } ?: logcat(TAG, LogPriority.ERROR) { "Current task is null, but it should not be" }
-        }
-    }
+    private fun isCurrentSession(session: DownloadSession) = runIfCurrentDownloadSession(mCurrentSession, session) {}
 
-    override fun onFatal(error: FatalException) {
-        launch {
-            mDownloadListener?.onFatal(error)
-            stopAllDownload()
-        }
-    }
-
-    override fun onPageDownload(
-        index: Int,
-        contentLength: Long,
-        receivedSize: Long,
-        bytesRead: Int,
-    ) {
-        speedUpdates.trySend(SpeedUpdate(index, contentLength, receivedSize, bytesRead))
-    }
-
-    override fun onPageSuccess(index: Int, finished: Int, downloaded: Int, total: Int) {
-        launch {
-            mSpeedReminder.onDone(index)
-            mCurrentTask?.let { info ->
-                info.finished = finished
-                info.downloaded = downloaded
-                info.total = total
-                mDownloadListener?.onDownload(info)
-                mutableNotifyFlow.emit(info)
-            } ?: logcat(TAG, LogPriority.ERROR) { "Current task is null, but it should not be" }
-        }
-    }
-
-    override fun onPageFailure(
-        index: Int,
-        error: String?,
-        finished: Int,
-        downloaded: Int,
-        total: Int,
-    ) {
-        launch {
-            mSpeedReminder.onDone(index)
-            mCurrentTask?.let { info ->
-                info.finished = finished
-                info.downloaded = downloaded
-                info.total = total
-                mutableNotifyFlow.emit(info)
-            } ?: logcat(TAG, LogPriority.ERROR) { "Current task is null, but it should not be" }
-        }
-    }
-
-    override fun onFinish(finished: Int, downloaded: Int, total: Int, failed: Boolean) {
-        launch {
-            var finishedInfo: DownloadInfo? = null
-            mutex.withLock {
-                mSpeedReminder.onFinish()
-                mCurrentSpider?.let { spider ->
-                    mCurrentSpider = null
-                    spider.removeOnSpiderListener(DownloadManager)
-                    SpiderQueen.releaseSpiderQueen(spider, SpiderQueen.MODE_DOWNLOAD)
+    private fun createSpiderListener(session: DownloadSession) = object : OnSpiderListener {
+        override fun onGetPages(pages: Int) {
+            launch {
+                mutex.withLock {
+                    if (!isCurrentSession(session)) return@withLock
+                    session.info.total = pages
+                    mutableNotifyFlow.emit(session.info)
                 }
-                mCurrentTask?.let { info ->
-                    mCurrentTask = null
-                    mSpeedReminder.stop()
+            }
+        }
+
+        override fun onFatal(error: FatalException) {
+            launch {
+                mutex.withLock {
+                    if (!isCurrentSession(session)) return@withLock
+                    mDownloadListener?.onFatal(error)
+                    stopAllDownloadLocked()
+                }
+            }
+        }
+
+        override fun onPageDownload(
+            index: Int,
+            contentLength: Long,
+            receivedSize: Long,
+            bytesRead: Int,
+        ) {
+            speedUpdates.trySend(SpeedUpdate(session, index, contentLength, receivedSize, bytesRead))
+        }
+
+        override fun onPageSuccess(index: Int, finished: Int, downloaded: Int, total: Int) {
+            launch {
+                mutex.withLock {
+                    if (!isCurrentSession(session)) return@withLock
+                    mSpeedReminder.onDone(index)
+                    val info = session.info
                     info.finished = finished
                     info.downloaded = downloaded
                     info.total = total
-                    info.legacy = total - finished
-                    info.state = if (failed) DownloadInfo.STATE_FAILED else DownloadInfo.STATE_FINISH
-                    EhDB.putDownloadInfo(info)
-                    finishedInfo = info
-                } ?: logcat(TAG, LogPriority.ERROR) { "Current task is null, but it should not be" }
+                    mDownloadListener?.onDownload(info)
+                    mutableNotifyFlow.emit(info)
+                }
             }
-            finishedInfo?.let { info ->
-                mDownloadListener?.onFinish(info)
-                mutableNotifyFlow.emit(info)
-                // 只有真的结束了一个任务才推进等待队列
-                ensureDownload()
+        }
+
+        override fun onPageFailure(
+            index: Int,
+            error: String?,
+            finished: Int,
+            downloaded: Int,
+            total: Int,
+        ) {
+            launch {
+                mutex.withLock {
+                    if (!isCurrentSession(session)) return@withLock
+                    mSpeedReminder.onDone(index)
+                    val info = session.info
+                    info.finished = finished
+                    info.downloaded = downloaded
+                    info.total = total
+                    mutableNotifyFlow.emit(info)
+                }
             }
+        }
+
+        override fun onFinish(finished: Int, downloaded: Int, total: Int, failed: Boolean) {
+            launch { finishDownload(session, finished, downloaded, total, failed) }
+        }
+    }
+
+    private suspend fun finishDownload(
+        session: DownloadSession,
+        finished: Int,
+        downloaded: Int,
+        total: Int,
+        failed: Boolean,
+    ) {
+        val finishedInfo = mutex.withLock {
+            if (!isCurrentSession(session)) return@withLock null
+            mSpeedReminder.onFinish()
+            session.spider?.let { spider ->
+                session.listener?.let(spider::removeOnSpiderListener)
+                SpiderQueen.releaseSpiderQueen(spider, SpiderQueen.MODE_DOWNLOAD)
+            }
+            mCurrentSession = null
+            mCurrentTask = null
+            mSpeedReminder.stop()
+            val info = session.info.apply {
+                this.finished = finished
+                this.downloaded = downloaded
+                this.total = total
+                legacy = total - finished
+                state = if (failed) DownloadInfo.STATE_FAILED else DownloadInfo.STATE_FINISH
+            }
+            EhDB.putDownloadInfo(info)
+            info
+        }
+        finishedInfo?.let { info ->
+            mDownloadListener?.onFinish(info)
+            mutableNotifyFlow.emit(info)
+            ensureDownload()
         }
     }
 
@@ -785,19 +831,19 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
         private val contentLengthMap = SparseLongArray()
         private val receivedSizeMap = SparseLongArray()
         private val tracker = SpeedTracker()
-        private val mutex = Mutex()
+        private val mapsMutex = Mutex()
         private var currentJob: Job? = null
-        fun start() {
+        fun start(session: DownloadSession) {
             if (currentJob == null) {
                 currentJob = launch {
-                    tracker.speedFlow().collect(::updateSpeed)
+                    tracker.speedFlow().collect { speed -> updateSpeed(session, speed) }
                 }
             }
         }
 
         suspend fun stop() {
             tracker.reset()
-            mutex.withLock {
+            mapsMutex.withLock {
                 contentLengthMap.clear()
                 receivedSizeMap.clear()
             }
@@ -806,7 +852,7 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
         }
 
         suspend fun onDownload(index: Int, contentLength: Long, receivedSize: Long, bytesRead: Int) {
-            mutex.withLock {
+            mapsMutex.withLock {
                 contentLengthMap.put(index, contentLength)
                 receivedSizeMap.put(index, receivedSize)
             }
@@ -814,21 +860,23 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
         }
 
         suspend fun onDone(index: Int) {
-            mutex.withLock {
+            mapsMutex.withLock {
                 contentLengthMap.delete(index)
                 receivedSizeMap.delete(index)
             }
         }
 
         suspend fun onFinish() {
-            mutex.withLock {
+            mapsMutex.withLock {
                 contentLengthMap.clear()
                 receivedSizeMap.clear()
             }
         }
 
-        private suspend fun updateSpeed(speed: Long) {
-            mCurrentTask?.let { info ->
+        private suspend fun updateSpeed(session: DownloadSession, speed: Long) {
+            mutex.withLock {
+                if (!isCurrentSession(session)) return@withLock
+                val info = session.info
                 info.speed = speed
 
                 // Calculate remaining
@@ -840,7 +888,7 @@ object DownloadManager : OnSpiderListener, CoroutineScope {
                     var downloadingCount = 0
                     var downloadingContentLengthSum = 0L
                     var totalSize = 0L
-                    mutex.withLock {
+                    mapsMutex.withLock {
                         for (i in 0..<contentLengthMap.size) {
                             val contentLength = contentLengthMap.valueAt(i)
                             val receivedSize = receivedSizeMap.valueAt(i)
