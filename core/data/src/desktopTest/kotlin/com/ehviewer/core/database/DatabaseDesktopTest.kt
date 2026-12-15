@@ -3,10 +3,16 @@ package com.ehviewer.core.database
 import com.ehviewer.core.database.model.GalleryEntity
 import com.ehviewer.core.database.model.HistoryInfo
 import com.ehviewer.core.database.model.LocalFavoriteInfo
+import com.ehviewer.core.database.model.ProgressInfo
 import com.ehviewer.core.database.model.QuickSearch
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -181,6 +187,94 @@ class DatabaseDesktopTest {
                     db.historyDao().upsert(HistoryInfo(gid, newer))
                     val updated = db.historyDao().listTimesFlow().first()
                     assertEquals(newer, updated.single { it.gid == gid }.time)
+                }
+            }
+        } finally {
+            runCatching { db.close() }
+            runCatching { File(path).delete() }
+        }
+    }
+
+    @Test
+    fun progressUpsertIsIgnoredForMissingGalleryAndUpdatesExistingGallery() {
+        val path = (FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "ehviewer_progress_${System.currentTimeMillis()}.db").toString()
+        val db = roomDb<EhDatabase>(path)
+        try {
+            runBlocking {
+                withTimeout(10_000) {
+                    val missingGid = 77777L
+                    db.progressDao().upsert(ProgressInfo(missingGid, 3))
+                    assertEquals(0, db.progressDao().list().size)
+
+                    val gallery = GalleryEntity(
+                        gid = missingGid,
+                        token = "progress1",
+                        title = "Progress",
+                        titleJpn = null,
+                        thumbKey = null,
+                        category = 2,
+                        posted = null,
+                        uploader = null,
+                        rating = 0.0f,
+                        simpleTags = null,
+                        pages = 10,
+                        simpleLanguage = null,
+                        favoriteSlot = -1,
+                    )
+                    db.galleryDao().upsert(gallery)
+                    db.progressDao().upsert(ProgressInfo(missingGid, 3))
+                    assertEquals(3, db.progressDao().getPage(missingGid))
+
+                    db.progressDao().upsert(ProgressInfo(missingGid, 8))
+                    assertEquals(8, db.progressDao().getPage(missingGid))
+                }
+            }
+        } finally {
+            runCatching { db.close() }
+            runCatching { File(path).delete() }
+        }
+    }
+
+    @Test
+    fun progressUpsertRacingWithGalleryDeletionNeverLeavesOrphanProgress() {
+        val path = (FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "ehviewer_progress_race_${System.currentTimeMillis()}.db").toString()
+        val db = roomDb<EhDatabase>(path)
+        try {
+            runBlocking {
+                withTimeout(10_000) {
+                    val gid = 88888L
+                    val gallery = GalleryEntity(
+                        gid = gid,
+                        token = "race1234",
+                        title = "Progress race",
+                        titleJpn = null,
+                        thumbKey = null,
+                        category = 2,
+                        posted = null,
+                        uploader = null,
+                        rating = 0.0f,
+                        simpleTags = null,
+                        pages = 10,
+                        simpleLanguage = null,
+                        favoriteSlot = -1,
+                    )
+
+                    repeat(25) { page ->
+                        db.galleryDao().upsert(gallery)
+                        val failures = coroutineScope {
+                            listOf(
+                                async(Dispatchers.Default) {
+                                    runCatching { db.progressDao().upsert(ProgressInfo(gid, page)) }
+                                },
+                                async(Dispatchers.Default) {
+                                    runCatching { db.galleryDao().deleteByKey(gid) }
+                                },
+                            ).awaitAll().mapNotNull { it.exceptionOrNull() }
+                        }
+                        assertTrue(failures.isEmpty(), "concurrent write failed: $failures")
+                        val galleryIds = db.galleryDao().list().map { it.gid }.toSet()
+                        assertTrue(db.progressDao().list().all { it.gid in galleryIds })
+                    }
                 }
             }
         } finally {

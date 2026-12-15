@@ -4,7 +4,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Upsert
 import com.ehviewer.core.database.model.ProgressInfo
 import kotlinx.coroutines.flow.Flow
 
@@ -22,8 +21,16 @@ interface ProgressDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertOrIgnore(progress: List<ProgressInfo>)
 
-    @Upsert
-    suspend fun upsert(progress: ProgressInfo)
+    suspend fun upsert(progress: ProgressInfo) = upsertIfGalleryExists(progress.gid, progress.page)
+
+    @Query(
+        """
+        INSERT OR REPLACE INTO PROGRESS (GID, PAGE)
+        SELECT :gid, :page
+        WHERE EXISTS (SELECT 1 FROM GALLERIES WHERE GID = :gid)
+        """,
+    )
+    suspend fun upsertIfGalleryExists(gid: Long, page: Int)
 
     @Query("DELETE FROM PROGRESS")
     suspend fun deleteAll()
