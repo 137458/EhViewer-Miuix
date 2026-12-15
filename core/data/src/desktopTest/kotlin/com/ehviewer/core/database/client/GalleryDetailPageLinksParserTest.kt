@@ -78,6 +78,19 @@ class GalleryDetailPageLinksParserTest {
         assertTrue(GalleryDetailPageLinksParser.parse(body, expectedGid = 654321L).isEmpty())
     }
 
+    // 主机白名单必须依据真实 authority 判断：userinfo 里出现官方域名不能把请求引到第三方主机
+    @Test
+    fun parseRejectsOfficialHostOnlyInUserInfo() {
+        val body = """
+            <a href="https://e-hentai.org:443@evil.example/s/abc1234567/123456-1/">1</a>
+            <a href="https://exhentai.org:443@evil.example/s/def4567890/123456-2/">2</a>
+            <a href="https://user@e-hentai.org/s/bbb2223333/123456-3/">3</a>
+            <a href="https://e-hentai.org/s/ccc3334444/123456-4/">4</a>
+        """.trimIndent()
+
+        assertEquals(listOf(4), GalleryDetailPageLinksParser.parse(body).map { it.page })
+    }
+
     @Test
     fun parseEmptyOrNoLinksReturnsEmpty() {
         assertTrue(GalleryDetailPageLinksParser.parse("").isEmpty())
