@@ -126,7 +126,9 @@ Kotlin Multiplatform と Jetpack Compose を基盤とし、`top.yukonga.miuix.km
 java -jar desktop/build/libs/desktop-all.jar
 ```
 
-デスクトップ版のギャラリー一覧解析は Rust JNI ライブラリ `ehviewer_rust` に依存します（ソースは `app/src/main/rust`、デスクトップ向けシンボルは `jvm` feature で有効化）。この dll はリポジトリに含まれないため、事前にビルドして `desktop/src/desktopMain/resources/native/` に配置するか（`./gradlew :desktop:copyRustDll` で `app/src/main/rust/target-desk/` からコピーできます）、システムプロパティまたは環境変数 `EHVIEWER_RUST_DLL` で dll のパスを指定してください。存在しない場合、一覧解析は `Rust bindings unavailable` で失敗します。この dll のクロスコンパイルには `x86_64-pc-windows-gnu` ターゲットをツールチェーンに追加する必要があります（`rust-toolchain.toml` は Android ターゲットのみを宣言しています）。ファット jar をビルドした後は追加のツールチェーンは不要です。
+デスクトップ版でギャラリー一覧と詳細を解析するには Rust JNI ライブラリ `ehviewer_rust` が必要です。Windows x64 では `app/src/main/rust` を `jvm` feature と `x86_64-pc-windows-gnu` ターゲットでビルドします。DLL はリポジトリに含まれていません。
+
+`:desktop:run` と `:desktop:desktopFatJar` は `:desktop:copyRustDll` を自動で実行します。`app/src/main/rust/target-desk/x86_64-pc-windows-gnu/release/ehviewer_rust.dll` を優先し、見つからない場合は手動で配置した `desktop/src/desktopMain/resources/native/ehviewer_rust.dll` を使用します。コピー先は `desktop/build/generated/rustDll/` で、手動で配置した DLL は上書きしません。実行時にはシステムプロパティまたは環境変数 `EHVIEWER_RUST_DLL` で DLL の絶対パスを指定できます。
 
 ### インストールと設定のアドバイス
 

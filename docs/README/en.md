@@ -126,7 +126,9 @@ No prebuilt desktop artifact is published yet; build and run from source with JD
 java -jar desktop/build/libs/desktop-all.jar
 ```
 
-Gallery list parsing on desktop depends on the Rust JNI library `ehviewer_rust` (sources in `app/src/main/rust`, desktop symbols behind the `jvm` feature). That dll is not committed; build it and place it in `desktop/src/desktopMain/resources/native/` (use `./gradlew :desktop:copyRustDll` to copy it from `app/src/main/rust/target-desk/`), or point `EHVIEWER_RUST_DLL` (system property or environment variable) at the dll. Without it list parsing throws `Rust bindings unavailable`. Cross-compiling that dll requires adding the `x86_64-pc-windows-gnu` target to the toolchain, since `rust-toolchain.toml` declares Android targets only. Once the fat jar is built, no extra toolchain is needed at runtime.
+Desktop gallery lists and details require the Rust JNI library `ehviewer_rust`. On Windows x64, build `app/src/main/rust` with the `jvm` feature for `x86_64-pc-windows-gnu`. The DLL is not checked in.
+
+Both `:desktop:run` and `:desktop:desktopFatJar` run `:desktop:copyRustDll` automatically. Gradle looks for `app/src/main/rust/target-desk/x86_64-pc-windows-gnu/release/ehviewer_rust.dll` first and falls back to a manually placed `desktop/src/desktopMain/resources/native/ehviewer_rust.dll`. It stages the DLL in `desktop/build/generated/rustDll/` and leaves the original file untouched. At runtime, set the `EHVIEWER_RUST_DLL` system property or environment variable to an absolute DLL path to override the bundled copy.
 
 ### Installation Tips
 

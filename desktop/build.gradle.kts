@@ -2,6 +2,7 @@ import com.diffplug.gradle.spotless.SpotlessExtension
 import java.nio.file.Files
 import java.util.zip.ZipFile
 import org.gradle.api.tasks.PathSensitivity
+import org.gradle.language.jvm.tasks.ProcessResources
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -30,12 +31,12 @@ val ehviewerVersionName: String = providers.gradleProperty("ehviewer.versionName
 
 val rustDesktopDllFile = rootProject.file("app/src/main/rust/target-desk/x86_64-pc-windows-gnu/release/ehviewer_rust.dll")
 
-// Copy 对不存在的源文件是空 no-op，因此这里不再用 onlyIf 闭包：
-// Kotlin DSL 里的闭包会捕获脚本对象，configuration cache 无法序列化
-// （报 "cannot serialize Gradle script object references"）。
-val copyRustDll = tasks.register<Copy>("copyRustDll") {
+// 优先打包 Cargo 产物，缺失时兼容手动放置的 DLL。生成文件不应覆盖源码目录。
+val copyRustDll = tasks.register<Sync>("copyRustDll") {
     from(rustDesktopDllFile)
-    into(layout.projectDirectory.dir("src/desktopMain/resources/native"))
+    from(layout.projectDirectory.file("src/desktopMain/resources/native/ehviewer_rust.dll"))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    into(layout.buildDirectory.dir("generated/rustDll"))
 }
 
 // 把 ehviewer.versionName 生成为 desktopMain 的源文件，供 Updater.kt 以 BuildVersion.VERSION 引用。
@@ -70,6 +71,7 @@ kotlin {
 
     sourceSets {
         getByName("desktopMain") {
+            resources.exclude("native/ehviewer_rust.dll")
             // 生成源码（BuildVersion.kt）：srcDir 传入 task provider 会同时建立 task 依赖
             kotlin.srcDir(generateBuildVersion)
             dependencies {
@@ -178,10 +180,8 @@ val desktopFatJar = tasks.register<Jar>("desktopFatJar") {
     from(mergeServiceFiles)
 }
 
-// Rust dll 由 copyRustDll 复制到 desktopMain 资源目录后才会被进程资源收集，这里显式建立依赖，
-// 避免 :desktop:run / :desktop:desktopFatJar 拿到上一轮的旧 dll 或干脆缺文件。
-tasks.matching { it.name == "desktopProcessResources" }.configureEach {
-    dependsOn(copyRustDll)
+tasks.named<ProcessResources>("desktopProcessResources") {
+    from(copyRustDll) { into("native") }
 }
 
 // :desktop:run 时把命令行 -D 系统属性透传给应用 JVM（如 ehviewer.data.dir 重定向测试数据目录）。

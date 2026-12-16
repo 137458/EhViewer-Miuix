@@ -124,7 +124,9 @@
 java -jar desktop/build/libs/desktop-all.jar
 ```
 
-桌面端的画廊列表解析依赖 Rust JNI 库 `ehviewer_rust`（源码位于 `app/src/main/rust`，`jvm` feature 提供桌面端符号）。该 dll 未入库，运行前需先构建并放到 `desktop/src/desktopMain/resources/native/`（用 `./gradlew :desktop:copyRustDll` 从 `app/src/main/rust/target-desk/` 拷贝），或用系统属性 / 环境变量 `EHVIEWER_RUST_DLL` 指定 dll 路径；缺失时列表解析会直接抛出 `Rust bindings unavailable`。跨平台编译该 dll 需为工具链追加 `x86_64-pc-windows-gnu` 目标，`rust-toolchain.toml` 只声明了 Android 目标。胖 jar 打包完成后无需额外工具链即可运行。
+桌面端解析画廊列表和详情需要 Rust JNI 库 `ehviewer_rust`。Windows x64 构建使用 `app/src/main/rust` 的 `jvm` 特性和 `x86_64-pc-windows-gnu` 目标。DLL 未入库。
+
+`:desktop:run` 和 `:desktop:desktopFatJar` 会自动执行 `:desktop:copyRustDll`，优先打包 `app/src/main/rust/target-desk/x86_64-pc-windows-gnu/release/ehviewer_rust.dll`，找不到时使用手工放置的 `desktop/src/desktopMain/resources/native/ehviewer_rust.dll`。复制结果位于 `desktop/build/generated/rustDll/`，不会覆盖手工文件。运行时可以用系统属性或环境变量 `EHVIEWER_RUST_DLL` 指定 DLL 的绝对路径。
 
 ### 安装与配置建议
 
