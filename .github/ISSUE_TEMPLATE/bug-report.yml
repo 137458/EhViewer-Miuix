@@ -1,142 +1,115 @@
 name: Bug 反馈 / Bug report
-description: 提交一个问题报告 / Create a bug report
+description: 报告 Android 或 Windows 桌面端问题 / Report an Android or Windows desktop issue
 labels:
-  - "bug"
+  - bug
 body:
   - type: markdown
     attributes:
       value: |
-        感谢您愿意为 EhViewer 做出贡献！
-        提交问题报告前，还请首先完成文末的自查步骤
+        先阅读 [README](https://github.com/137458/EhViewer-Miuix#readme) 并搜索已有问题。无需为反馈而重装应用或清空数据。请勿上传 Cookie、密码、私人画廊链接或未脱敏的日志。
 
-        Thanks for your contribution on EhViewer Project!
-        Please finish verify steps which list in the end first before create bug report
+        Read the [README](https://github.com/137458/EhViewer-Miuix#readme) and search existing issues first. Reinstallation or clearing data is not required. Do not post cookies, passwords, private gallery links, or unredacted logs.
 
-  - type: textarea
-    id: reproduce
+  - type: dropdown
+    id: platform
     attributes:
-      label: 复现步骤 / Step to reproduce
-      description: |
-        请从全新安装应用开始，在此处写下复现的方式。请尽量附带录屏
-        如果不能稳定复现，请在下方上传应用日志
-        Describe how to reproduce here with fresh installation, with screen recording if possible.
-        If you can't reproduce it consistently, please upload app logs below
-      placeholder: |
-        0. 重新安装应用 / Fresh install
-        1.
-        2.
-        3.
-        [录屏] / [Screen recording]
-    validations:
-      required: true
-
-  - type: textarea
-    id: expected
-    attributes:
-      label: 预期行为 / Expected behaviour
-      description: |
-        在此处说明正常情况下应用的预期行为
-        Describe what should happened here
-      placeholder: |
-        它应该XXX...
-        It should be ...
-    validations:
-      required: true
-
-  - type: textarea
-    id: actual
-    attributes:
-      label: 实际行为 / Actual Behaviour
-      description: |
-        在此处描绘应用的实际行为，最好附上截图
-        Describe what actually happened here, screenshots is better
-      placeholder: |
-        实际上它XXX...
-        Actually it ...
-        [截图] / [Screenshots]
-    validations:
-      required: true
-
-  - type: textarea
-    id: log
-    attributes:
-      label: 应用日志 / App logs
-      description: 您可以通过设置-高级-导出日志来获得日志文件 / You can get logs file in Settings - Advanced - Dump logcat
-      placeholder: 06-15 17:44:53.704 23382 23382 E ...
-    validations:
-      required: true
-
-  - type: textarea
-    id: more
-    attributes:
-      label: 备注 / Addition details
-      description: |
-        在此处写下其他您想说的内容
-        Describe addition details here
-      placeholder: |
-        其他有用的信息与附件
-        Additional details and attachments
-    validations:
-      required: false
-
-  - type: input
-    id: site
-    attributes:
-      label: 浏览站点 / Browsing site
-      description: E-Hentai / ExHentai
-      placeholder: E-Hentai
+      label: 平台与变体 / Platform and variant
+      options:
+        - Android - default
+        - Android - marshmallow
+        - Windows - desktop
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: EhViewer 版本号 / EhViewer version code
-      description: 您可以在设置 - 关于处找到版本号 / You can get version code in Settings - About
-      placeholder: 1.6.9.13
+      label: 完整应用版本 / Full application version
+      description: 填写「设置 → 关于」或桌面端「关于」中显示的完整版本，保留 SNAPSHOT 和变体后缀；源码构建另附提交号。 / Enter the full version shown in About, including SNAPSHOT and variant suffixes. Include the commit for source builds.
+      placeholder: 1.16.0-SNAPSHOT-miuix
     validations:
       required: true
 
   - type: input
     id: system
     attributes:
-      label: Android 系统版本 / Android version
-      description: Android 分支名称 + 版本号 / AOSP fork name + version code
-      placeholder: MIUI 12.5, ArrowOS 12.1
+      label: 系统版本 / Operating system version
+      description: Android 请注明系统版本与 ROM；桌面端请注明 Windows 版本。 / Include the Android version and ROM, or the Windows version.
+      placeholder: Android 13 / Windows 11
     validations:
       required: true
 
   - type: input
     id: device
     attributes:
-      label: 设备型号 / Device model
-      description: 在此填入设备型号 / Put device model here
-      placeholder: OnePlus 7 Pro, Xiaomi 12 Ultra
+      label: 设备与处理器架构 / Device and CPU architecture
+      description: Android 填设备型号与 SoC；桌面端填处理器架构。 / Include the device and SoC on Android, or the CPU architecture on desktop.
+      placeholder: Xiaomi 12 / Snapdragon 8 Gen 1 / ARM64; Windows x64
     validations:
       required: true
 
   - type: input
-    id: SoC
+    id: site
     attributes:
-      label: SoC 型号 / Soc model
-      description: 在此填入 SoC 型号 / Put Soc model here
-      placeholder: 骁龙 8+ Gen 1, Snapdragon 8+ Gen 1
+      label: 站点 / Site
+      description: E-Hentai、ExHentai 或不涉及网络；不要填写私人链接。 / E-Hentai, ExHentai, or not applicable. Do not include private links.
+      placeholder: E-Hentai
     validations:
       required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 从当前使用状态开始，说明前置条件和操作顺序；如偶发，请说明频率。 / Describe the starting state, prerequisites, and actions. Include the frequency for intermittent issues.
+      placeholder: |
+        前置条件 / Starting state:
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为 / Expected behavior
+      description: 说明这些操作应得到什么结果。 / Describe the expected result of these actions.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为 / Actual behavior
+      description: 给出错误提示，可附脱敏截图或录屏。 / Include error messages and, where useful, redacted screenshots or recordings.
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: 脱敏日志 / Redacted logs
+      description: Android 使用「设置 → 高级 → 导出日志」；桌面端从「关于」查看日志路径。上传前移除 Cookie、凭据、私人链接和个人路径，无法获取时说明原因。 / Export Android logs from Settings > Advanced > Dump logcat, or find the desktop log path in About. Remove credentials, cookies, private links, and personal paths. Explain if logs are unavailable.
+    validations:
+      required: false
+
+  - type: textarea
+    id: more
+    attributes:
+      label: 补充环境 / Additional environment details
+      description: 说明安装来源及相关设置；桌面端注明 Java 版本、Rust DLL 的准备方式与加载错误。不要粘贴完整环境变量或 Cookie。 / Include the installation source and relevant settings. On desktop, include the Java version, how the Rust DLL was prepared, and any loading errors. Do not paste all environment variables or cookies.
+    validations:
+      required: false
 
   - type: checkboxes
     id: check
     attributes:
-      label: 自查步骤 / Verify steps
-      description: |
-        请确认您已经遵守所有必选项
-        Please ensure you have obtained all needed options
+      label: 提交前确认 / Before submitting
       options:
-      - label: 您已搜索过 [Issue Tracker](https://github.com/137458/EhViewer-Miuix/issues)，没有找到类似内容 / I have searched on [Issue Tracker](https://github.com/137458/EhViewer-Miuix/issues), No duplicate or related open issue has been found
-        required: true
-
-      - label: 您确保这个 Issue 只提及一个问题。如果您有多个问题报告，烦请发起多个 Issue / Ensure there is only one bug report in this issue. Please make mutiply issue for mutiply bugs
-        required: true
-
-      - label: 您确保已使用最新构建测试，并且该问题在最新构建中并未解决 / This bug has not been solved in the latest build
-        required: true
+        - label: 已搜索现有问题，未发现相同报告。 / I searched existing issues and found no matching report.
+          required: true
+        - label: 本报告只描述一个问题。 / This report describes one issue.
+          required: true
+        - label: 已填写实际使用版本，并检查附件中没有凭据或私人信息。 / I included the version in use and checked attachments for credentials and private information.
+          required: true
