@@ -1,5 +1,6 @@
 #![cfg(feature = "jvm")]
 
+use super::response::response_body;
 use crate::EhError;
 use crate::img::webp::{create_decoder, get_image_info, pack_image_info};
 use crate::parser::api::parse_vote_tag;
@@ -24,7 +25,6 @@ use serde::Serialize;
 use std::ffi::c_void;
 use std::io::Cursor;
 use std::ptr::slice_from_raw_parts_mut;
-use std::str::from_utf8_unchecked;
 use tl::{ParserOptions, VDom};
 
 #[jni_fn("com.hippo.ehviewer.client.parser.FavoritesParserKt")]
@@ -259,8 +259,7 @@ where
         ensure!(limit > 0, "Empty response");
         let buffer = deref_mut_direct_bytebuffer(env, str)?;
 
-        // SAFETY: ktor client ensure html content is valid utf-8.
-        let body = unsafe { from_utf8_unchecked(&buffer[..limit as usize]) };
+        let body = response_body(&buffer[..limit as usize])?;
         match f(body) {
             Ok(value) => serialize_to_buffer(buffer, &value),
             Err(err) => {
