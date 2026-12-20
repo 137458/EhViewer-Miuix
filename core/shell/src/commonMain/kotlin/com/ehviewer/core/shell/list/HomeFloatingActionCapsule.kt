@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.MR
 import com.ehviewer.core.ui.component.LiquidGlassSurface
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.GoTo
 import com.ehviewer.core.ui.icons.filled.LastPage
@@ -28,7 +29,7 @@ import dev.icerock.moko.resources.compose.stringResource
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 // 首页悬浮液态玻璃操作胶囊（移动端 HomeFloatingActionCapsule 同构移植）。
@@ -94,8 +95,8 @@ fun HomeFloatingActionCapsule(
                     cornerRadius = 18.dp,
                     modifier = Modifier.size(36.dp),
                 ) {
-                    Icon(
-                        imageVector = MiuixIcons.Refresh,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Refresh,
                         contentDescription = stringResource(MR.strings.refresh),
                         tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),

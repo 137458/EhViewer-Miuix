@@ -14,12 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.integerArrayResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.util.logcat
 import com.hippo.ehviewer.ui.openBrowser
 import com.hippo.ehviewer.ui.tools.safeResume
@@ -34,7 +35,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.SliderPreference
@@ -43,7 +43,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun PreferenceHeader(
-    icon: ImageVector,
+    icon: UiIcon,
     @StringRes title: Int,
     childRoute: DirectionDestinationSpec,
     navigator: DestinationsNavigator,
@@ -51,8 +51,8 @@ fun PreferenceHeader(
     ArrowPreference(
         title = stringResource(title),
         startAction = {
-            Icon(
-                imageVector = icon,
+            UiIconRenderer(
+                icon = icon,
                 contentDescription = null,
                 tint = MiuixTheme.colorScheme.primary,
             )

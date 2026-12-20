@@ -13,21 +13,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.ui.util.LocalWindowLayout
 import top.yukonga.miuix.kmp.basic.DropdownDefaults
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowRight
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.popup.WindowDropdownPopup
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -40,6 +42,7 @@ fun DropdownFilterChip(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val onSelectedItemIndexChangeUpdated = rememberUpdatedState(onSelectedItemIndexChange)
     val isSelected = selectedItemIndex != 0
     val chipText = if (selectedItemIndex == 0) label else menuItems.getOrElse(selectedItemIndex) { label }
 
@@ -50,7 +53,7 @@ fun DropdownFilterChip(
                     text = item,
                     selected = index == selectedItemIndex,
                     onClick = {
-                        onSelectedItemIndexChange(index)
+                        onSelectedItemIndexChangeUpdated.value(index)
                     },
                 )
             },
@@ -75,7 +78,9 @@ fun DropdownFilterChip(
             elevation = if (isSelected) 2.dp else 1.dp,
             refractionHeight = 8.dp,
             refractionAmount = 8.dp,
-            modifier = Modifier.clickable(role = Role.Button) { expanded = true },
+            modifier = Modifier
+                .semantics { selected = isSelected }
+                .clickable(role = Role.Button) { expanded = true },
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -88,8 +93,8 @@ fun DropdownFilterChip(
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = MiuixIcons.Basic.ArrowRight,
+                MiuixSymbolIcon(
+                    symbol = MiuixIcons.Symbol.ChevronForward,
                     contentDescription = null,
                     tint = contentColor.copy(alpha = 0.7f),
                     modifier = Modifier.size(12.dp),

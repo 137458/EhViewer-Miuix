@@ -70,7 +70,10 @@ import arrow.core.right
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.LabeledCheckbox
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.util.LocalWindowLayout
 import com.ehviewer.core.ui.util.ifNotNullThen
 import com.ehviewer.core.ui.util.ifTrueThen
@@ -92,11 +95,10 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Create
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Create
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.layout.DialogDefaults as MiuixDialogDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
@@ -263,8 +265,8 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                                     color = MiuixTheme.colorScheme.onPrimaryContainer,
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                MiuixIcon(
-                                    imageVector = MiuixIcons.Close,
+                                MiuixSymbolIcon(
+                                    symbol = MiuixIcons.Symbol.Close1,
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier
@@ -288,8 +290,8 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                                 }
                             },
                         ) {
-                            MiuixIcon(
-                                imageVector = MiuixIcons.Add,
+                            MiuixSymbolIcon(
+                                symbol = MiuixIcons.Symbol.Add,
                                 contentDescription = stringResource(id = R.string.action_add_tag),
                             )
                         }
@@ -345,7 +347,7 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                 }
             }
         },
-        idleIcon = MiuixIcons.Create,
+        idleIcon = UiIcon.Symbol(MiuixIcons.Symbol.Create),
     )
 }
 
@@ -811,7 +813,7 @@ suspend fun awaitSelectItemWithCheckBox(
 
 context(_: DialogState)
 suspend fun awaitSelectItemWithIcon(
-    items: List<Pair<ImageVector, Int>>,
+    items: List<Pair<UiIcon, Int>>,
     title: String,
 ): Int = showNoButton {
     LazyColumn {
@@ -825,8 +827,8 @@ suspend fun awaitSelectItemWithIcon(
         itemsIndexed(items) { index, (icon, text) ->
             BasicComponent(
                 startAction = {
-                    MiuixIcon(
-                        imageVector = icon,
+                    UiIconRenderer(
+                        icon = icon,
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
@@ -846,7 +848,7 @@ suspend fun awaitSelectItemWithIcon(
 
 context(_: DialogState)
 suspend fun awaitSelectItemWithIconAndTextField(
-    items: List<Pair<ImageVector, String>>,
+    items: List<Pair<UiIcon, String>>,
     @StringRes title: Int,
     @StringRes hint: Int,
     initialNote: String,
@@ -873,8 +875,8 @@ suspend fun awaitSelectItemWithIconAndTextField(
                 trailingIcon = {
                     if (note.text.isNotEmpty()) {
                         IconButton(onClick = { note.clearText() }) {
-                            MiuixIcon(
-                                imageVector = MiuixIcons.Close,
+                            MiuixSymbolIcon(
+                                symbol = MiuixIcons.Symbol.Close1,
                                 contentDescription = stringResource(id = R.string.clear_all),
                             )
                         }
@@ -889,7 +891,7 @@ suspend fun awaitSelectItemWithIconAndTextField(
                         .fillMaxWidth(0.2F),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    MiuixIcon(imageVector = icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+                    UiIconRenderer(icon = icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
                     MiuixText(
                         text = text,
                         textAlign = TextAlign.Center,
@@ -924,8 +926,8 @@ private fun CheckableItem(text: String, checked: Boolean, modifier: Modifier = M
             modifier = Modifier.weight(1f),
         )
         if (checked) {
-            MiuixIcon(
-                imageVector = MiuixIcons.Ok,
+            MiuixSymbolIcon(
+                symbol = MiuixIcons.Symbol.Ok,
                 contentDescription = null,
                 tint = checkedColor,
             )

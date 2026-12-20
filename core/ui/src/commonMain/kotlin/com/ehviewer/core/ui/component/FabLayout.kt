@@ -41,9 +41,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.FloatingActionButton
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Stable
@@ -95,13 +95,23 @@ class FabLayoutState(
 private val fabSyncSchedule = Schedule.linear<Throwable>(100.microseconds)
 
 fun interface FabBuilder {
-    fun onClick(icon: ImageVector, autoClose: Boolean, contentDescription: String?, that: suspend () -> Unit)
+    fun onClick(icon: UiIcon, autoClose: Boolean, contentDescription: String?, that: suspend () -> Unit)
 
-    fun onClick(icon: ImageVector, that: suspend () -> Unit) = onClick(icon, true, null, that)
+    fun onClick(icon: UiIcon, that: suspend () -> Unit) = onClick(icon, true, null, that)
 
-    fun onClick(icon: ImageVector, autoClose: Boolean, that: suspend () -> Unit) = onClick(icon, autoClose, null, that)
+    fun onClick(icon: UiIcon, autoClose: Boolean, that: suspend () -> Unit) = onClick(icon, autoClose, null, that)
 
-    fun onClick(icon: ImageVector, contentDescription: String?, that: suspend () -> Unit) = onClick(icon, true, contentDescription, that)
+    fun onClick(icon: UiIcon, contentDescription: String?, that: suspend () -> Unit) = onClick(icon, true, contentDescription, that)
+
+    fun onClick(icon: ImageVector, autoClose: Boolean, contentDescription: String?, that: suspend () -> Unit) = onClick(UiIcon.Vector(icon), autoClose, contentDescription, that)
+
+    fun onClick(icon: ImageVector, that: suspend () -> Unit) = onClick(UiIcon.Vector(icon), true, null, that)
+
+    fun onClick(icon: ImageVector, autoClose: Boolean, that: suspend () -> Unit) = onClick(UiIcon.Vector(icon), autoClose, null, that)
+
+    fun onClick(icon: ImageVector, contentDescription: String?, that: suspend () -> Unit) = onClick(UiIcon.Vector(icon), true, contentDescription, that)
+
+    fun onClick(icon: VariableSymbol, autoClose: Boolean = true, contentDescription: String? = null, that: suspend () -> Unit) = onClick(UiIcon.Symbol(icon), autoClose, contentDescription, that)
 }
 
 @Composable
@@ -115,6 +125,7 @@ fun FabLayout(
 ) {
     val updatedHidden by rememberUpdatedState(hidden)
     val updatedExpanded by rememberUpdatedState(expanded)
+    val updatedOnExpandChanged = rememberUpdatedState(onExpandChanged)
     val newState = when {
         updatedHidden -> FabLayoutValue.Hidden
         updatedExpanded -> FabLayoutValue.Expand
@@ -147,7 +158,7 @@ fun FabLayout(
     if (updatedExpanded && autoCancel) {
         Spacer(
             modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-                detectTapGestures { onExpandChanged(false) }
+                detectTapGestures { updatedOnExpandChanged.value(false) }
             },
         )
     }
@@ -161,7 +172,7 @@ fun FabLayout(
                     state.expandProgress.snapTo(1 - eased)
                 }
             }
-            onExpandChanged(false)
+            updatedOnExpandChanged.value(false)
         } catch (_: CancellationException) {
             launch { state.expand() }
         }
@@ -183,7 +194,7 @@ fun FabLayout(
                                 launch(Dispatchers.Default) {
                                     fab.action()
                                     // onExpandChanged 会写 Compose state，必须回主线程
-                                    if (fab.autoClose) withContext(Dispatchers.Main.immediate) { onExpandChanged(false) }
+                                    if (fab.autoClose) withContext(Dispatchers.Main.immediate) { updatedOnExpandChanged.value(false) }
                                 }
                             },
                             minWidth = 40.dp,
@@ -194,7 +205,7 @@ fun FabLayout(
                                 IntOffset(0, -distance)
                             },
                         ) {
-                            Icon(imageVector = fab.icon, contentDescription = fab.contentDescription)
+                            UiIconRenderer(icon = fab.icon, contentDescription = fab.contentDescription)
                         }
                     }
                 }
@@ -202,7 +213,7 @@ fun FabLayout(
         }
         val appearState by state.appearProgress.asState()
         FloatingActionButton(
-            onClick = { onExpandChanged(!updatedExpanded) },
+            onClick = { updatedOnExpandChanged.value(!updatedExpanded) },
             containerColor = MiuixTheme.colorScheme.primary,
             modifier = Modifier.padding(16.dp).graphicsLayer {
                 rotationZ = lerp(-90f, 0f, appearState)
@@ -210,8 +221,8 @@ fun FabLayout(
                 scaleY = appearState
             },
         ) {
-            Icon(
-                imageVector = MiuixIcons.Close,
+            MiuixSymbolIcon(
+                symbol = MiuixIcons.Symbol.Close1,
                 contentDescription = null,
                 tint = MiuixTheme.colorScheme.onPrimary,
                 modifier = Modifier.graphicsLayer {
@@ -223,7 +234,7 @@ fun FabLayout(
 }
 
 private class SecondaryFab(
-    val icon: ImageVector,
+    val icon: UiIcon,
     val autoClose: Boolean,
     val contentDescription: String?,
     val action: suspend () -> Unit,

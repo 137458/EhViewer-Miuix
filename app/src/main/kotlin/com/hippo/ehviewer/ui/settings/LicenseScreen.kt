@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.readableWidth
@@ -43,7 +44,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowRight
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Destination<RootGraph>
@@ -141,8 +142,8 @@ fun AnimatedVisibilityScope.LicenseScreen(navigator: DestinationsNavigator) = Sc
                                     }
                                 }
                                 if (hasWebsite) {
-                                    Icon(
-                                        imageVector = MiuixIcons.Basic.ArrowRight,
+                                    MiuixSymbolIcon(
+                                        symbol = MiuixIcons.Symbol.ChevronForward,
                                         contentDescription = null,
                                         modifier = Modifier.padding(start = 8.dp),
                                         tint = MiuixTheme.colorScheme.onSurfaceVariantActions,

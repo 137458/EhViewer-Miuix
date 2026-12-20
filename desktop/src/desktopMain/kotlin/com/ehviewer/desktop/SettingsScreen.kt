@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ehviewer.core.i18n.MR
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.readableWidth
 import dev.icerock.moko.resources.compose.stringResource
@@ -43,13 +45,12 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -96,8 +97,8 @@ fun SettingsScreen(
                         onClick = onBack,
                         modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
                     ) {
-                        Icon(
-                            imageVector = MiuixIcons.Back,
+                        MiuixSymbolIcon(
+                            symbol = MiuixIcons.Symbol.Back,
                             contentDescription = stringResource(MR.strings.desktop_a11y_back),
                             tint = MiuixTheme.colorScheme.onSurface,
                         )
@@ -317,23 +318,53 @@ fun SettingsScreen(
 }
 
 // 代理输入：非空但无法解析为 host:port 时给出可见反馈（运行时会静默直连）
+internal class PendingTextCommit(
+    initialValue: String,
+    private val onCommit: (String) -> Unit,
+) {
+    private var latestValue = initialValue
+    private var committedValue = initialValue
+
+    fun update(value: String) {
+        latestValue = value
+    }
+
+    fun flush() {
+        if (latestValue == committedValue) return
+        onCommit(latestValue)
+        committedValue = latestValue
+    }
+}
+
 @OptIn(FlowPreview::class)
 @Composable
 private fun ProxySettingField() {
     val proxyState = rememberTextFieldState(DesktopSettings.proxy.value.orEmpty())
-    LaunchedEffect(Unit) {
+    val pendingCommit = remember(proxyState) {
+        PendingTextCommit(proxyState.text.toString()) { text ->
+            val value = text.trim().takeIf { it.isNotEmpty() }
+            if (value != DesktopSettings.proxy.value) {
+                DesktopSettings.proxy.value = value
+                // Coil 的网络客户端在 factory 内惰性只建一次，无法就地换代理，只能重建 loader
+                DesktopImageLoader.refreshNetworkIfProxyChanged()
+            }
+        }
+    }
+    LaunchedEffect(proxyState, pendingCommit) {
         // 逐键直写会让每个字符都触发一次代理重建；去抖后再落盘，且只在值真正变化时才重建
-        snapshotFlow { proxyState.text }
+        snapshotFlow { proxyState.text.toString() }
             .drop(1)
             .debounce(300)
             .collect { text ->
-                val value = text.toString().trim().takeIf { v -> v.isNotEmpty() }
-                if (value != DesktopSettings.proxy.value) {
-                    DesktopSettings.proxy.value = value
-                    // Coil 的网络客户端在 factory 内惰性只建一次，无法就地换代理，只能重建 loader
-                    DesktopImageLoader.refreshNetworkIfProxyChanged()
-                }
+                pendingCommit.update(text)
+                pendingCommit.flush()
             }
+    }
+    DisposableEffect(proxyState, pendingCommit) {
+        onDispose {
+            pendingCommit.update(proxyState.text.toString())
+            pendingCommit.flush()
+        }
     }
     val proxyInvalid = remember(proxyState.text) {
         proxyState.text.isNotBlank() && parseHostPort(proxyState.text.toString().trim()) == null
@@ -385,14 +416,26 @@ private fun ProxySettingField() {
 @Composable
 private fun ImageSaveDirField() {
     val saveDirState = rememberTextFieldState(DesktopSettings.imageSaveDir.value.orEmpty())
-    LaunchedEffect(Unit) {
+    val pendingCommit = remember(saveDirState) {
+        PendingTextCommit(saveDirState.text.toString()) { text ->
+            DesktopSettings.imageSaveDir.value = text.trim().takeIf { it.isNotEmpty() }
+        }
+    }
+    LaunchedEffect(saveDirState, pendingCommit) {
         // 组合期只做纯字符串计算，不碰磁盘：默认目录建不建得出来由保存时再探
-        snapshotFlow { saveDirState.text }
+        snapshotFlow { saveDirState.text.toString() }
             .drop(1)
             .debounce(300)
             .collect { text ->
-                DesktopSettings.imageSaveDir.value = text.toString().trim().takeIf { v -> v.isNotEmpty() }
+                pendingCommit.update(text)
+                pendingCommit.flush()
             }
+    }
+    DisposableEffect(saveDirState, pendingCommit) {
+        onDispose {
+            pendingCommit.update(saveDirState.text.toString())
+            pendingCommit.flush()
+        }
     }
     val defaultDir = remember { DesktopImageSaver.defaultSaveDirPath(System.getProperty("user.home")) }
     val chooserTitle = stringResource(MR.strings.desktop_select_download_directory)

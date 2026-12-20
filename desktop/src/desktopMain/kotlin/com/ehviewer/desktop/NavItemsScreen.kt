@@ -39,17 +39,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.ehviewer.core.i18n.MR
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.readableWidth
 import dev.icerock.moko.resources.compose.stringResource
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 // 导航项自定义页（设计文档 §4.5 / §6.6）：勾选显示哪些导航项 + 拖拽 ≡ 排序。
@@ -88,8 +88,8 @@ fun NavItemsScreen(onBack: () -> Unit) {
                     onClick = onBack,
                     modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
                 ) {
-                    Icon(
-                        imageVector = MiuixIcons.Back,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Back,
                         contentDescription = stringResource(MR.strings.desktop_a11y_back),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )

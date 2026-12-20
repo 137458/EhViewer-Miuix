@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
 import com.ehviewer.core.ui.component.LiquidGlassSurface
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.LocalWindowLayout
 import com.ehviewer.core.ui.util.LocalWindowSizeClass
@@ -61,6 +62,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Job
+import moe.tarsin.coroutines.runSuspendCatching
 import moe.tarsin.navigate
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -71,9 +73,9 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Hide
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Show
+import top.yukonga.miuix.kmp.icon.symbol.Hide
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Show
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Destination<RootGraph>(start = true)
@@ -103,7 +105,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
             isProgressIndicatorVisible = true
             EhUtils.signOut()
             signInJob = launchIO {
-                runCatching {
+                runSuspendCatching {
                     EhCookieStore.setIdentityCookies(memberId, passHash, igneous)
                     EhCookieStore.flush()
                     postLogin()
@@ -141,7 +143,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
 
         EhUtils.signOut()
         signInJob = launchIO {
-            runCatching {
+            runSuspendCatching {
                 EhEngine.signIn(username.text.toString(), password.text.toString())
             }.onFailure {
                 withUIContext {
@@ -177,7 +179,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             lineLimits = TextFieldLineLimits.SingleLine,
             trailingIcon = if (showUsernameError) {
-                { Icon(imageVector = MiuixIcons.Info, contentDescription = null, tint = MiuixTheme.colorScheme.error) }
+                { MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Info, contentDescription = null, tint = MiuixTheme.colorScheme.error) }
             } else {
                 null
             },
@@ -203,11 +205,11 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
             outputTransformation = if (passwordHidden) OutputTransformation { replace(0, length, "\u2022".repeat(length)) } else null,
             trailingIcon = {
                 if (showPasswordError) {
-                    Icon(imageVector = MiuixIcons.Info, contentDescription = null, tint = MiuixTheme.colorScheme.error)
+                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Info, contentDescription = null, tint = MiuixTheme.colorScheme.error)
                 } else {
                     IconButton(onClick = { passwordHidden = !passwordHidden }) {
-                        val visibilityIcon = if (passwordHidden) MiuixIcons.Show else MiuixIcons.Hide
-                        Icon(imageVector = visibilityIcon, contentDescription = null)
+                        val visibilityIcon = if (passwordHidden) MiuixIcons.Symbol.Show else MiuixIcons.Symbol.Hide
+                        MiuixSymbolIcon(symbol = visibilityIcon, contentDescription = null)
                     }
                 }
             },

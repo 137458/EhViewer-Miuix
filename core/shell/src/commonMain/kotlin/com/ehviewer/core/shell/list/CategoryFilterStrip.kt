@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,10 +128,12 @@ private fun CategoryAllPill(
         elevation = if (isAllSelected) 3.dp else 1.dp,
         refractionHeight = 8.dp,
         refractionAmount = 8.dp,
-        modifier = Modifier.clickable(role = Role.RadioButton) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            onSelectCategory(CategoryChipFlags.ALL)
-        },
+        modifier = Modifier
+            .semantics { selected = isAllSelected }
+            .clickable(role = Role.RadioButton) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onSelectCategory(CategoryChipFlags.ALL)
+            },
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -157,17 +161,19 @@ private fun CategoryPill(
         elevation = if (selected) 3.dp else 1.dp,
         refractionHeight = 8.dp,
         refractionAmount = 8.dp,
-        modifier = Modifier.clickable(role = Role.RadioButton) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            if (selected) {
-                val newCat = currentSelection and spec.flag.inv()
-                onSelectCategory(if (newCat == 0) CategoryChipFlags.ALL else newCat)
-            } else if (isAllSelected) {
-                onSelectCategory(spec.flag)
-            } else {
-                onSelectCategory(currentSelection or spec.flag)
-            }
-        },
+        modifier = Modifier
+            .semantics { this.selected = selected }
+            .clickable(role = Role.RadioButton) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                if (selected) {
+                    val newCat = currentSelection and spec.flag.inv()
+                    onSelectCategory(if (newCat == 0) CategoryChipFlags.ALL else newCat)
+                } else if (isAllSelected) {
+                    onSelectCategory(spec.flag)
+                } else {
+                    onSelectCategory(currentSelection or spec.flag)
+                }
+            },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),

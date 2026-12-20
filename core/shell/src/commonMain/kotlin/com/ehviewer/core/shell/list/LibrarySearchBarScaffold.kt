@@ -43,6 +43,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.MR
 import com.ehviewer.core.ui.component.LiquidGlassSurface
 import com.ehviewer.core.ui.component.LocalBackdrop
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
@@ -80,13 +82,13 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurDefaults
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Search
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 
@@ -123,11 +125,12 @@ fun LibrarySearchBarScaffold(
 ) {
     var suggestionList by remember { mutableStateOf(emptyList<SearchSuggestion>()) }
     val suggestionScope = androidx.compose.runtime.rememberCoroutineScope()
+    val suggestionsProviderUpdated = rememberUpdatedState(suggestionsProvider)
 
     if (expanded) {
         androidx.compose.runtime.LaunchedEffect(Unit) {
             androidx.compose.runtime.snapshotFlow { searchFieldState.text }.collectLatest {
-                suggestionList = suggestionsProvider(it.toString())
+                suggestionList = suggestionsProviderUpdated.value(it.toString())
             }
         }
     }
@@ -262,11 +265,17 @@ fun LibrarySearchBarScaffold(
                                 leadingIcon = {
                                     if (expanded) {
                                         IconButton(onClick = { hideSearchView() }) {
-                                            Icon(MiuixIcons.Back, contentDescription = null)
+                                            MiuixSymbolIcon(
+                                                MiuixIcons.Symbol.Back,
+                                                contentDescription = stringResource(MR.strings.desktop_a11y_back),
+                                            )
                                         }
                                     } else {
                                         IconButton(onClick = { onExpandedChange(true) }) {
-                                            Icon(MiuixIcons.Search, contentDescription = null)
+                                            MiuixSymbolIcon(
+                                                MiuixIcons.Symbol.Search,
+                                                contentDescription = stringResource(MR.strings.keyword_search),
+                                            )
                                         }
                                     }
                                 },
@@ -275,7 +284,10 @@ fun LibrarySearchBarScaffold(
                                         AnimatedContent(targetState = query.isNotEmpty()) { hasText ->
                                             if (hasText) {
                                                 IconButton(onClick = { searchFieldState.clearText() }) {
-                                                    Icon(MiuixIcons.Close, contentDescription = null)
+                                                    MiuixSymbolIcon(
+                                                        MiuixIcons.Symbol.Close1,
+                                                        contentDescription = stringResource(MR.strings.desktop_a11y_close),
+                                                    )
                                                 }
                                             } else {
                                                 Spacer(Modifier)
@@ -285,7 +297,7 @@ fun LibrarySearchBarScaffold(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             if (filter != null) {
                                                 IconButton(onClick = { showFilterSheet = true }) {
-                                                    Icon(MiuixIcons.More, contentDescription = stringResource(MR.strings.desktop_filter))
+                                                    MiuixSymbolIcon(MiuixIcons.Symbol.More, contentDescription = stringResource(MR.strings.desktop_filter))
                                                 }
                                             }
                                             trailingIcon()
@@ -412,17 +424,17 @@ fun LibrarySearchBarScaffold(
                             IconButton(
                                 onClick = { onExpandedChange(true) },
                             ) {
-                                Icon(
-                                    imageVector = MiuixIcons.Search,
-                                    contentDescription = null,
+                                MiuixSymbolIcon(
+                                    symbol = MiuixIcons.Symbol.Search,
+                                    contentDescription = stringResource(MR.strings.keyword_search),
                                 )
                             }
                             if (filter != null) {
                                 IconButton(
                                     onClick = { showFilterSheet = true },
                                 ) {
-                                    Icon(
-                                        imageVector = MiuixIcons.More,
+                                    MiuixSymbolIcon(
+                                        symbol = MiuixIcons.Symbol.More,
                                         contentDescription = stringResource(MR.strings.desktop_filter),
                                     )
                                 }
@@ -503,8 +515,8 @@ private fun SuggestionRow(
                 onClick = { onDelete(suggestion.keyword) },
                 modifier = Modifier.padding(end = 8.dp),
             ) {
-                Icon(
-                    imageVector = MiuixIcons.Close,
+                MiuixSymbolIcon(
+                    symbol = MiuixIcons.Symbol.Close1,
                     contentDescription = stringResource(MR.strings.delete),
                     tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                     modifier = Modifier.size(20.dp),

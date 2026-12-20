@@ -1,6 +1,5 @@
 package com.hippo.ehviewer.ui.login
 
-import arrow.core.Either.Companion.catch
 import com.ehviewer.core.network.EhCookieStore
 import com.ehviewer.core.util.logcat
 import com.hippo.ehviewer.Settings
@@ -11,13 +10,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import moe.tarsin.coroutines.runSuspendCatching
 
-suspend fun CoroutineScope.refreshAccountInfo() = catch {
+suspend fun CoroutineScope.refreshAccountInfo() = runSuspendCatching {
     with(EhEngine.getProfile()) {
         Settings.displayName.value = displayName
         Settings.avatar.value = avatar
     }
-}.onLeft {
+}.onFailure {
     logcat(it)
 }
 
@@ -29,28 +29,28 @@ suspend fun postLogin() = withContext(Dispatchers.IO) {
         launch { refreshAccountInfo() }
 
         // For the `star` cookie
-        catch {
+        runSuspendCatching {
             EhEngine.getNews(false)
-        }.onLeft {
+        }.onFailure {
             logcat(it)
         }
 
         // Get cookies for image limits
         launch {
-            catch {
+            runSuspendCatching {
                 EhEngine.getUConfig(EhUrl.SITE_E)
                 EhCookieStore.flush()
-            }.onLeft {
+            }.onFailure {
                 logcat(it)
             }
         }
 
         // Sad panda check
-        catch {
+        runSuspendCatching {
             EhEngine.getUConfig(EhUrl.SITE_EX)
             EhCookieStore.flush()
             Settings.gallerySite.value = EhUrl.SITE_EX
-        }.onLeft {
+        }.onFailure {
             Settings.gallerySite.value = EhUrl.SITE_E
         }
 

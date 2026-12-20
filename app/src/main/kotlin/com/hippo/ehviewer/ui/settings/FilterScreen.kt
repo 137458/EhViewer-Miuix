@@ -41,6 +41,7 @@ import com.ehviewer.core.database.model.FilterMode
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
 import com.ehviewer.core.ui.component.DropdownFilterChip
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.Await
@@ -76,11 +77,11 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Filter
-import top.yukonga.miuix.kmp.icon.extended.Help
-import top.yukonga.miuix.kmp.icon.extended.Info
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Filter
+import top.yukonga.miuix.kmp.icon.symbol.Help
+import top.yukonga.miuix.kmp.icon.symbol.Info
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -143,8 +144,8 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                             ),
                             trailingIcon = {
                                 if (error != null) {
-                                    Icon(
-                                        imageVector = MiuixIcons.Info,
+                                    MiuixSymbolIcon(
+                                        symbol = MiuixIcons.Symbol.Info,
                                         contentDescription = null,
                                         tint = MiuixTheme.colorScheme.error,
                                     )
@@ -204,7 +205,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                                 }
                             },
                         ) {
-                            Icon(imageVector = MiuixIcons.Help, contentDescription = null)
+                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Help, contentDescription = null)
                         }
                     },
                     scrollBehavior = scrollBehavior,
@@ -214,7 +215,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
         },
         floatingActionButton = {
             FloatingActionButton(onClick = ::addFilter) {
-                Icon(imageVector = MiuixIcons.Add, contentDescription = null)
+                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Add, contentDescription = null)
             }
         },
     ) { paddingValues ->
@@ -286,7 +287,7 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                                                     }
                                                 },
                                             ) {
-                                                Icon(imageVector = MiuixIcons.Delete, contentDescription = stringResource(id = R.string.delete))
+                                                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Delete, contentDescription = stringResource(id = R.string.delete))
                                             }
                                         }
                                     }
@@ -303,8 +304,8 @@ fun AnimatedVisibilityScope.FilterScreen(navigator: DestinationsNavigator) = Scr
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Spacer(modifier = Modifier.size(80.dp))
-                                Icon(
-                                    imageVector = MiuixIcons.Filter,
+                                MiuixSymbolIcon(
+                                    symbol = MiuixIcons.Symbol.Filter,
                                     contentDescription = null,
                                     modifier = Modifier.padding(16.dp).size(120.dp),
                                     tint = MiuixTheme.colorScheme.primary,

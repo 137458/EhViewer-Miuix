@@ -25,14 +25,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import com.ehviewer.core.ui.component.IosLiquidGlassNavigationBar
+import com.ehviewer.core.ui.component.IosLiquidGlassNavigationBarWithUiIcons
+import com.ehviewer.core.ui.component.NavigationBarItemSpec
+import com.ehviewer.core.ui.component.UiNavigationRailItem
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.util.BottomBarInsetsCalculator
 import com.ehviewer.core.ui.util.LocalBottomBarContentPadding
 import com.ehviewer.core.ui.util.NavigationChrome
-import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.NavigationRail
-import top.yukonga.miuix.kmp.basic.NavigationRailItem
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 
 // 单窗口自适应导航外壳（与 :app MainActivity 大屏形态同源）：
@@ -77,7 +77,7 @@ fun AppShell(
                     header = railHeader ?: {},
                 ) {
                     items.forEachIndexed { index, item ->
-                        NavigationRailItem(
+                        UiNavigationRailItem(
                             selected = index == selectedIndex,
                             onClick = {
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -109,8 +109,8 @@ fun AppShell(
                         exit = slideOutVertically { it } + fadeOut(),
                         modifier = Modifier.align(Alignment.BottomCenter),
                     ) {
-                        IosLiquidGlassNavigationBar(
-                            items = primaryItems.map { NavigationItem(label = it.label, icon = it.icon) },
+                        IosLiquidGlassNavigationBarWithUiIcons(
+                            items = primaryItems.map { NavigationBarItemSpec(label = it.label, icon = it.icon) },
                             selectedIndex = primarySelectedIndex.coerceAtLeast(0),
                             onItemClick = onPrimarySelected,
                             backdrop = backdrop,

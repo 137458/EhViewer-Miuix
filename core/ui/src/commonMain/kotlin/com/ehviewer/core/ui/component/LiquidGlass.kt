@@ -34,12 +34,12 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
-import top.yukonga.miuix.kmp.blur.highlight.Highlight
-import top.yukonga.miuix.kmp.blur.highlight.LightPosition
-import top.yukonga.miuix.kmp.blur.highlight.LightSource
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.material.EdgeLightSource
+import top.yukonga.miuix.kmp.material.EdgePeak
+import top.yukonga.miuix.kmp.material.EdgeStroke
+import top.yukonga.miuix.kmp.material.edgeStroke
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val DefaultBlurRadius = 20.dp
@@ -48,72 +48,78 @@ private const val DEFAULT_REFRACTION_RATIO = 0.12f
 private const val DEFAULT_CHROMATIC_ABERRATION = 0.15f
 private const val PRESSED_SCALE = 0.96f
 
-val LiquidGlassHighlightLight = Highlight(
+val LiquidGlassHighlightLight = EdgeStroke(
     width = 1.dp,
-    alpha = 0.85f,
-    style = BloomStroke(
-        color = Color.White.copy(alpha = 0.08f),
-        innerBlurRadius = 2.8.dp,
-        primaryLight = LightSource(
-            position = LightPosition(0.5f, -0.2f, -0.15f),
-            color = Color.White,
-            intensity = 0.55f,
-        ),
-        secondaryLight = LightSource(
-            position = LightPosition(0.5f, 0.85f, -0.5f),
-            color = Color.White,
-            intensity = 0.3f,
-        ),
-        dualPeak = true,
+    bevel = 2.8.dp,
+    color = Color.White.copy(alpha = 0.08f),
+    primary = EdgeLightSource(
+        x = 0.5f,
+        y = -0.2f,
+        z = -0.15f,
+        color = Color.White,
+        intensity = 0.55f,
     ),
+    secondary = EdgeLightSource(
+        x = 0.5f,
+        y = 0.85f,
+        z = -0.5f,
+        color = Color.White,
+        intensity = 0.3f,
+    ),
+    peak = EdgePeak.Dual,
 )
 
-val LiquidGlassHighlightDark = Highlight(
+val LiquidGlassHighlightDark = EdgeStroke(
     width = 0.8.dp,
-    alpha = 0.9f,
-    style = BloomStroke(
-        color = Color.White.copy(alpha = 0.12f),
-        innerBlurRadius = 2.0.dp,
-        primaryLight = LightSource(
-            position = LightPosition(0.5f, -0.15f, -0.1f),
-            color = Color.White,
-            intensity = 0.65f,
-        ),
-        secondaryLight = LightSource(
-            position = LightPosition(0.5f, 0.8f, -0.45f),
-            color = Color.White,
-            intensity = 0.25f,
-        ),
-        dualPeak = true,
+    bevel = 2.0.dp,
+    color = Color.White.copy(alpha = 0.12f),
+    primary = EdgeLightSource(
+        x = 0.5f,
+        y = -0.15f,
+        z = -0.1f,
+        color = Color.White,
+        intensity = 0.65f,
     ),
+    secondary = EdgeLightSource(
+        x = 0.5f,
+        y = 0.8f,
+        z = -0.45f,
+        color = Color.White,
+        intensity = 0.25f,
+    ),
+    peak = EdgePeak.Dual,
 )
 
 val LocalBackdrop = compositionLocalOf<LayerBackdrop?> { null }
 
 fun Modifier.blurBackdropSource(backdrop: LayerBackdrop?): Modifier = if (backdrop != null) this.layerBackdrop(backdrop) else this
 
+@Composable
 fun Modifier.backdropBlur(
     backdrop: Backdrop?,
     shape: Shape = RoundedCornerShape(0.dp),
     blurRadius: Dp = 20.dp,
     tintColor: Color = Color.Unspecified,
     tintAlpha: Float = 0.96f,
-): Modifier = if (backdrop != null) {
-    this.drawBackdrop(
-        backdrop = backdrop,
-        shape = { shape },
-        effects = {
-            blur(blurRadius.toPx(), blurRadius.toPx())
-        },
-        highlight = null,
-        onDrawSurface = {
-            val color = if (tintColor != Color.Unspecified) tintColor else Color.White
-            drawRect(color.copy(alpha = tintAlpha))
-        },
+): Modifier {
+    val effectMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+        preference = BackdropEffectPreference.Blur,
     )
-} else {
     val color = if (tintColor != Color.Unspecified) tintColor else Color.White
-    this.background(color.copy(alpha = tintAlpha), shape)
+    return if (effectMode == BackdropEffectMode.Blur && backdrop != null) {
+        this.drawBackdrop(
+            backdrop = backdrop,
+            shape = { shape },
+            effects = {
+                blur(blurRadius.toPx(), blurRadius.toPx())
+            },
+            onDrawSurface = { drawRect(color.copy(alpha = tintAlpha)) },
+        )
+    } else {
+        this.background(color.copy(alpha = tintAlpha), shape)
+    }
 }
 
 @Composable
@@ -130,9 +136,15 @@ fun Modifier.liquidGlass(
     } else {
         LiquidGlassHighlightLight
     }
-    return if (backdrop != null && isRuntimeShaderSupported()) {
-        this.drawBackdrop(
-            backdrop = backdrop,
+    val highlightAlpha = if (MiuixTheme.colorScheme.surface.luminance() < 0.5f) 0.9f else 0.85f
+    val effectMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+    )
+    val color = if (tintColor != Color.Unspecified) tintColor else Color.White
+    return when (effectMode) {
+        BackdropEffectMode.LiquidGlass -> this.drawBackdrop(
+            backdrop = requireNotNull(backdrop),
             shape = { shape },
             effects = {
                 padding = maxOf(padding, 40.dp.toPx())
@@ -140,23 +152,16 @@ fun Modifier.liquidGlass(
                 blur(blurRadius.toPx(), blurRadius.toPx())
                 lens(16.dp.toPx(), 20.dp.toPx())
             },
-            highlight = { highlight },
-            onDrawSurface = {
-                val color = if (tintColor != Color.Unspecified) tintColor else Color.White
-                drawRect(color.copy(alpha = tintAlpha))
-            },
-        )
-    } else if (backdrop != null) {
-        this.backdropBlur(
+            onDrawSurface = { drawRect(color.copy(alpha = tintAlpha)) },
+        ).edgeStroke(shape = shape, stroke = highlight, alpha = highlightAlpha)
+        BackdropEffectMode.Blur -> backdropBlur(
             backdrop = backdrop,
             shape = shape,
             blurRadius = blurRadius,
             tintColor = tintColor,
             tintAlpha = tintAlpha,
         )
-    } else {
-        val color = if (tintColor != Color.Unspecified) tintColor else Color.White
-        this.background(color.copy(alpha = tintAlpha), shape)
+        BackdropEffectMode.Solid -> this.background(color.copy(alpha = tintAlpha), shape)
     }
 }
 
@@ -173,8 +178,17 @@ fun LiquidGlass(
 ) {
     val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
     val shape = remember(cornerRadius) { SquircleShape(cornerRadius) }
-    if (backdrop == null || !isRuntimeShaderSupported() || !enabled) {
-        Box(modifier = modifier.clip(shape), content = content)
+    val effectMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+    )
+    if (effectMode != BackdropEffectMode.LiquidGlass || !enabled) {
+        Box(
+            modifier = modifier
+                .clip(shape)
+                .background(MiuixTheme.colorScheme.surfaceContainer, shape),
+            content = content,
+        )
         return
     }
 
@@ -213,7 +227,7 @@ fun LiquidGlass(
             }
             .clip(shape)
             .drawBackdrop(
-                backdrop = backdrop,
+                backdrop = requireNotNull(backdrop),
                 shape = { shape },
                 effects = {
                     padding = maxOf(padding, 40.dp.toPx())
@@ -226,7 +240,6 @@ fun LiquidGlass(
                         chromaticAberration = chromaticAberration,
                     )
                 },
-                highlight = { highlight },
                 onDrawSurface = {
                     drawRect(
                         color = if (isDark) {
@@ -236,6 +249,11 @@ fun LiquidGlass(
                         },
                     )
                 },
+            )
+            .edgeStroke(
+                shape = shape,
+                stroke = highlight,
+                alpha = if (isDark) 0.9f else 0.85f,
             ),
         content = content,
     )

@@ -14,6 +14,7 @@ kotlin {
                 api(projects.core.ui)
                 api(libs.androidx.paging.compose)
                 api(libs.material.kolor)
+                implementation(libs.miuix.material)
                 implementation(project.dependencies.platform(libs.coil.bom))
                 implementation(libs.coil.compose)
                 implementation(libs.moko.resources.compose)

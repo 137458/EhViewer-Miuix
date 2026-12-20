@@ -25,6 +25,7 @@ import com.ehviewer.core.shell.list.FilterActionSpec
 import com.ehviewer.core.shell.list.FilterDropdownSpec
 import com.ehviewer.core.shell.list.FilterToggleSpec
 import com.ehviewer.core.shell.list.SearchFilterPanel
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.util.launch
 import com.ehviewer.core.util.toIntOrDefault
 import com.hippo.ehviewer.client.EhTagDatabase
@@ -36,7 +37,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Info
+import top.yukonga.miuix.kmp.icon.symbol.Info
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val categoryTable = arrayOf(
@@ -191,8 +192,8 @@ fun SearchFilter(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
-                                        Icon(
-                                            imageVector = MiuixIcons.Info,
+                                        MiuixSymbolIcon(
+                                            symbol = MiuixIcons.Symbol.Info,
                                             contentDescription = null,
                                             tint = MiuixTheme.colorScheme.error,
                                             modifier = Modifier.size(16.dp),

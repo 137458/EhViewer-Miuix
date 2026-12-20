@@ -29,6 +29,7 @@ import com.ehviewer.core.database.model.DownloadInfo
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.CrystalCard
 import com.ehviewer.core.ui.component.GalleryListCardRating
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.TransitionsVisibilityScope
 import com.ehviewer.core.ui.util.listThumbGenerator
@@ -42,9 +43,9 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.extended.Pause
-import top.yukonga.miuix.kmp.icon.extended.Play
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Pause
+import top.yukonga.miuix.kmp.icon.symbol.Play
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -163,9 +164,9 @@ fun DownloadCard(
                 Spacer(modifier = Modifier.weight(1f))
                 val running = downloadState == DownloadInfo.STATE_WAIT || downloadState == DownloadInfo.STATE_DOWNLOAD
                 val icon = when (downloadState) {
-                    DownloadInfo.STATE_WAIT, DownloadInfo.STATE_DOWNLOAD -> MiuixIcons.Pause
-                    DownloadInfo.STATE_FINISH -> MiuixIcons.Ok
-                    else -> MiuixIcons.Play
+                    DownloadInfo.STATE_WAIT, DownloadInfo.STATE_DOWNLOAD -> MiuixIcons.Symbol.Pause
+                    DownloadInfo.STATE_FINISH -> MiuixIcons.Symbol.Ok
+                    else -> MiuixIcons.Symbol.Play
                 }
                 val actionDesc = when (downloadState) {
                     DownloadInfo.STATE_WAIT, DownloadInfo.STATE_DOWNLOAD -> stringResource(id = R.string.download_pause)
@@ -177,7 +178,7 @@ fun DownloadCard(
                     modifier = Modifier.offset(4.dp),
                     enabled = !selectMode,
                 ) {
-                    Icon(imageVector = icon, contentDescription = actionDesc)
+                    MiuixSymbolIcon(symbol = icon, contentDescription = actionDesc)
                 }
             }
         }

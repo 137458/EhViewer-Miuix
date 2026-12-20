@@ -11,9 +11,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -44,8 +43,8 @@ fun CheckIndicator(
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(
-                imageVector = MiuixIcons.Ok,
+            MiuixSymbolIcon(
+                symbol = MiuixIcons.Symbol.Ok,
                 contentDescription = contentDescription,
                 tint = MiuixTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxSize(),

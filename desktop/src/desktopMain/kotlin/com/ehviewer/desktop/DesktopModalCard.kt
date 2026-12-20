@@ -38,15 +38,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ehviewer.core.i18n.MR
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.VerticalScrollbar
 import dev.icerock.moko.resources.compose.stringResource
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 // 桌面模态对话框统一骨架：半透明遮罩点击关闭 + Miuix surface 超椭圆 Squircle 卡片 + 标题行与关闭钮。
@@ -86,7 +86,9 @@ fun DesktopModalCard(
                 .width(cardWidth)
                 .clip(SquircleShape(16.dp))
                 .background(MiuixTheme.colorScheme.surface)
-                .clickable(enabled = false) {},
+                // A real nested click target keeps card clicks from dismissing the scrim while
+                // still allowing child buttons to receive and handle their own clicks.
+                .clickable(onClick = {}),
         ) {
             Row(
                 modifier = Modifier
@@ -107,8 +109,8 @@ fun DesktopModalCard(
                         .size(32.dp)
                         .pointerHoverIcon(PointerIcon.Hand),
                 ) {
-                    Icon(
-                        imageVector = MiuixIcons.Close,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Close1,
                         contentDescription = stringResource(MR.strings.desktop_a11y_close),
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )

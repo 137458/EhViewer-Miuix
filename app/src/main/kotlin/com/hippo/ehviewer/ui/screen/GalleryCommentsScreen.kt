@@ -74,6 +74,7 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.GalleryComment
 import com.ehviewer.core.model.GalleryDetail
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.animateFloatMergePredictiveBackAsState
@@ -128,8 +129,8 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Reply
-import top.yukonga.miuix.kmp.icon.extended.Send
+import top.yukonga.miuix.kmp.icon.symbol.Reply
+import top.yukonga.miuix.kmp.icon.symbol.Send
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val URL_PATTERN = Regex("(http|https)://[a-z0-9A-Z%-]+(\\.[a-z0-9A-Z%-]+)+(:\\d{1,5})?(/[a-zA-Z0-9-_~:#@!&',;=%/*.?+$\\[\\]()]+)?/?")
@@ -422,7 +423,7 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                         },
                         modifier = Modifier.snackBarPadding(),
                     ) {
-                        Icon(imageVector = MiuixIcons.Reply, contentDescription = null)
+                        MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Reply, contentDescription = null)
                     }
                 }
             },
@@ -623,8 +624,8 @@ fun AnimatedVisibilityScope.GalleryCommentsScreen(
                                 onClick = { launchIO { sendComment() } },
                                 modifier = Modifier.align(Alignment.CenterVertically).padding(16.dp),
                             ) {
-                                Icon(
-                                    imageVector = MiuixIcons.Send,
+                                MiuixSymbolIcon(
+                                    symbol = MiuixIcons.Symbol.Send,
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.onPrimaryContainer,
                                 )

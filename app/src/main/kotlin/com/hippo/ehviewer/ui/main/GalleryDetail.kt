@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.GalleryDetail
 import com.ehviewer.core.model.GalleryInfo
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.big.SadAndroid
@@ -45,9 +46,9 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Blocklist
-import top.yukonga.miuix.kmp.icon.extended.Favorites
-import top.yukonga.miuix.kmp.icon.extended.Folder
+import top.yukonga.miuix.kmp.icon.symbol.Blocklist
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.Folder
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -95,8 +96,8 @@ fun GalleryDetailHeaderInfoCard(
                 maxLines = 1,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = MiuixIcons.Favorites,
+                MiuixSymbolIcon(
+                    symbol = MiuixIcons.Symbol.Favorites,
                     contentDescription = null,
                     modifier = Modifier.size(12.dp),
                     tint = MiuixTheme.colorScheme.onSurfaceSecondary,
@@ -179,8 +180,8 @@ fun GalleryDetailHeaderCard(
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = MiuixIcons.Folder,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Folder,
                         contentDescription = null,
                         modifier = Modifier.size(15.dp),
                         tint = MiuixTheme.colorScheme.primary,
@@ -211,8 +212,8 @@ fun GalleryDetailHeaderCard(
                                 minHeight = 28.dp,
                                 minWidth = 28.dp,
                             ) {
-                                Icon(
-                                    imageVector = MiuixIcons.Blocklist,
+                                MiuixSymbolIcon(
+                                    symbol = MiuixIcons.Symbol.Blocklist,
                                     contentDescription = stringResource(id = R.string.block_uploader),
                                     modifier = Modifier.size(15.dp),
                                     tint = MiuixTheme.colorScheme.onSurfaceSecondary,

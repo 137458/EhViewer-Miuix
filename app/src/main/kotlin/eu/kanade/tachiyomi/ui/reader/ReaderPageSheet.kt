@@ -15,22 +15,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import moe.tarsin.kt.andThen
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Copy
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.FileDownloads
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Search
-import top.yukonga.miuix.kmp.icon.extended.Share
-import top.yukonga.miuix.kmp.icon.extended.Show
+import top.yukonga.miuix.kmp.icon.symbol.Copy
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.Share
+import top.yukonga.miuix.kmp.icon.symbol.Show
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -46,7 +47,7 @@ fun ReaderPageSheetMeta(
     dismiss: () -> Unit,
 ) {
     @Composable
-    fun Item(icon: ImageVector, @StringRes text: Int, onClick: () -> Unit) = Row(
+    fun Item(icon: UiIcon, @StringRes text: Int, onClick: () -> Unit) = Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
@@ -54,18 +55,20 @@ fun ReaderPageSheetMeta(
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+        UiIconRenderer(icon = icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
         Spacer(modifier = Modifier.size(32.dp))
         Text(text = stringResource(id = text), style = MiuixTheme.textStyles.body1)
     }
     Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-        showAds?.let { Item(icon = MiuixIcons.Show, text = R.string.show_blocked_image, onClick = it) }
-        Item(icon = MiuixIcons.Refresh, text = R.string.refresh, onClick = retry)
-        Item(icon = MiuixIcons.Show, text = R.string.view_original, onClick = retryOrigin)
-        Item(icon = MiuixIcons.Share, text = R.string.action_share, onClick = share)
-        Item(icon = MiuixIcons.Copy, text = R.string.action_copy, onClick = copy)
-        Item(icon = MiuixIcons.Download, text = R.string.action_save, onClick = save)
-        Item(icon = MiuixIcons.FileDownloads, text = R.string.action_save_to, onClick = saveTo)
-        searchByImage?.let { Item(icon = MiuixIcons.Search, text = R.string.image_search, onClick = it) }
+        showAds?.let { Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Show), text = R.string.show_blocked_image, onClick = it) }
+        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Refresh), text = R.string.refresh, onClick = retry)
+        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Show), text = R.string.view_original, onClick = retryOrigin)
+        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Share), text = R.string.action_share, onClick = share)
+        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Copy), text = R.string.action_copy, onClick = copy)
+        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Download), text = R.string.action_save, onClick = save)
+        Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.FileDownloads), text = R.string.action_save_to, onClick = saveTo)
+        searchByImage?.let {
+            Item(icon = UiIcon.Symbol(MiuixIcons.Symbol.Search), text = R.string.image_search, onClick = it)
+        }
     }
 }

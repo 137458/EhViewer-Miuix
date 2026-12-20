@@ -37,15 +37,15 @@ import com.ehviewer.core.database.client.thumbUrl
 import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.ui.component.CrystalCard
 import com.ehviewer.core.ui.component.GalleryListCardRating
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.thenIf
 import dev.icerock.moko.resources.compose.stringResource
 import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.FavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val MIN_RATIO = 0.5f
@@ -64,7 +64,7 @@ fun GalleryThumbCard(
     model: Any?,
     modifier: Modifier = Modifier,
 ) = Card(modifier = modifier) {
-    var contentScale by remember(key) { mutableStateOf(ContentScale.Fit) }
+    var contentScale by remember(key, model) { mutableStateOf(ContentScale.Fit) }
     val painter = rememberAsyncImagePainter(
         model = model,
         onSuccess = {
@@ -78,9 +78,9 @@ fun GalleryThumbCard(
         painter = painter,
         contentDescription = null,
         modifier = Modifier
-            .thenIf(state !is AsyncImagePainter.State.Success) {
-                // 保持可点击以避免切断 ripple；失败后点击重试（移动端同语义）
-                clickable { if (state is AsyncImagePainter.State.Error) painter.restart() }
+            .thenIf(state is AsyncImagePainter.State.Error) {
+                // 仅失败态拦截点击用于重试，加载中交给外层卡片处理打开操作
+                clickable { painter.restart() }
             }
             .fillMaxSize(),
         contentScale = contentScale,
@@ -140,8 +140,8 @@ fun GalleryInfoListItem(
                         )
                     }
                 } else if (status.isFavorited) {
-                    Icon(
-                        imageVector = MiuixIcons.FavoritesFill,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.FavoritesFill,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp).align(Alignment.CenterVertically),
                         tint = GalleryItemVisuals.favoriteIconColor,
@@ -158,8 +158,8 @@ fun GalleryInfoListItem(
                 GalleryListCardRating(rating = info.rating, modifier = Modifier.padding(top = 1.dp, bottom = 3.dp))
                 Spacer(modifier = Modifier.weight(1f))
                 if (status.isDownloaded) {
-                    Icon(
-                        imageVector = MiuixIcons.Download,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Download,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
                         tint = MiuixTheme.colorScheme.primary,
@@ -212,7 +212,7 @@ fun GalleryInfoGridItem(
     Box {
         thumbDecorate {
             Box {
-                var ratio by remember(info.gid) {
+                var ratio by remember(info.gid, info.thumbWidth, info.thumbHeight) {
                     val initial = if (info.thumbHeight != 0) {
                         (info.thumbWidth.toFloat() / info.thumbHeight).coerceIn(MIN_RATIO, MAX_RATIO)
                     } else {
@@ -243,8 +243,8 @@ fun GalleryInfoGridItem(
             modifier = Modifier.align(Alignment.TopEnd),
         )
         if (showFavoriteStatus && status.isFavorited) {
-            Icon(
-                imageVector = MiuixIcons.FavoritesFill,
+            MiuixSymbolIcon(
+                symbol = MiuixIcons.Symbol.FavoritesFill,
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                 tint = GalleryItemVisuals.favoriteIconColor,

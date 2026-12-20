@@ -26,15 +26,33 @@
 | 工具 | 仓库配置 | 适用范围 |
 | --- | --- | --- |
 | JDK | 21 编译工具链 | Android 与桌面端 |
-| Gradle | 9.7.1，使用仓库 Wrapper | 所有 Gradle 命令 |
-| Android Gradle Plugin | 9.4.1 | Android 构建 |
-| Android SDK | API 37，Build-tools 37.0.0 | `compileSdk`、`targetSdk` 均为 37 |
+| Gradle | 9.9.3，使用仓库 Wrapper | 所有 Gradle 命令 |
+| Android Gradle Plugin | 9.5.3 | Android 构建 |
+| Kotlin | 2.5.0 | Kotlin 与 Compose 编译 |
+| Compose Multiplatform | 1.13.0 | Android、桌面与共享 UI |
+| Android SDK | API 37.2，Build-tools 37.0.0 | `compileSdk` 为 37.2，`targetSdk` 为 37 |
 | Android NDK | 29.0.14206865 | 使用 `-PbuildNative` 重编 Android 原生库 |
 | Rust | `nightly-2026-08-22` | 重编 Rust 原生库 |
 
 各模块使用 `jvmToolchain(21)`。[.java-version](../.java-version) 的值为 `25`，它影响读取该文件的版本管理器选择运行 Gradle 的 JVM，并不会将编译工具链改为 25。使用 JDK 21 时，将当前终端的 `JAVA_HOME` 指向该 JDK；Android Studio 的 Gradle JDK 也需单独核对。
 
-SDK 可通过未入库的根目录 `local.properties` 设置，例如 `sdk.dir=C:/Android/Sdk`；示例路径需替换为实际位置。核对它与 `ANDROID_HOME` 的指向，清理过时的本机路径。SDK、签名材料和构建缓存不入库。普通 Android 构建使用入库的 `.so`，不需要先运行 Cargo 或启用 CMake。
+SDK 可在未入库的根目录 `local.properties` 中设置，例如 `sdk.dir=C:/Android/Sdk`；确认它与 `ANDROID_HOME` 指向同一 SDK。SDK、签名材料和构建缓存不入库。普通 Android 构建使用入库的 `.so`，不需要先运行 Cargo 或启用 CMake。
+
+## Miuix 组件接入
+
+Miuix 版本只在 `gradle/libs.versions.toml` 的 `miuix` 项维护；所有 `top.yukonga.miuix.kmp` 工件必须使用同一个 `version.ref = "miuix"`。`core:ui` 负责共享主题、图标适配、Backdrop 材质和组件；共享页面壳通过 `core:ui` 提供的导航图标模型消费矢量图与 Miuix 可变符号。模块若直接引用未由 `core:ui` 公开的 Miuix 工件，必须声明自己的直接依赖，不能依靠其他模块的 `implementation` 传递到编译 classpath。
+
+Backdrop 模糊和液态玻璃效果依赖 RuntimeShader。Android API 33 以下或当前平台不支持 RuntimeShader 时，界面必须降级到纯色材质；不能把 Miuix shader blur 当作无 shader 环境的 fallback。Backdrop 创建统一经过 `rememberBlurBackdrop()`，能力不满足时返回 `null`。
+
+修改 Miuix 版本或调用 API 后，从仓库根目录运行集成扫描与共享 UI、桌面、Android 编译检查：
+
+```powershell
+py -3 .github/scripts/test_verify_miuix_integration.py
+py -3 .github/scripts/verify-miuix-integration.py
+.\gradlew.bat :core:ui:desktopTest :desktop:desktopTest :desktop:compileKotlinDesktop :app:compileDefaultDebugKotlin
+```
+
+扫描器会检查 Miuix 工件是否共用版本目录、已淘汰的导入命名空间是否回流，以及符号图标是否误作普通矢量图渲染。桌面 JVM 测试不能替代 Android 实机效果验证；修改 shader、窗口材质或无障碍交互后，还需在相应设备与窗口形态验证视觉、触控和键盘行为。
 
 ## Android Release
 
@@ -178,7 +196,7 @@ Linux / macOS Bash 使用 `./gradlew` 替换 `.\gradlew.bat`。`desktopTest` 汇
 
 涉及桌面解析时，先将 `EHVIEWER_RUST_DLL` 指向实际可加载的 DLL 再运行测试。未准备 DLL 时部分 JNI 测试会跳过；`SKIPPED` 不能报告为通过。指定 DLL 后加载失败应当作为失败处理。
 
-[CI](../.github/workflows/ci.yml) 在 Ubuntu / JDK 21 上检查入库 `.so` 的导出、JVM 单元测试和格式。它不构建 Android Release，也不验证 Windows DLL 构建、桌面安装器或实机运行。这些验证需根据修改范围另行完成。
+[CI](../.github/workflows/ci.yml) 在 Ubuntu / JDK 21 上检查 Miuix 依赖接入、入库 `.so` 导出、JVM 单元测试和格式。它不构建 Android Release，也不验证 Windows DLL、桌面安装器或实机运行；这些需按修改范围另行验证。
 
 ## 贡献与发布
 

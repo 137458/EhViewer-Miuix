@@ -82,7 +82,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -101,11 +100,14 @@ import androidx.navigation.compose.rememberNavController
 import com.ehviewer.core.files.isDirectory
 import com.ehviewer.core.files.toOkioPath
 import com.ehviewer.core.i18n.R
-import com.ehviewer.core.ui.component.IosLiquidGlassNavigationBar
+import com.ehviewer.core.ui.component.IosLiquidGlassNavigationBarWithUiIcons
 import com.ehviewer.core.ui.component.LabeledCheckbox
 import com.ehviewer.core.ui.component.LocalSideSheetState
 import com.ehviewer.core.ui.component.MutableSideSheet
+import com.ehviewer.core.ui.component.NavigationBarItemSpec
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiNavigationRailItem
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.component.rememberSideSheetState
@@ -177,6 +179,7 @@ import com.ramcosta.composedestinations.utils.currentDestinationAsState
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
 import eu.kanade.tachiyomi.util.view.setSecureScreen
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -188,9 +191,7 @@ import moe.tarsin.coroutines.runSuspendCatching
 import splitties.systemservices.clipboardManager
 import splitties.systemservices.connectivityManager
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.NavigationRail
-import top.yukonga.miuix.kmp.basic.NavigationRailItem
 import top.yukonga.miuix.kmp.basic.NavigationRailValue
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SnackbarHost
@@ -199,21 +200,21 @@ import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.rememberNavigationRailState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.Favorites
-import top.yukonga.miuix.kmp.icon.extended.Recent
-import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.Recent
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-private val navItems = arrayOf<Triple<Direction, Int, ImageVector>>(
-    Triple(HomePageScreenDestination, R.string.homepage, EhIcons.Default.Home),
-    Triple(SubscriptionScreenDestination, R.string.subscription, EhIcons.Default.Subscriptions),
-    Triple(WhatshotScreenDestination, R.string.whats_hot, EhIcons.Default.Whatshot),
-    Triple(ToplistScreenDestination, R.string.toplist, EhIcons.Default.FormatListNumbered),
-    Triple(FavouritesScreenDestination, R.string.favourite, MiuixIcons.Favorites),
-    Triple(HistoryScreenDestination, R.string.history, MiuixIcons.Recent),
-    Triple(DownloadsScreenDestination, R.string.downloads, MiuixIcons.Download),
-    Triple(SettingsScreenDestination, R.string.settings, MiuixIcons.Settings),
+private val navItems = arrayOf<Triple<Direction, Int, UiIcon>>(
+    Triple(HomePageScreenDestination, R.string.homepage, UiIcon.Vector(EhIcons.Default.Home)),
+    Triple(SubscriptionScreenDestination, R.string.subscription, UiIcon.Vector(EhIcons.Default.Subscriptions)),
+    Triple(WhatshotScreenDestination, R.string.whats_hot, UiIcon.Vector(EhIcons.Default.Whatshot)),
+    Triple(ToplistScreenDestination, R.string.toplist, UiIcon.Vector(EhIcons.Default.FormatListNumbered)),
+    Triple(FavouritesScreenDestination, R.string.favourite, UiIcon.Symbol(MiuixIcons.Symbol.Favorites)),
+    Triple(HistoryScreenDestination, R.string.history, UiIcon.Symbol(MiuixIcons.Symbol.Recent)),
+    Triple(DownloadsScreenDestination, R.string.downloads, UiIcon.Symbol(MiuixIcons.Symbol.Download)),
+    Triple(SettingsScreenDestination, R.string.settings, UiIcon.Symbol(MiuixIcons.Symbol.Settings)),
 )
 
 class MainActivity : AppCompatActivity() {
@@ -284,8 +285,8 @@ class MainActivity : AppCompatActivity() {
             if (!AppConfig.isBenchmark) {
                 val noNetwork = stringResource(R.string.no_network)
                 LaunchedEffect(Unit) {
-                    runCatching { checkDownloadLocation() }
-                    runCatching { checkAppLinkVerify() }
+                    runSuspendCatching { checkDownloadLocation() }
+                    runSuspendCatching { checkAppLinkVerify() }
                     if (hasNetwork) {
                         runSuspendCatching {
                             withIOContext {
@@ -604,9 +605,9 @@ class MainActivity : AppCompatActivity() {
                                     exit = slideOutVertically { it } + fadeOut(),
                                     modifier = Modifier.align(Alignment.BottomCenter),
                                 ) {
-                                    IosLiquidGlassNavigationBar(
+                                    IosLiquidGlassNavigationBarWithUiIcons(
                                         items = primaryNavItems.map { (_, stringId, icon) ->
-                                            NavigationItem(label = stringResource(id = stringId), icon = icon)
+                                            NavigationBarItemSpec(label = stringResource(id = stringId), icon = icon)
                                         },
                                         selectedIndex = primaryIndex.coerceAtLeast(0),
                                         onItemClick = { index -> navigateToTab(primaryNavItems[index].first) },
@@ -664,11 +665,11 @@ class MainActivity : AppCompatActivity() {
                                 },
                             ) {
                                 navItems.forEach { (direction, stringId, icon) ->
-                                    NavigationRailItem(
+                                    UiNavigationRailItem(
                                         selected = currentDestination?.route == direction.route,
                                         onClick = { navigateToTab(direction) },
-                                        icon = icon,
                                         label = stringResource(id = stringId),
+                                        icon = icon,
                                     )
                                 }
                             }
@@ -740,27 +741,34 @@ class MainActivity : AppCompatActivity() {
             val hasUnverified = userState.hostToStateMap.values.any { it == DOMAIN_STATE_NONE }
             if (hasUnverified) {
                 var checked by mutableStateOf(false)
-                awaitConfirmationOrCancel(
-                    confirmText = R.string.open_settings,
-                    title = R.string.app_link_not_verified_title,
-                    onCancelButtonClick = {
-                        if (checked) Settings.appLinkVerifyTip = true
-                    },
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(id = R.string.app_link_not_verified_message),
-                            style = MiuixTheme.textStyles.title4,
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        LabeledCheckbox(
-                            modifier = Modifier.fillMaxWidth(),
-                            checked = checked,
-                            onCheckedChange = { checked = it },
-                            label = stringResource(id = R.string.dont_show_again),
-                            indication = null,
-                        )
+                var cancelledByUser = false
+                try {
+                    awaitConfirmationOrCancel(
+                        confirmText = R.string.open_settings,
+                        title = R.string.app_link_not_verified_title,
+                        onCancelButtonClick = {
+                            cancelledByUser = true
+                            if (checked) Settings.appLinkVerifyTip = true
+                        },
+                    ) {
+                        Column {
+                            Text(
+                                text = stringResource(id = R.string.app_link_not_verified_message),
+                                style = MiuixTheme.textStyles.title4,
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            LabeledCheckbox(
+                                modifier = Modifier.fillMaxWidth(),
+                                checked = checked,
+                                onCheckedChange = { checked = it },
+                                label = stringResource(id = R.string.dont_show_again),
+                                indication = null,
+                            )
+                        }
                     }
+                } catch (error: CancellationException) {
+                    if (!cancelledByUser) throw error
+                    return
                 }
                 if (checked) {
                     Settings.appLinkVerifyTip = true

@@ -29,6 +29,11 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
+      - name: Verify Miuix dependency integration
+        run: |
+          python3 .github/scripts/test_verify_miuix_integration.py
+          python3 .github/scripts/verify-miuix-integration.py
+
       # 入库的预编译 .so 必须覆盖 Kotlin 侧声明的全部 external fun，否则运行到该调用即抛
       # UnsatisfiedLinkError。缺失说明 .so 与源码脱钩，需带 -PbuildNative 重编。
       - name: Verify libehviewer.so JNI exports

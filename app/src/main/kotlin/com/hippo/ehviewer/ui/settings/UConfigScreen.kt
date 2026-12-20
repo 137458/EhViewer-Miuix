@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.util.launch
 import com.google.accompanist.web.LoadingState
 import com.google.accompanist.web.rememberWebViewNavigator
@@ -34,7 +35,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 
 @Destination<RootGraph>
 @Composable
@@ -80,8 +81,8 @@ fun AnimatedVisibilityScope.UConfigScreen(navigator: DestinationsNavigator) = Sc
                     wvNavigator.loadUrl(WebInjectionHelper.APPLY_JS)
                 },
             ) {
-                Icon(
-                    imageVector = MiuixIcons.Ok,
+                MiuixSymbolIcon(
+                    symbol = MiuixIcons.Symbol.Ok,
                     contentDescription = stringResource(id = android.R.string.ok),
                 )
             }

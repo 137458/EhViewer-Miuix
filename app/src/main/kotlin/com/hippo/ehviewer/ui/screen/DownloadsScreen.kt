@@ -71,8 +71,11 @@ import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.FastScrollLazyVerticalGrid
 import com.ehviewer.core.ui.component.FastScrollLazyVerticalStaggeredGrid
 import com.ehviewer.core.ui.component.LocalSideSheetState
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.component.dismissDeleteAction
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.big.Download
@@ -131,20 +134,20 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.Edit
-import top.yukonga.miuix.kmp.icon.extended.Filter
-import top.yukonga.miuix.kmp.icon.extended.GridView
-import top.yukonga.miuix.kmp.icon.extended.ListView
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.MoveFile
-import top.yukonga.miuix.kmp.icon.extended.Pause
-import top.yukonga.miuix.kmp.icon.extended.Play
-import top.yukonga.miuix.kmp.icon.extended.SelectAll
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Sort
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Filter
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.ListView
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.MoveFile
+import top.yukonga.miuix.kmp.icon.symbol.Pause
+import top.yukonga.miuix.kmp.icon.symbol.Play
+import top.yukonga.miuix.kmp.icon.symbol.SelectAll
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -268,7 +271,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                             }
                         },
                     ) {
-                        Icon(imageVector = MiuixIcons.Add, contentDescription = stringResource(R.string.new_label_title))
+                        MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Add, contentDescription = stringResource(R.string.new_label_title))
                     }
                     val letMeSelect = stringResource(R.string.let_me_select)
                     IconButton(
@@ -297,7 +300,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                             }
                         },
                     ) {
-                        Icon(imageVector = MiuixIcons.Download, contentDescription = stringResource(R.string.default_download_label))
+                        MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Download, contentDescription = stringResource(R.string.default_download_label))
                     }
                 }
                 val custom = stringResource(R.string.select_grouping_mode_custom)
@@ -317,7 +320,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                         }
                     },
                 ) {
-                    Icon(imageVector = MiuixIcons.Settings, contentDescription = stringResource(R.string.select_grouping_mode))
+                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Settings, contentDescription = stringResource(R.string.select_grouping_mode))
                 }
             },
         )
@@ -497,7 +500,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                                         }
                                     },
                                 ) {
-                                    Icon(imageVector = MiuixIcons.Edit, contentDescription = renameLabel)
+                                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Edit, contentDescription = renameLabel)
                                 }
                                 IconButton(
                                     onClick = {},
@@ -520,7 +523,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                                         },
                                     ),
                                 ) {
-                                    Icon(imageVector = MiuixIcons.Sort, contentDescription = stringResource(id = R.string.sort_by))
+                                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Sort1, contentDescription = stringResource(id = R.string.sort_by))
                                 }
                             }
                         }
@@ -562,9 +565,13 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
         trailingIcon = {
             val sideSheetState = LocalSideSheetState.current
             IconButton(onClick = { gridView = !gridView }) {
-                val icon = if (gridView) MiuixIcons.ListView else MiuixIcons.GridView
+                val icon = if (gridView) {
+                    UiIcon.Symbol(MiuixIcons.Symbol.ListView)
+                } else {
+                    UiIcon.Symbol(MiuixIcons.Symbol.GridView)
+                }
                 val desc = stringResource(if (gridView) R.string.settings_eh_list_mode else R.string.settings_eh_list_mode_thumb)
-                Icon(imageVector = icon, contentDescription = desc)
+                UiIconRenderer(icon = icon, contentDescription = desc)
             }
             val labelsStr = stringResource(id = R.string.download_labels)
             val startAllStr = stringResource(id = R.string.download_start_all)
@@ -621,7 +628,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                 )
             }
             WindowIconDropdownMenu(entry = menuEntry) {
-                Icon(imageVector = MiuixIcons.More, contentDescription = stringResource(R.string.more_actions))
+                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.More, contentDescription = stringResource(R.string.more_actions))
             }
         },
     ) { contentPadding ->
@@ -808,7 +815,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                     withUIContext { navToReader(list.random().galleryInfo) }
                 }
             }
-            onClick(MiuixIcons.Sort) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Sort1)) {
                 val oldMode = SortMode.from(sortMode)
                 val sortModes = contextOf<Context>().resources.getStringArray(com.hippo.ehviewer.R.array.download_sort_modes).toList()
                 val (selected, checked) = awaitSelectItemWithCheckBox(
@@ -826,7 +833,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                     invalidateKey = !invalidateKey
                 }
             }
-            onClick(MiuixIcons.Filter) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Filter)) {
                 val downloadStates = contextOf<Context>().resources.getStringArray(com.hippo.ehviewer.R.array.download_state).toList()
                 val state = awaitSingleChoice(
                     downloadStates,
@@ -836,24 +843,24 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                 filterState = filterState.copy(state = state)
             }
         } else {
-            onClick(MiuixIcons.SelectAll, autoClose = false) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.SelectAll), autoClose = false) {
                 val info = list.associateBy { it.gid }
                 checkedInfoMap.putAll(info)
             }
-            onClick(MiuixIcons.Play) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Play)) {
                 val gidList = checkedInfoMap.takeAndClear().mapToLongArray(DownloadInfo::gid)
                 DownloadService.startRangeDownload(gidList)
             }
-            onClick(MiuixIcons.Pause) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Pause)) {
                 val gidList = checkedInfoMap.takeAndClear().mapToLongArray(DownloadInfo::gid)
                 DownloadManager.stopRangeDownload(gidList)
             }
-            onClick(MiuixIcons.Delete) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Delete)) {
                 val infoList = checkedInfoMap.takeAndClear()
                 confirmRemoveDownloadRange(infoList)
                 list.removeAll(infoList)
             }
-            onClick(MiuixIcons.MoveFile) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.MoveFile)) {
                 val infoList = checkedInfoMap.takeAndClear()
                 val toLabel = showMoveDownloadLabelList(infoList)
                 with(filterState) {

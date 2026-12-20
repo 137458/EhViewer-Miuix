@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.google.accompanist.web.WebView
 import com.google.accompanist.web.rememberWebViewState
 import com.hippo.ehviewer.Settings
@@ -49,7 +50,7 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
+import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 // 与 LiquidGlassSurface 一致的玻璃提亮描边（上亮下暗）
@@ -195,7 +196,7 @@ fun AnimatedVisibilityScope.WebViewSignInScreen(navigator: DestinationsNavigator
                 .border(1.dp, GLASS_RIM, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(imageVector = MiuixIcons.Back, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Back, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
         }
     }
 }

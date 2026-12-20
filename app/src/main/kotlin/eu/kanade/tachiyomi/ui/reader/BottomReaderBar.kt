@@ -12,12 +12,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.LiquidGlassSurface
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.Crop
 import com.ehviewer.core.ui.icons.filled.CropOff
@@ -32,7 +33,7 @@ import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -75,12 +76,12 @@ fun BottomReaderBar(
         var cropBorder by Settings.cropBorder.asMutableState()
         ActionButton(
             onClick = { cropBorder = !cropBorder },
-            imageVector = if (cropBorder) EhIcons.Default.Crop else EhIcons.Default.CropOff,
+            icon = UiIcon.Vector(if (cropBorder) EhIcons.Default.Crop else EhIcons.Default.CropOff),
             contentDescription = stringResource(R.string.pref_crop_borders),
         )
         ActionButton(
             onClick = onClickSettings,
-            imageVector = MiuixIcons.Settings,
+            icon = UiIcon.Symbol(MiuixIcons.Symbol.Settings),
             contentDescription = stringResource(R.string.action_settings),
         )
     }
@@ -120,7 +121,7 @@ private fun DropdownIconButton(
 @Composable
 private fun ActionButton(
     onClick: () -> Unit,
-    imageVector: ImageVector,
+    icon: UiIcon,
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
@@ -128,8 +129,8 @@ private fun ActionButton(
         onClick = onClick,
         modifier = modifier,
     ) {
-        Icon(
-            imageVector = imageVector,
+        UiIconRenderer(
+            icon = icon,
             contentDescription = contentDescription,
         )
     }

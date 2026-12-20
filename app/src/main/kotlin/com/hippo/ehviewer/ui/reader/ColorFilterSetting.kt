@@ -21,6 +21,7 @@ import androidx.core.graphics.blue
 import androidx.core.graphics.green
 import androidx.core.graphics.red
 import com.ehviewer.core.i18n.R
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.RollingNumber
 import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.asMutableState
@@ -28,7 +29,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Theme
+import top.yukonga.miuix.kmp.icon.symbol.Theme
 
 /**
  * Reader colour-filter settings.
@@ -56,7 +57,7 @@ fun ColorFilterSetting() = Column(modifier = Modifier.verticalScroll(rememberScr
             AnimatedVisibility(visible = customBrightness.value) {
                 val brightness = Settings.customBrightnessValue.asMutableState()
                 SliderChoice(
-                    startSlot = { Icon(imageVector = MiuixIcons.Theme, contentDescription = null) },
+                    startSlot = { MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Theme, contentDescription = null) },
                     endSlot = { RollingNumber(number = brightness.value, length = 3) },
                     range = -75..100,
                     field = brightness,

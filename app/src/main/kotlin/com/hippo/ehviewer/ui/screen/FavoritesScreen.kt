@@ -46,8 +46,10 @@ import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.ui.component.FAB_ANIMATE_TIME
 import com.ehviewer.core.ui.component.FabLayout
 import com.ehviewer.core.ui.component.LocalSideSheetState
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.GoTo
 import com.ehviewer.core.ui.icons.filled.LastPage
@@ -86,12 +88,12 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.Folder
-import top.yukonga.miuix.kmp.icon.extended.MoveFile
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.SelectAll
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.icon.symbol.MoveFile
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.SelectAll
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Destination<RootGraph>
@@ -224,7 +226,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
         trailingIcon = {
             val sheetState = LocalSideSheetState.current
             IconButton(onClick = { launch { sheetState.open() } }) {
-                Icon(imageVector = MiuixIcons.Folder, contentDescription = null)
+                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Folder, contentDescription = null)
             }
             AvatarIcon()
         },
@@ -356,7 +358,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
                     refresh(urlBuilder.copy(jumpTo = date, prev = null, next = "2"))
                 }
             }
-            onClick(MiuixIcons.Refresh) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Refresh)) {
                 refresh()
             }
             if (!urlBuilder.isLocal) {
@@ -365,17 +367,17 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
                 }
             }
         } else {
-            onClick(MiuixIcons.SelectAll, autoClose = false) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.SelectAll), autoClose = false) {
                 val info = data.itemSnapshotList.items.associateBy { it.gid }
                 checkedInfoMap.putAll(info)
             }
-            onClick(MiuixIcons.Download) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Download)) {
                 val info = checkedInfoMap.takeAndClear()
                 runSwallowingWithUI {
                     startDownload(false, *info.toTypedArray())
                 }
             }
-            onClick(MiuixIcons.Delete) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.Delete)) {
                 val info = checkedInfoMap.takeAndClear()
                 awaitConfirmationOrCancel(title = R.string.delete_favorites_dialog_title) {
                     Text(text = stringResource(R.string.delete_favorites_dialog_message, info.size))
@@ -392,7 +394,7 @@ fun AnimatedVisibilityScope.FavouritesScreen(navigator: DestinationsNavigator, v
                 // We refresh anyway as cloud data maybe partially modified
                 data.refresh()
             }
-            onClick(MiuixIcons.MoveFile) {
+            onClick(UiIcon.Symbol(MiuixIcons.Symbol.MoveFile)) {
                 // First is local favorite, the other 10 is cloud favorite
                 val items = buildList {
                     add(localFavName)

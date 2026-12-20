@@ -14,11 +14,11 @@
 - `:app` 是 Android 应用，`namespace` 为 `com.hippo.ehviewer`；`default` 的应用 ID 为 `moe.tarsin.ehviewer.miuix`、最低 API 26，`marshmallow` 为 `moe.tarsin.ehviewer.m`、最低 API 24 并启用 desugaring。
 - 共享模块为 `:core:{common,data,i18n,shell,ui}`，桌面模块为 `:desktop`，基准模块为 `:benchmark`。`build-logic` 通过 `includeBuild` 提供 `ehviewer.*` 约定插件。
 - 保持现有模块边界，复用已有组件、导航、数据和网络实现。共享代码不代表 Android 与桌面本地数据自动同步。
-- origin 为 `137458/EhViewer-Miuix`，上游为 `FooIbar/EhViewer`，另跟踪 `xiaojieonly/Ehviewer_CN_SXJ`。同步上游时保留 Miuix / HyperOS 定制，并重新核对实际 remote。
+- 当前远端为 `origin`（`137458/EhViewer-Miuix`）、`fooibar`（`FooIbar/EhViewer`）和 `sxj`（`xiaojieonly/Ehviewer_CN_SXJ`）。同步或推送前用 `git remote -v` 核对；同步上游时保留 Miuix / HyperOS 定制。
 
 ## 构建环境
 
-配置以 `settings.gradle.kts`、`gradle/libs.versions.toml` 和 Wrapper 为准：JDK 21 编译工具链、Gradle 9.7.1、AGP 9.4.1、Android API 37、Build-tools 37.0.0。NDK 29.0.14206865 仅在重编 Android 原生库时需要，Rust 固定于 `rust-toolchain.toml`。
+工具链和 SDK 配置以 `settings.gradle.kts`、`app/build.gradle.kts`、`gradle/libs.versions.toml` 与 Wrapper 为准；具体版本见[开发指南的构建环境](docs/development.md#构建环境)。Android compileSdk 为 API 37.2，targetSdk 与 Build-tools 为 37 / 37.0.0；NDK 29.0.14206865 仅在重编 Android 原生库时需要，Rust 版本见 `rust-toolchain.toml`。
 
 `.java-version` 当前为 25，仅影响读取该文件的版本管理器选择运行 Gradle 的 JVM，不改变 `jvmToolchain(21)`。构建前核对 `JAVA_HOME`、IDE Gradle JDK、`local.properties` 与 SDK 环境变量，勿将本机路径提交到仓库。
 
@@ -30,7 +30,7 @@
 
 修改 `app/src/main/rust/` 或 `app/src/main/cpp/` 后，必须使用 `-PbuildNative` 重编，更新并提交对应 `.so`，再用标准入口验证入库二进制。Windows 原生构建依赖 WSL 及其中可用的 Linux Android 工具链；详见开发指南。
 
-`-PskipNativeCheck` 仅作编译排错。缺失导出、跳过原生检查、使用旧 APK 或只有窗口能打开，均不能报告为原生运行验证通过。
+仅在编译排错时使用 `-PskipNativeCheck`。原生运行验证须使用通过符号检查的本次 Release 包并实测相关功能；跳过检查或只确认窗口打开不算通过。
 
 ## 版本与签名
 
@@ -58,7 +58,7 @@ Windows PowerShell 基础命令：
 
 按修改范围运行有效测试与检查，标准生产构建必须通过。测试失败先定位原因；同一问题连续三次仍未定位时停止并报告。报告区分执行通过、缓存结果、跳过与未执行；构建成功不等于实机验证。
 
-CI 只检查 `.so` 导出、JVM 单元测试与格式，不负责 Android Release 构建、Windows DLL 和安装器运行验证，也不发布产物。发版采用本地构建后手动上传 GitHub Release。
+CI 检查 Miuix 接入、`.so` 导出、JVM 单元测试与格式；不负责 Android Release 构建、Windows DLL 和安装器运行验证，也不发布产物。发版采用本地构建后手动上传 GitHub Release。
 
 交付遵循全局约定：验证、更新 CHANGELOG、按逻辑变更提交、经 SSH 推送。提交前明确核对暂存文件，禁止 `git add -A`，不混入构建产物和过程文档。无 remote 或网络不可用时保留本地提交并说明状态；不得擅自改写已推送历史。
 

@@ -69,17 +69,15 @@ import kotlin.math.sin
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BadgedBox
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.highlight.BloomStroke
-import top.yukonga.miuix.kmp.blur.highlight.Highlight
-import top.yukonga.miuix.kmp.blur.highlight.LightPosition
-import top.yukonga.miuix.kmp.blur.highlight.LightSource
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.blur.sensor.rememberDeviceTilt
+import top.yukonga.miuix.kmp.material.EdgeLightSource
+import top.yukonga.miuix.kmp.material.EdgePeak
+import top.yukonga.miuix.kmp.material.EdgeStroke
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.material.sensor.rememberDeviceTilt
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 // 单个 tab 的理想宽度（dp）：胶囊总宽 = tabsCount × 该值 + 左右各 4dp 内边距。
@@ -136,24 +134,37 @@ enum class FloatingBottomBarMode {
     None,
 }
 
-private val iosIndicatorSpecular: Highlight = Highlight(
+private fun FloatingBottomBarMode.toBackdropEffectPreference(): BackdropEffectPreference = when (this) {
+    FloatingBottomBarMode.LiquidGlass -> BackdropEffectPreference.LiquidGlass
+    FloatingBottomBarMode.Blur -> BackdropEffectPreference.Blur
+    FloatingBottomBarMode.None -> BackdropEffectPreference.None
+}
+
+private fun BackdropEffectMode.toFloatingBottomBarMode(): FloatingBottomBarMode = when (this) {
+    BackdropEffectMode.LiquidGlass -> FloatingBottomBarMode.LiquidGlass
+    BackdropEffectMode.Blur -> FloatingBottomBarMode.Blur
+    BackdropEffectMode.Solid -> FloatingBottomBarMode.None
+}
+
+private val iosIndicatorSpecular: EdgeStroke = EdgeStroke(
     width = 1.dp,
-    alpha = 1f,
-    style = BloomStroke(
-        color = Color.White.copy(alpha = 0.12f),
-        innerBlurRadius = 2.0.dp,
-        primaryLight = LightSource(
-            position = LightPosition(0.5f, -0.3f, -0.05f),
-            color = Color.White,
-            intensity = 1f,
-        ),
-        secondaryLight = LightSource(
-            position = LightPosition(0.5f, 0.8f, -0.5f),
-            color = Color.White,
-            intensity = 0.4f,
-        ),
-        dualPeak = true,
+    bevel = 2.0.dp,
+    color = Color.White.copy(alpha = 0.12f),
+    primary = EdgeLightSource(
+        x = 0.5f,
+        y = -0.3f,
+        z = -0.05f,
+        color = Color.White,
+        intensity = 1f,
     ),
+    secondary = EdgeLightSource(
+        x = 0.5f,
+        y = 0.8f,
+        z = -0.5f,
+        color = Color.White,
+        intensity = 0.4f,
+    ),
+    peak = EdgePeak.Dual,
 )
 
 // Light reference point in normalized UV coordinate system
@@ -189,27 +200,21 @@ private fun rememberQuantizedGravityAngle(active: Boolean): State<Float> {
 
 /**
  * Tracks gravity angle for specular Bloom highlight with an extra UV-clockwise angle offset.
- * Value should be read in draw phase lambda (e.g. `highlight = { ... }`).
+ * Value should be read in draw-phase lambdas to avoid sensor-driven recomposition.
  */
 @Composable
 private fun rememberGravityRotatedHighlight(
-    base: Highlight,
+    base: EdgeStroke,
     gravityAngle: State<Float>,
     extraDegrees: Float = 0f,
-): State<Highlight> = remember(gravityAngle, base, extraDegrees) {
+): State<EdgeStroke> = remember(gravityAngle, base, extraDegrees) {
     derivedStateOf {
-        val baseStyle = base.style as BloomStroke
-        val basePrimary = baseStyle.primaryLight
+        val basePrimary = base.primary
         val rad = gravityAngle.value + (extraDegrees * PI / 180.0).toFloat()
         base.copy(
-            style = baseStyle.copy(
-                primaryLight = basePrimary.copy(
-                    position = LightPosition(
-                        x = LIGHT_REF_X + cos(rad),
-                        y = LIGHT_REF_Y + sin(rad),
-                        z = basePrimary.position.z,
-                    ),
-                ),
+            primary = basePrimary.copy(
+                x = LIGHT_REF_X + cos(rad),
+                y = LIGHT_REF_Y + sin(rad),
             ),
         )
     }
@@ -230,7 +235,10 @@ fun FloatingBottomBar(
     backdrop: Backdrop?,
     tabsCount: Int,
     modifier: Modifier = Modifier,
-    mode: FloatingBottomBarMode = if (isRuntimeShaderSupported() && backdrop != null) FloatingBottomBarMode.LiquidGlass else FloatingBottomBarMode.Blur,
+    mode: FloatingBottomBarMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+    ).toFloatingBottomBarMode(),
     colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
     directSelector: FloatingBottomBarDirectSelector? = null,
     content: @Composable RowScope.() -> Unit,
@@ -241,8 +249,13 @@ fun FloatingBottomBar(
     val pillShape = remember { CircleShape }
     // 主页 Pager 手势翻页的连续位置；null = 非手势滚动，滑块走 damped spring 动画值
     val gesturePosition = LocalTabGesturePosition.current
-    val isLiquidGlassMode = mode == FloatingBottomBarMode.LiquidGlass && backdrop != null && isRuntimeShaderSupported()
-    val isBlurMode = mode == FloatingBottomBarMode.Blur && backdrop != null
+    val effectMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+        preference = mode.toBackdropEffectPreference(),
+    )
+    val isLiquidGlassMode = effectMode == BackdropEffectMode.LiquidGlass
+    val isBlurMode = effectMode == BackdropEffectMode.Blur
     // 重力高光共用同一个传感器实例，且只在液态玻璃模式订阅
     val gravityAngle = rememberQuantizedGravityAngle(isLiquidGlassMode)
     val containerColor = if (isLiquidGlassMode) colors.containerColor.copy(alpha = 0.4f) else colors.containerColor
@@ -458,13 +471,46 @@ fun IosLiquidGlassNavigationBar(
     onItemClick: (Int) -> Unit,
     backdrop: Backdrop?,
     modifier: Modifier = Modifier,
-    mode: FloatingBottomBarMode = if (isRuntimeShaderSupported() && backdrop != null) FloatingBottomBarMode.LiquidGlass else FloatingBottomBarMode.Blur,
+    mode: FloatingBottomBarMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+    ).toFloatingBottomBarMode(),
+    colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
+    badge: (Int) -> (@Composable () -> Unit)? = { null },
+) = IosLiquidGlassNavigationBarWithUiIcons(
+    items = items.map { NavigationBarItemSpec(it.label, UiIcon.Vector(it.icon)) },
+    selectedIndex = selectedIndex,
+    onItemClick = onItemClick,
+    backdrop = backdrop,
+    modifier = modifier,
+    mode = mode,
+    colors = colors,
+    badge = badge,
+)
+
+data class NavigationBarItemSpec(
+    val label: String,
+    val icon: UiIcon,
+)
+
+@Composable
+fun IosLiquidGlassNavigationBarWithUiIcons(
+    items: List<NavigationBarItemSpec>,
+    selectedIndex: Int,
+    onItemClick: (Int) -> Unit,
+    backdrop: Backdrop?,
+    modifier: Modifier = Modifier,
+    mode: FloatingBottomBarMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+    ).toFloatingBottomBarMode(),
     colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
     badge: (Int) -> (@Composable () -> Unit)? = { null },
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val onItemClickUpdated by rememberUpdatedState(onItemClick)
     val directSelector = remember { FloatingBottomBarDirectSelector() }
+    val safeSelectedIndex = selectedIndex.coerceIn(0, (items.lastIndex).coerceAtLeast(0))
 
     val navBarBottomPadding = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
     val bottomPaddingValue = if (navBarBottomPadding != 0.dp) 8.dp + navBarBottomPadding else 20.dp
@@ -480,7 +526,7 @@ fun IosLiquidGlassNavigationBar(
             val idealBarWidth = FLOATING_BAR_ITEM_WIDTH_DP.dp * items.size + 8.dp
             val barWidth = minOf(idealBarWidth, maxWidth)
             FloatingBottomBar(
-                selectedIndex = { selectedIndex },
+                selectedIndex = { safeSelectedIndex },
                 onSelected = { index ->
                     hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                     onItemClickUpdated(index)
@@ -501,29 +547,29 @@ fun IosLiquidGlassNavigationBar(
                             onItemClickUpdated(index)
                         },
                         modifier = Modifier.semantics {
-                            selected = index == selectedIndex
+                            selected = index == safeSelectedIndex
                         },
                     ) {
                         val currentBadge = badge(index)
                         if (currentBadge != null) {
                             BadgedBox(badge = { currentBadge() }) {
-                                Icon(
-                                    modifier = Modifier.size(24.dp),
-                                    imageVector = item.icon,
+                                UiIconRenderer(
+                                    icon = item.icon,
                                     contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
                                 )
                             }
                         } else {
-                            Icon(
-                                modifier = Modifier.size(24.dp),
-                                imageVector = item.icon,
+                            UiIconRenderer(
+                                icon = item.icon,
                                 contentDescription = null,
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                         Text(
                             text = item.label,
                             fontSize = 11.sp,
-                            fontWeight = if (index == selectedIndex) FontWeight.Bold else FontWeight.Normal,
+                            fontWeight = if (index == safeSelectedIndex) FontWeight.Bold else FontWeight.Normal,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

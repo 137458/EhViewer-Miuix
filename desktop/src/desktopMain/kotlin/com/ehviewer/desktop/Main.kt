@@ -41,7 +41,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
@@ -76,6 +75,8 @@ import com.ehviewer.core.shell.nav.toPrimaryItems
 import com.ehviewer.core.ui.component.BlurredBar
 import com.ehviewer.core.ui.component.LocalBackdrop
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.scrollbarStyle
 import com.ehviewer.core.ui.icons.EhIcons
@@ -105,15 +106,15 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.Recent
-import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.Recent
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.navBackStackOf
@@ -1032,8 +1033,8 @@ private fun GalleryDetailPageContent(
                             onClick = onBack,
                             modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
                         ) {
-                            Icon(
-                                imageVector = MiuixIcons.Back,
+                            UiIconRenderer(
+                                icon = UiIcon.Symbol(MiuixIcons.Symbol.Back),
                                 contentDescription = stringResource(MR.strings.desktop_a11y_back),
                                 tint = MiuixTheme.colorScheme.onSurface,
                             )
@@ -1179,14 +1180,14 @@ private sealed interface AboutUpdateCheckState {
     data class Unavailable(val label: String) : AboutUpdateCheckState
 }
 
-// 导航项图标映射：库 Tab 用 EhIcons，系统项用 MiuixIcons
-private fun navItemIcon(item: DesktopNavItem): ImageVector = when (item) {
-    DesktopNavItem.Home -> EhIcons.Filled.Home
-    DesktopNavItem.Subscription -> EhIcons.Filled.Subscriptions
-    DesktopNavItem.Whatshot -> EhIcons.Filled.Whatshot
-    DesktopNavItem.Toplist -> EhIcons.Filled.FormatListNumbered
-    DesktopNavItem.Favorites -> EhIcons.Filled.Bookmarks
-    DesktopNavItem.History -> MiuixIcons.Recent
-    DesktopNavItem.Downloads -> MiuixIcons.Download
-    DesktopNavItem.Settings -> MiuixIcons.Settings
+// 库业务项继续使用项目图标，系统目的地使用 Miuix Symbol。
+private fun navItemIcon(item: DesktopNavItem): UiIcon = when (item) {
+    DesktopNavItem.Home -> UiIcon.Vector(EhIcons.Filled.Home)
+    DesktopNavItem.Subscription -> UiIcon.Vector(EhIcons.Filled.Subscriptions)
+    DesktopNavItem.Whatshot -> UiIcon.Vector(EhIcons.Filled.Whatshot)
+    DesktopNavItem.Toplist -> UiIcon.Vector(EhIcons.Filled.FormatListNumbered)
+    DesktopNavItem.Favorites -> UiIcon.Symbol(MiuixIcons.Symbol.Favorites)
+    DesktopNavItem.History -> UiIcon.Symbol(MiuixIcons.Symbol.Recent)
+    DesktopNavItem.Downloads -> UiIcon.Symbol(MiuixIcons.Symbol.Download)
+    DesktopNavItem.Settings -> UiIcon.Symbol(MiuixIcons.Symbol.Settings)
 }

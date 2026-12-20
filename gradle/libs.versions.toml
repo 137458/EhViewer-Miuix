@@ -1,7 +1,7 @@
 [versions]
 aboutlibraries = "15.2.0"
 accompanist = "0.37.3"
-agp = "9.4.1"
+agp = "9.5.3"
 androidx-activity = "1.13.0"
 androidx-appcompat = "1.8.0"
 androidx-biometric = "1.4.0-alpha07"
@@ -16,13 +16,13 @@ androidx-sqlite = "2.7.1"
 androidx-webkit = "1.18.0"
 androidx-work = "2.12.0"
 arrow = "2.2.3"
-coil = "3.6.3"
+coil = "3.7.0"
 compose-bom = "2026.08.00"
-compose-multiplatform = "1.12.2"
+compose-multiplatform = "1.13.0"
 compose-destinations = "2.3.0"
-miuix = "0.9.4"
+miuix = "0.9.5-rc06"
 java = "21"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
 kotlinx-io = "0.9.1"
@@ -46,8 +46,9 @@ profileinstaller = "1.4.1"
 [libraries]
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui", version.ref = "miuix" }
 miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference", version.ref = "miuix" }
-miuix-icons = { module = "top.yukonga.miuix.kmp:miuix-icons", version.ref = "miuix" }
+miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol", version.ref = "miuix" }
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur", version.ref = "miuix" }
+miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material", version.ref = "miuix" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav", version.ref = "miuix" }
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }

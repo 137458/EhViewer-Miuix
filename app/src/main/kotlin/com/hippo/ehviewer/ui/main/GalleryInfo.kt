@@ -33,6 +33,7 @@ import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.model.GalleryInfo.Companion.NOT_FAVORITED
 import com.ehviewer.core.ui.component.CrystalCard
 import com.ehviewer.core.ui.component.GalleryListCardRating
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.SharedElementBox
 import com.ehviewer.core.ui.util.TransitionsVisibilityScope
@@ -45,8 +46,8 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.FavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -100,8 +101,8 @@ fun GalleryInfoListItem(
                 } else {
                     val showFav by FavouriteStatusRouter.collectAsState(info) { it != NOT_FAVORITED }
                     if (showFav) {
-                        Icon(
-                            imageVector = MiuixIcons.FavoritesFill,
+                        MiuixSymbolIcon(
+                            symbol = MiuixIcons.Symbol.FavoritesFill,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp).align(Alignment.CenterVertically),
                             tint = EhUtils.favoriteIconColor,
@@ -125,8 +126,8 @@ fun GalleryInfoListItem(
                 Spacer(modifier = Modifier.weight(1f))
                 val downloaded by DownloadManager.collectContainDownloadInfo(info.gid)
                 if (downloaded) {
-                    Icon(
-                        imageVector = MiuixIcons.Download,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Download,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
                         tint = MiuixTheme.colorScheme.primary,
@@ -278,8 +279,8 @@ fun GalleryInfoGridItem(
         if (showFavoriteStatus) {
             val isFavorited by FavouriteStatusRouter.collectAsState(info) { it != NOT_FAVORITED }
             if (isFavorited) {
-                Icon(
-                    imageVector = MiuixIcons.FavoritesFill,
+                MiuixSymbolIcon(
+                    symbol = MiuixIcons.Symbol.FavoritesFill,
                     contentDescription = null,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                     tint = EhUtils.favoriteIconColor,

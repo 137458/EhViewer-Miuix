@@ -31,6 +31,7 @@ import arrow.core.some
 import coil3.compose.AsyncImage
 import coil3.network.HttpException
 import com.ehviewer.core.i18n.R
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.RollingNumber
 import com.ehviewer.core.ui.component.RollingNumberPlaceholder
 import com.ehviewer.core.util.launch
@@ -65,9 +66,9 @@ import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Contacts
-import top.yukonga.miuix.kmp.icon.extended.RemoveContact
-import top.yukonga.miuix.kmp.icon.extended.Reset
+import top.yukonga.miuix.kmp.icon.symbol.Contacts
+import top.yukonga.miuix.kmp.icon.symbol.RemoveContact
+import top.yukonga.miuix.kmp.icon.symbol.Reset
 
 private val limitScope = CoroutineScope(Dispatchers.IO)
 private val refreshEvent = MutableSharedFlow<Unit>()
@@ -163,8 +164,8 @@ fun AvatarIcon() {
                                                 colors = ButtonDefaults.buttonColorsPrimary(),
                                                 modifier = Modifier.align(Alignment.CenterHorizontally),
                                             ) {
-                                                Icon(
-                                                    imageVector = MiuixIcons.Reset,
+                                                MiuixSymbolIcon(
+                                                    symbol = MiuixIcons.Symbol.Reset,
                                                     contentDescription = stringResource(id = R.string.reset),
                                                 )
                                                 Spacer(modifier = Modifier.size(4.dp))
@@ -182,7 +183,7 @@ fun AvatarIcon() {
             val avatar by Settings.avatar.collectAsState()
             AnimatedContent(targetState = avatar == null) { noAvatar ->
                 if (noAvatar) {
-                    Icon(imageVector = MiuixIcons.Contacts, contentDescription = null)
+                    MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Contacts, contentDescription = null)
                 } else {
                     AsyncImage(
                         model = avatar,
@@ -212,7 +213,7 @@ fun AvatarIcon() {
                 }
             },
         ) {
-            Icon(imageVector = MiuixIcons.RemoveContact, contentDescription = null)
+            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.RemoveContact, contentDescription = null)
         }
     }
 }

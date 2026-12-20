@@ -71,6 +71,7 @@ import com.ehviewer.core.ui.component.FAB_ANIMATE_TIME
 import com.ehviewer.core.ui.component.FabLayout
 import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.LocalSideSheetState
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.dismissDeleteAction
@@ -142,11 +143,9 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Help
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Sort
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Help
+import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Destination<RootGraph>
@@ -294,8 +293,8 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                             }
                         },
                     ) {
-                        Icon(
-                            imageVector = MiuixIcons.Help,
+                        MiuixSymbolIcon(
+                            symbol = MiuixIcons.Symbol.Help,
                             contentDescription = stringResource(id = R.string.readme),
                         )
                     }
@@ -347,8 +346,8 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                         },
                         enabled = data.loadState.isIdle,
                     ) {
-                        Icon(
-                            imageVector = MiuixIcons.Add,
+                        MiuixSymbolIcon(
+                            symbol = MiuixIcons.Symbol.Add,
                             contentDescription = stringResource(id = R.string.add),
                         )
                     }
@@ -460,8 +459,8 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                                             },
                                         ),
                                     ) {
-                                        Icon(
-                                            imageVector = MiuixIcons.Sort,
+                                        MiuixSymbolIcon(
+                                            symbol = MiuixIcons.Symbol.Sort1,
                                             contentDescription = null,
                                             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                                         )

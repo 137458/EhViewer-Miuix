@@ -20,7 +20,8 @@ import com.ehviewer.core.ui.liquid.vibrancy
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
+import top.yukonga.miuix.kmp.material.edgeStroke
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -40,15 +41,17 @@ fun LiquidGlassSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
-    val shaderSupported = isRuntimeShaderSupported() && backdrop != null
+    val effectMode = resolveBackdropEffectMode(
+        hasBackdrop = backdrop != null,
+        supportsRuntimeShader = isRuntimeShaderSupported(),
+    )
+    val shaderSupported = effectMode == BackdropEffectMode.LiquidGlass
 
     // 高光随当前主题取明/暗预设，与 LiquidGlass、FloatingBottomBar 保持一致
     val specularHighlight = if (isDark) LiquidGlassHighlightDark else LiquidGlassHighlightLight
 
     val finalContainerColor = if (shaderSupported) {
         containerColor.copy(alpha = if (isDark) 0.5f else 0.65f)
-    } else if (backdrop != null) {
-        containerColor.copy(alpha = if (isDark) 0.7f else 0.85f)
     } else {
         containerColor
     }
@@ -84,17 +87,11 @@ fun LiquidGlassSurface(
                                 refractionAmount = refractionAmount.toPx(),
                             )
                         },
-                        highlight = { specularHighlight },
                         onDrawSurface = { drawRect(finalContainerColor) },
-                    )
-                } else if (backdrop != null) {
-                    Modifier.drawBackdrop(
-                        backdrop = backdrop,
-                        shape = { shape },
-                        effects = {
-                            blur(25.dp.toPx(), 25.dp.toPx())
-                        },
-                        onDrawSurface = { drawRect(finalContainerColor) },
+                    ).edgeStroke(
+                        shape = shape,
+                        stroke = specularHighlight,
+                        alpha = if (isDark) 0.9f else 0.85f,
                     )
                 } else {
                     Modifier

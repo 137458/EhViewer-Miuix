@@ -38,6 +38,10 @@ fun gitValue(fallback: String, vararg arguments: String): String = runCatching {
 }.getOrNull()?.takeIf { it.isNotEmpty() } ?: fallback
 
 android {
+    // AGP 9.5 no longer inherits compileSdk from the settings plugin for application modules.
+    compileSdk = 37
+    compileSdkMinor = 2
+
     splits {
         abi {
             isEnable = true
@@ -206,6 +210,8 @@ dependencies {
     implementation(projects.core.i18n)
     implementation(projects.core.shell)
     implementation(projects.core.ui)
+
+    implementation(libs.miuix.material)
 
     // https://developer.android.com/jetpack/androidx/releases/activity
     implementation(libs.androidx.activity.compose)

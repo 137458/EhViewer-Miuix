@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -35,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.util.unreachable
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
@@ -42,7 +43,6 @@ import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
@@ -64,7 +64,7 @@ fun BoxScope.PausableAlertDialog(
     dismissButton: @Composable () -> Unit,
     title: @Composable () -> Unit,
     text: @Composable () -> Unit,
-    idleIcon: ImageVector,
+    idleIcon: UiIcon,
 ) {
     val scope = rememberCoroutineScope()
     val mutex = remember { MutatorMutex() }
@@ -133,7 +133,7 @@ fun BoxScope.PausableAlertDialog(
         minWidth = 40.dp,
         minHeight = 40.dp,
     ) {
-        Icon(imageVector = idleIcon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+        UiIconRenderer(icon = idleIcon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
     }
 }
 

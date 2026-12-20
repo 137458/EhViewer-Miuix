@@ -93,7 +93,10 @@ import com.ehviewer.core.ui.component.FilledTertiaryIconButton
 import com.ehviewer.core.ui.component.FilledTertiaryIconToggleButton
 import com.ehviewer.core.ui.component.GalleryDetailRating
 import com.ehviewer.core.ui.component.GalleryRatingBar
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.Magnet
 import com.ehviewer.core.ui.util.AdaptiveBreakpoints
@@ -183,8 +186,8 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Folder
-import top.yukonga.miuix.kmp.icon.extended.Search
+import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 
@@ -319,7 +322,7 @@ fun GalleryDetailContent(
                                 .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(imageVector = MiuixIcons.Search, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Search, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
                             Spacer(modifier = Modifier.size(32.dp))
                             Text(text = stringResource(id = R.string.image_search), style = MiuixTheme.textStyles.body1)
                         }
@@ -661,13 +664,13 @@ context(ctx: Context, _: CoroutineScope, _: DestinationsNavigator, _: DialogStat
 fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
     @Composable
     fun EhIconButton(
-        icon: ImageVector,
+        icon: UiIcon,
         text: String,
         onClick: () -> Unit,
     ) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
         FilledTertiaryIconButton(onClick = onClick) {
-            Icon(
-                imageVector = icon,
+            UiIconRenderer(
+                icon = icon,
                 contentDescription = null,
             )
         }
@@ -773,15 +776,15 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
                     }
                 },
             ) {
-                Icon(
-                    imageVector = getFavoriteIcon(favSlot != NOT_FAVORITED),
+                UiIconRenderer(
+                    icon = getFavoriteIcon(favSlot != NOT_FAVORITED),
                     contentDescription = null,
                 )
             }
             Text(text = favButtonText)
         }
         EhIconButton(
-            icon = MiuixIcons.Search,
+            icon = UiIcon.Symbol(MiuixIcons.Symbol.Search),
             text = stringResource(id = R.string.similar_gallery),
             onClick = {
                 val keyword = EhUtils.extractTitle(galleryDetail.title)
@@ -853,7 +856,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
             }
         }
         EhIconButton(
-            icon = MiuixIcons.Folder,
+            icon = UiIcon.Symbol(MiuixIcons.Symbol.Folder),
             text = stringResource(id = R.string.archive),
             onClick = ::showArchiveDialog,
         )
@@ -890,7 +893,7 @@ fun BelowHeader(galleryDetail: GalleryDetail, voteTag: VoteTag) {
             }
         }
         EhIconButton(
-            icon = EhIcons.Default.Magnet,
+            icon = UiIcon.Vector(EhIcons.Default.Magnet),
             text = torrentText,
             onClick = {
                 launchIO {

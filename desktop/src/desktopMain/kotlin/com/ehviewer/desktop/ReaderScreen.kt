@@ -64,6 +64,7 @@ import com.ehviewer.core.database.client.GalleryDetailPageLinksParser
 import com.ehviewer.core.database.client.GalleryPageParser
 import com.ehviewer.core.i18n.MR
 import com.ehviewer.core.model.BaseGalleryInfo
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.util.LogPriority
 import com.ehviewer.core.util.logcat
@@ -76,13 +77,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 // 大画廊的详情页会分页（?p=N）：最多追这么多页，防异常页面导致无限抓取
@@ -385,8 +385,8 @@ fun ReaderScreen(
                         .size(32.dp)
                         .pointerHoverIcon(PointerIcon.Hand),
                 ) {
-                    Icon(
-                        imageVector = MiuixIcons.Back,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Back,
                         contentDescription = stringResource(MR.strings.desktop_a11y_back),
                         tint = MiuixTheme.colorScheme.onSurface,
                     )
@@ -508,8 +508,8 @@ fun ReaderScreen(
                         .size(32.dp)
                         .pointerHoverIcon(PointerIcon.Hand),
                 ) {
-                    Icon(
-                        imageVector = MiuixIcons.Close,
+                    MiuixSymbolIcon(
+                        symbol = MiuixIcons.Symbol.Close1,
                         contentDescription = stringResource(MR.strings.desktop_a11y_close),
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )

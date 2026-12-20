@@ -1,13 +1,16 @@
 package com.ehviewer.core.shell.nav
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.ehviewer.core.ui.component.UiIcon
 
 // 共享导航项规格：宿主各自把自身导航模型映射为 spec，壳层只消费 spec，不感知路由实现
 data class NavItemSpec(
     val key: String,
     val label: String,
-    val icon: ImageVector,
-)
+    val icon: UiIcon,
+) {
+    constructor(key: String, label: String, icon: ImageVector) : this(key, label, UiIcon.Vector(icon))
+}
 
 // 底栏主项归并策略（移植自 :app MainNavPolicy）：完整导航集合里只有主项进底栏，
 // 非主项（如 Toplist/History）经别名归并到主项做选中高亮

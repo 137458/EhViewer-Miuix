@@ -29,6 +29,7 @@ import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.model.GalleryDetail
 import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.LocalWindowSizeClass
@@ -78,10 +79,10 @@ import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Share
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Share
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 typealias VoteTag = suspend GalleryDetail.(String, Int) -> Unit
@@ -196,7 +197,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                 Settings.clipboardTextHashCode = galleryDetailUrl.hashCode()
                             },
                         ) {
-                            Icon(imageVector = MiuixIcons.Share, contentDescription = null)
+                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Share, contentDescription = null)
                         }
                         if (windowSizeClass.isExpanded) {
                             IconButton(
@@ -215,7 +216,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                     }
                                 },
                             ) {
-                                Icon(imageVector = MiuixIcons.Add, contentDescription = null)
+                                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Add, contentDescription = null)
                             }
                             IconButton(
                                 onClick = {
@@ -227,7 +228,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                     getDetailError = ""
                                 },
                             ) {
-                                Icon(imageVector = MiuixIcons.Refresh, contentDescription = null)
+                                MiuixSymbolIcon(symbol = MiuixIcons.Symbol.Refresh, contentDescription = null)
                             }
                         }
                         IconButton(
@@ -284,7 +285,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                                 val dirname = downloadInfo.dirname
                                                 if (uri != null && dirname != null) {
                                                     val file = uri.toOkioPath()
-                                                    val msg = runCatching {
+                                                    val msg = runSuspendCatching {
                                                         bgWork {
                                                             withIOContext {
                                                                 SpiderDen(info, dirname).exportAsCbz(file)
@@ -304,7 +305,7 @@ fun AnimatedVisibilityScope.GalleryDetailScreen(args: GalleryDetailScreenArgs, n
                                 }
                             },
                         ) {
-                            Icon(imageVector = MiuixIcons.More, contentDescription = stringResource(R.string.more_actions))
+                            MiuixSymbolIcon(symbol = MiuixIcons.Symbol.More, contentDescription = stringResource(R.string.more_actions))
                         }
                     },
                 )

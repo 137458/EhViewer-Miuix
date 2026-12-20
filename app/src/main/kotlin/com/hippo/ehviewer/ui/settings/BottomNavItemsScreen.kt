@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -45,6 +44,8 @@ import androidx.compose.ui.zIndex
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.icons.EhIcons
@@ -73,21 +74,21 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.Favorites
-import top.yukonga.miuix.kmp.icon.extended.Recent
-import top.yukonga.miuix.kmp.icon.extended.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.Recent
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-internal fun MainNavItem.icon(): ImageVector = when (this) {
-    MainNavItem.Home -> EhIcons.Default.Home
-    MainNavItem.Subscription -> EhIcons.Default.Subscriptions
-    MainNavItem.Whatshot -> EhIcons.Default.Whatshot
-    MainNavItem.Toplist -> EhIcons.Default.FormatListNumbered
-    MainNavItem.Favorites -> MiuixIcons.Favorites
-    MainNavItem.History -> MiuixIcons.Recent
-    MainNavItem.Downloads -> MiuixIcons.Download
-    MainNavItem.Settings -> MiuixIcons.Settings
+internal fun MainNavItem.icon(): UiIcon = when (this) {
+    MainNavItem.Home -> UiIcon.Vector(EhIcons.Default.Home)
+    MainNavItem.Subscription -> UiIcon.Vector(EhIcons.Default.Subscriptions)
+    MainNavItem.Whatshot -> UiIcon.Vector(EhIcons.Default.Whatshot)
+    MainNavItem.Toplist -> UiIcon.Vector(EhIcons.Default.FormatListNumbered)
+    MainNavItem.Favorites -> UiIcon.Symbol(MiuixIcons.Symbol.Favorites)
+    MainNavItem.History -> UiIcon.Symbol(MiuixIcons.Symbol.Recent)
+    MainNavItem.Downloads -> UiIcon.Symbol(MiuixIcons.Symbol.Download)
+    MainNavItem.Settings -> UiIcon.Symbol(MiuixIcons.Symbol.Settings)
 }
 
 // 底栏导航项自定义页：点击行切换显隐、拖拽 ≡ 排序，配置驱动移动端底栏渲染。
@@ -265,8 +266,8 @@ private fun NavItemConfigRow(
                 fontWeight = FontWeight.Bold,
             )
         }
-        Icon(
-            imageVector = item.icon(),
+        UiIconRenderer(
+            icon = item.icon(),
             contentDescription = null,
             tint = if (visible) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
             modifier = Modifier.width(24.dp),

@@ -70,6 +70,7 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.TagNamespace
 import com.ehviewer.core.ui.component.LiquidGlassSurface
 import com.ehviewer.core.ui.component.LocalBackdrop
+import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
@@ -108,14 +109,14 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurDefaults
 import top.yukonga.miuix.kmp.blur.ProgressiveBlur
-import top.yukonga.miuix.kmp.blur.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Image
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Search
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Image
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 
@@ -377,11 +378,11 @@ fun SearchBarScreen(
                                 leadingIcon = {
                                     if (expanded) {
                                         IconButton(onClick = { hideSearchView() }) {
-                                            Icon(MiuixIcons.Back, contentDescription = null)
+                                            MiuixSymbolIcon(MiuixIcons.Symbol.Back, contentDescription = null)
                                         }
                                     } else {
                                         IconButton(onClick = { onExpandedChange(true) }) {
-                                            Icon(MiuixIcons.Search, contentDescription = null)
+                                            MiuixSymbolIcon(MiuixIcons.Symbol.Search, contentDescription = null)
                                         }
                                     }
                                 },
@@ -390,11 +391,11 @@ fun SearchBarScreen(
                                         AnimatedContent(targetState = query.isNotEmpty()) { hasText ->
                                             if (hasText) {
                                                 IconButton(onClick = { searchFieldState.clearText() }) {
-                                                    Icon(MiuixIcons.Close, contentDescription = null)
+                                                    MiuixSymbolIcon(MiuixIcons.Symbol.Close1, contentDescription = null)
                                                 }
                                             } else {
                                                 IconButton(onClick = { navigate(ImageSearchScreenDestination) }) {
-                                                    Icon(MiuixIcons.Image, contentDescription = null)
+                                                    MiuixSymbolIcon(MiuixIcons.Symbol.Image, contentDescription = null)
                                                 }
                                             }
                                         }
@@ -402,7 +403,10 @@ fun SearchBarScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             if (filter != null) {
                                                 IconButton(onClick = { showFilterSheet = true }) {
-                                                    Icon(MiuixIcons.More, contentDescription = stringResource(R.string.more_actions))
+                                                    MiuixSymbolIcon(
+                                                        MiuixIcons.Symbol.More,
+                                                        contentDescription = stringResource(R.string.more_actions),
+                                                    )
                                                 }
                                             }
                                             trailingIcon()
@@ -493,8 +497,8 @@ fun SearchBarScreen(
                                         onClick = { deleteKeyword(it.keyword) },
                                         modifier = Modifier.padding(end = 8.dp),
                                     ) {
-                                        Icon(
-                                            imageVector = MiuixIcons.Close,
+                                        MiuixSymbolIcon(
+                                            symbol = MiuixIcons.Symbol.Close1,
                                             contentDescription = stringResource(id = R.string.delete),
                                             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                                             modifier = Modifier.size(20.dp),
@@ -572,8 +576,8 @@ fun SearchBarScreen(
                             IconButton(
                                 onClick = { onExpandedChange(true) },
                             ) {
-                                Icon(
-                                    imageVector = MiuixIcons.Search,
+                                MiuixSymbolIcon(
+                                    symbol = MiuixIcons.Symbol.Search,
                                     contentDescription = null,
                                 )
                             }
@@ -581,8 +585,8 @@ fun SearchBarScreen(
                                 IconButton(
                                     onClick = { showFilterSheet = true },
                                 ) {
-                                    Icon(
-                                        imageVector = MiuixIcons.More,
+                                    MiuixSymbolIcon(
+                                        symbol = MiuixIcons.Symbol.More,
                                         contentDescription = stringResource(R.string.more_actions),
                                     )
                                 }

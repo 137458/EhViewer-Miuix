@@ -24,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.icons.EhIcons
@@ -54,11 +56,11 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Download
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Lock
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -108,37 +110,37 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     PreferenceHeader(
-                        icon = EhIcons.Default.SadPanda,
+                        icon = UiIcon.Vector(EhIcons.Default.SadPanda),
                         title = R.string.settings_eh,
                         childRoute = EhScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = MiuixIcons.Download,
+                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Download),
                         title = R.string.settings_download,
                         childRoute = DownloadScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = MiuixIcons.Lock,
+                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Lock),
                         title = R.string.settings_privacy,
                         childRoute = PrivacyScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = MiuixIcons.Tune,
+                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Tune),
                         title = R.string.settings_advanced,
                         childRoute = AdvancedScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = MiuixIcons.Info,
+                        icon = UiIcon.Symbol(MiuixIcons.Symbol.Info),
                         title = R.string.settings_about,
                         childRoute = AboutScreenDestination,
                         navigator = navigator,
                     )
                     PreferenceHeader(
-                        icon = MiuixIcons.More,
+                        icon = UiIcon.Symbol(MiuixIcons.Symbol.More),
                         title = R.string.desktop_nav_items_title,
                         childRoute = BottomNavItemsScreenDestination,
                         navigator = navigator,
@@ -178,8 +180,8 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                             ArrowPreference(
                                 title = stringResource(id = item.titleRes),
                                 startAction = {
-                                    Icon(
-                                        imageVector = item.icon(),
+                                    UiIconRenderer(
+                                        icon = item.icon(),
                                         contentDescription = null,
                                         tint = MiuixTheme.colorScheme.primary,
                                     )

@@ -12,9 +12,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -33,8 +32,8 @@ fun DismissDeleteBackground(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = MiuixIcons.Delete,
+        MiuixSymbolIcon(
+            symbol = MiuixIcons.Symbol.Delete,
             contentDescription = contentDescription,
             tint = MiuixTheme.colorScheme.error,
             modifier = Modifier.padding(end = endPadding),

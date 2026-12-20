@@ -1,8 +1,14 @@
 package com.ehviewer.core.shell.nav
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.ehviewer.core.ui.component.UiIcon
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.Back
 
 class NavPrimaryPolicyTest {
     private val policy = NavPrimaryPolicy(
@@ -45,5 +51,35 @@ class NavPrimaryPolicyTest {
     fun `未知项索引为 -1`() {
         assertEquals(-1, policy.primaryIndexOf("whatever"))
         assertEquals(-1, policy.primaryIndexOf(null))
+    }
+
+    @Test
+    fun `ImageVector constructor adapts to UiIcon vector`() {
+        val image = ImageVector.Builder(
+            name = "nav",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).build()
+
+        val item = NavItemSpec(key = "home", label = "Home", icon = image)
+
+        assertSame(image, (item.icon as UiIcon.Vector).imageVector)
+    }
+
+    @Test
+    fun `primary nav projection retains Miuix symbol metadata`() {
+        val symbol = MiuixIcons.Symbol.Back
+        val item = NavItemSpec(
+            key = "home",
+            label = "Home",
+            icon = UiIcon.Symbol(symbol, weight = symbol.maxWeight),
+        )
+        val projected = listOf(item).toPrimaryItems(NavPrimaryPolicy(primaryKeys = listOf("home")))
+
+        val projectedIcon = projected.single().icon as UiIcon.Symbol
+        assertSame(symbol, projectedIcon.symbol)
+        assertEquals(symbol.maxWeight, projectedIcon.weight)
     }
 }

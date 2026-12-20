@@ -231,9 +231,9 @@ fun MutableSideSheet(
                     ),
                 ),
         ) {
-            val radius by remember {
+            val radius by remember(drawerState) {
                 snapshotFlow {
-                    val step = calculateFraction(maxValue, minValue, drawerState.currentOffset)
+                    val step = calculateSideSheetFraction(maxValue, minValue, drawerState.currentOffset)
                     lerp(0, 10, step).dp
                 }
             }.collectAsState(0.dp)
@@ -261,7 +261,7 @@ fun MutableSideSheet(
                         }
                     },
                     fraction = {
-                        calculateFraction(maxValue, minValue, drawerState.requireOffset())
+                        calculateSideSheetFraction(maxValue, minValue, drawerState.requireOffset())
                     },
                     color = MiuixTheme.colorScheme.windowDimming,
                 )
@@ -328,7 +328,11 @@ fun MutableSideSheet(
     }
 }
 
-private fun calculateFraction(a: Float, b: Float, pos: Float) = ((pos - a) / (b - a)).coerceIn(0f, 1f)
+internal fun calculateSideSheetFraction(a: Float, b: Float, pos: Float): Float {
+    val range = b - a
+    if (!range.isFinite() || range == 0f || !pos.isFinite()) return 0f
+    return ((pos - a) / range).coerceIn(0f, 1f)
+}
 
 @Composable
 private fun Scrim(open: Boolean, onClose: () -> Unit, fraction: () -> Float, color: Color) {

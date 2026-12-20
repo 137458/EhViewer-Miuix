@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ehviewer.core.ui.component.DropdownFilterChip
@@ -133,10 +135,12 @@ private fun FilterChipPill(
         elevation = if (selected) 2.dp else 1.dp,
         refractionHeight = 8.dp,
         refractionAmount = 8.dp,
-        modifier = Modifier.clickable(role = role) {
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            onClick()
-        },
+        modifier = Modifier
+            .semantics { this.selected = selected }
+            .clickable(role = role) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onClick()
+            },
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
