@@ -28,6 +28,7 @@ class LikeQueryEscapingTest {
                         "C:xComics" to 150L,
                         "plain" to 100L,
                     ).forEach { (query, date) -> dao.insert(Search(date = date, query = query)) }
+                    dao.insert(Search(date = 900L, query = "100% cotton"))
 
                     assertEquals(listOf("100% cotton"), dao.rawSuggestions("100%", 10))
                     assertEquals(listOf("100_off"), dao.rawSuggestions("100_", 10))

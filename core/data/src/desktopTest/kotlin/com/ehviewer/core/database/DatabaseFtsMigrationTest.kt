@@ -21,6 +21,34 @@ import okio.FileSystem
  */
 class DatabaseFtsMigrationTest {
     @Test
+    fun desktopDatabaseMigratesVersion17AndDropsOnlyRowsWithoutToken() {
+        val path = (
+            FileSystem.SYSTEM_TEMPORARY_DIRECTORY /
+                "ehviewer_schema17_migration_${System.currentTimeMillis()}.db"
+            ).toString()
+        try {
+            createLegacyDatabase(path, version = 17)
+            withConnection(path) { connection ->
+                connection.execSQL(
+                    "INSERT INTO GALLERIES (GID, TOKEN, TITLE, CATEGORY, RATING, FAVORITE_SLOT) " +
+                        "VALUES (2, NULL, 'Incomplete', 0, 0, -1), (3, 'token3', 'Complete', 0, 4.5, -1)",
+                )
+            }
+
+            val db = roomDb<EhDatabase>(path)
+            try {
+                val galleries = runBlocking { withTimeout(20_000) { db.galleryDao().list() } }
+                assertEquals(2, galleries.size)
+                assertEquals(setOf("Alpha Needle", "Complete"), galleries.mapNotNull { it.title }.toSet())
+            } finally {
+                runCatching { db.close() }
+            }
+        } finally {
+            runCatching { File(path).delete() }
+        }
+    }
+
+    @Test
     fun migrationRebuildsEmptyGalleryFtsIndex() {
         val path = (
             FileSystem.SYSTEM_TEMPORARY_DIRECTORY /

@@ -144,6 +144,20 @@ class DesktopCookieStoreTest {
     }
 
     @Test
+    fun storesSharingAFilePreserveEachOthersWrites() {
+        val file = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "cookie_store_shared_${System.nanoTime()}.dat"
+        created += file
+        val first = DesktopCookieStore { file }
+        val second = DesktopCookieStore { file }
+
+        first.add(URI("https://e-hentai.org/"), HttpCookie("first", "one").apply { path = "/" })
+        second.add(URI("https://e-hentai.org/"), HttpCookie("second", "two").apply { path = "/" })
+
+        val restored = DesktopCookieStore { file }.getCookies().associate { it.name to it.value }
+        assertEquals(mapOf("first" to "one", "second" to "two"), restored)
+    }
+
+    @Test
     fun removeAllClearsPersistedState() {
         val file = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "cookie_store_clear_${System.nanoTime()}.dat"
         created += file

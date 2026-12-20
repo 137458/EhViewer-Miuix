@@ -55,6 +55,24 @@ class ChunkedTransferTest {
     }
 
     @Test
+    fun exactTransferDoesNotAcceptUnexpectedEndOfInput() {
+        var calls = 0
+        assertFailsWith<IllegalStateException> {
+            transferExactly(100L, 32L) { _, size ->
+                calls++
+                if (calls == 1) minOf(size, 20L) else 0L
+            }
+        }
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun exactTransferAcceptsTheRequestedByteCount() {
+        val copied = transferExactly(100L, 32L) { _, size -> size }
+        assertEquals(100L, copied)
+    }
+
+    @Test
     fun rejectsNonPositiveChunkLimit() {
         assertFailsWith<IllegalArgumentException> {
             transferInChunks(10L, 0L) { _, size -> size }

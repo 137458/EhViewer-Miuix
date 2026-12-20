@@ -24,3 +24,14 @@ internal inline fun transferInChunks(
     }
     return copied
 }
+
+/** Transfers exactly [total] bytes or fails so callers never treat a truncated copy as complete. */
+internal inline fun transferExactly(
+    total: Long,
+    maxChunk: Long,
+    transfer: (offset: Long, size: Long) -> Long,
+): Long {
+    val copied = transferInChunks(total, maxChunk, transfer)
+    check(copied == total) { "Incomplete transfer: copied $copied of $total bytes" }
+    return copied
+}

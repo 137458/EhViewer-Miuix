@@ -6,10 +6,13 @@ import io.ktor.http.Url
 import java.net.CookieStore
 import java.net.HttpCookie
 import java.net.URI
+import java.util.concurrent.ConcurrentHashMap
 import okio.Path
 
 // 落盘键：同一 cookie 无论由哪个请求 URI 写入都归并到一条记录
 internal data class CookieKey(val domain: String, val path: String, val name: String)
+
+private val cookieStoreLocks = ConcurrentHashMap<Path, Any>()
 
 // 内存 cookie 在桌面重启即丢登录态；getCookieManager() 每次调用返回新 CookieManager，
 // store 必须全局单例，否则多实例各自持内存态会互相覆盖
@@ -21,7 +24,7 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
         get() = CookiePersistence(cookieFile())
 
     init {
-        load()
+        persistence.load().forEach { entries[CookieKey(it.domain, it.path, it.name)] = it }
     }
 
     override fun add(uri: URI, cookie: HttpCookie) {
@@ -35,11 +38,11 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
         val path = cookie.path?.let(::normalizeCookiePath) ?: defaultCookiePath(uri)
         val key = CookieKey(domain, path, cookie.name)
         val maxAgeSeconds = cookie.maxAge
-        synchronized(this) {
+        withLockedStore { persistence ->
             // maxAge=0 = 删除指令，不落盘新值
             if (maxAgeSeconds == 0L) {
-                if (entries.remove(key) != null) save()
-                return
+                if (entries.remove(key) != null) save(persistence)
+                return@withLockedStore
             }
             val expiresAt = if (maxAgeSeconds > 0) System.currentTimeMillis() + maxAgeSeconds * 1000 else null
             entries[key] = CookieJsonRecord(
@@ -51,7 +54,7 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
                 hostOnly = hostOnly,
                 expiresAtEpochMs = expiresAt,
             )
-            save()
+            save(persistence)
         }
     }
 
@@ -82,19 +85,19 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
         entries.values.map { URI("https", it.domain, it.path, null) }
     }
 
-    override fun remove(uri: URI, cookie: HttpCookie): Boolean = synchronized(this) {
-        val host = normalizedHost(uri) ?: return@synchronized false
+    override fun remove(uri: URI, cookie: HttpCookie): Boolean = withLockedStore { persistence ->
+        val host = normalizedHost(uri) ?: return@withLockedStore false
         val domain = cookie.domain?.let(::normalizeCookieDomain) ?: host
         val path = cookie.path?.let(::normalizeCookiePath) ?: defaultCookiePath(uri)
         val removed = entries.remove(CookieKey(domain, path, cookie.name)) != null
-        if (removed) save()
+        if (removed) save(persistence)
         removed
     }
 
-    override fun removeAll(): Boolean = synchronized(this) {
+    override fun removeAll(): Boolean = withLockedStore { persistence ->
         val hadAny = entries.isNotEmpty()
         entries.clear()
-        save()
+        save(persistence)
         hadAny
     }
 
@@ -107,16 +110,23 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
         return if (lastSlash <= 0) "/" else requestPath.substring(0, lastSlash)
     }
 
-    private fun save() {
-        persistence.save(entries.values.toList())
+    private fun <T> withLockedStore(block: (CookiePersistence) -> T): T {
+        val path = cookieFile()
+        val persistence = CookiePersistence(path)
+        val lock = cookieStoreLocks.computeIfAbsent(path) { Any() }
+        return synchronized(lock) {
+            synchronized(this) {
+                // Re-read under the per-file lock so separate store instances merge mutations
+                // instead of persisting snapshots captured before another instance's write.
+                entries.clear()
+                persistence.load().forEach { entries[CookieKey(it.domain, it.path, it.name)] = it }
+                block(persistence)
+            }
+        }
     }
 
-    private fun load() {
-        val restored = persistence.load()
-        synchronized(this) {
-            entries.clear()
-            restored.forEach { entries[CookieKey(it.domain, it.path, it.name)] = it }
-        }
+    private fun save(persistence: CookiePersistence) {
+        persistence.save(entries.values.toList())
     }
 }
 

@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.ehviewer.core.DesktopDirs
+import com.ehviewer.core.database.Schema17to18
 import okio.Path
 
 // 桌面端数据库目录与偏好/Cookie 同源（DesktopDirs）
@@ -24,6 +25,7 @@ actual inline fun <reified T : RoomDatabase> roomDb(
     }
     return Room.databaseBuilder<T>(path)
         .setDriver(BundledSQLiteDriver())
+        .addMigrations(Schema17to18())
         .apply(builder)
         .build()
 }

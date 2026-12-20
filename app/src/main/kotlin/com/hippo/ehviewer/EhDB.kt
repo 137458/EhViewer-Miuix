@@ -41,13 +41,17 @@ import com.ehviewer.core.files.sendTo
 import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.util.logcat
 import com.hippo.ehviewer.download.DownloadManager
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.flow.Flow
 import kotlinx.io.readByteArray
 import moe.tarsin.coroutines.runSuspendCatching
 import okio.Path
 
+internal fun importDatabaseFileName(timestampMillis: Long, sequence: Long): String = "import-$timestampMillis-$sequence.db"
+
 object EhDB {
     private const val DB_NAME = "eh.db"
+    private val importSequence = AtomicLong()
     private val db = roomDb<EhDatabase>(DB_NAME) {
         addMigrations(Schema17to18())
     }
@@ -359,7 +363,7 @@ object EhDB {
 
     suspend fun importDB(file: Path) {
         // Unique name: two imports must never share a stale temp database.
-        val tempDBName = "import-${System.currentTimeMillis()}.db"
+        val tempDBName = importDatabaseFileName(System.currentTimeMillis(), importSequence.incrementAndGet())
         val dbFile = getDatabasePath(tempDBName)
         try {
             file sendTo dbFile
