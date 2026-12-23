@@ -39,7 +39,7 @@ If background downloads stop, check the network, notification permission, and th
 
 ## Windows Desktop
 
-The desktop app provides history, favorites, online search, gallery details, comments, a reader, and settings, with keyboard controls, window state persistence, and a system tray. It reuses parts of the Android data, networking, and parsing implementations. Each platform stores its own local data; sharing code does not automatically synchronize it.
+The desktop app provides history, favorites, online search, gallery details, comments, a reader, and settings, with keyboard controls, window state persistence, and a system tray. Its Downloads view has a persistent queue with configurable concurrency, pause/resume, retry, and removal; completed galleries can open offline and restore reading position across sessions. It reuses parts of the Android data, networking, and parsing implementations. Each platform stores its own local data; sharing code does not automatically synchronize it.
 
 Running from source requires JDK 21 and a separately prepared Rust JNI DLL. Building the JAR alone does not produce this DLL. Related parsing features are unavailable without it. See the [development guide (Chinese)](../development.md#windows-桌面端) for running, packaging, data directories, and keyboard shortcuts.
 

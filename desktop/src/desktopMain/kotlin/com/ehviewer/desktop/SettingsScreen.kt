@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -64,6 +66,7 @@ fun SettingsScreen(
     onShowAbout: (() -> Unit)? = null,
     onOpenNavItems: (() -> Unit)? = null,
 ) {
+    val coroutineScope = rememberCoroutineScope()
     val themeMode by DesktopSettings.themeMode.valueFlow().collectAsState(DesktopSettings.themeMode.value)
     val closeToTray by DesktopSettings.closeToTray.valueFlow().collectAsState(DesktopSettings.closeToTray.value)
     val blackDarkTheme by DesktopSettings.blackDarkTheme.valueFlow().collectAsState(DesktopSettings.blackDarkTheme.value)
@@ -71,6 +74,9 @@ fun SettingsScreen(
     val restoreLimit by DesktopSettings.restoreLimit.valueFlow().collectAsState(DesktopSettings.restoreLimit.value)
     val navBarStyle by DesktopSettings.navBarStyle.valueFlow().collectAsState(DesktopSettings.navBarStyle.value)
     val uiScale by DesktopSettings.uiScale.valueFlow().collectAsState(DesktopSettings.uiScale.value)
+    val downloadConcurrency by DesktopSettings.downloadConcurrency.valueFlow().collectAsState(
+        DesktopSettings.downloadConcurrency.value,
+    )
     val directionRaw by DesktopSettings.readingDirection.valueFlow().collectAsState(DesktopSettings.readingDirection.value)
     val direction = DesktopReadingDirection.fromPersisted(directionRaw)
 
@@ -277,6 +283,19 @@ fun SettingsScreen(
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                     ) {
                         ProxySettingField()
+                        val concurrency = downloadConcurrency.coerceIn(1, 4)
+                        ArrowPreference(
+                            title = stringResource(MR.strings.desktop_download_concurrency),
+                            summary = stringResource(MR.strings.desktop_download_concurrency_summary, concurrency),
+                            onClick = {
+                                val next = if (concurrency >= 4) 1 else concurrency + 1
+                                DesktopSettings.downloadConcurrency.value = next
+                                coroutineScope.launch {
+                                    DesktopDownloadQueue.manager.updateConcurrency(next)
+                                }
+                            },
+                            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
+                        )
                         ImageSaveDirField()
                     }
                 }

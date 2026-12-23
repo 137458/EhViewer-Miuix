@@ -62,6 +62,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import com.ehviewer.core.database.client.GalleryDetailPageLinksParser
 import com.ehviewer.core.database.client.GalleryPageParser
+import com.ehviewer.core.database.model.ProgressInfo
 import com.ehviewer.core.i18n.MR
 import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
@@ -105,8 +106,10 @@ fun ReaderScreen(
     val scrollPager = remember { DesktopScrollPager() }
     var viewportSize by remember { mutableStateOf(IntSize.Zero) }
     var pageLinks by remember { mutableStateOf<List<GalleryDetailPageLinksParser.PageLink>>(emptyList()) }
+    var localPageFiles by remember(gallery.gid) { mutableStateOf<Map<Int, okio.Path>>(emptyMap()) }
     var linksState by remember { mutableStateOf<String?>(null) }
     var imageUrl by remember { mutableStateOf<String?>(null) }
+    var imageModel by remember { mutableStateOf<Any?>(null) }
     var imageState by remember { mutableStateOf<String?>(null) }
     // imageState 同时承载加载中与失败文案，error 标记区分二者以应用语义色
     var imageStateIsError by remember { mutableStateOf(false) }
@@ -157,11 +160,26 @@ fun ReaderScreen(
     LaunchedEffect(gallery.gid, linksReloadKey) {
         imageState = loadingLinksText
         imageStateIsError = false
+        // The shared progress table is the durable source of truth. Keep the
+        // old preference map as a one-time compatibility fallback for rows
+        // written by earlier desktop builds.
+        val persistedPage = withContext(Dispatchers.IO) {
+            val databasePage = runCatching {
+                DesktopDatabase.eh.progressDao().getPage(gallery.gid)
+            }.getOrDefault(0)
+            databasePage.takeIf { it > 0 }
+                ?: DesktopReadingProgress.decode(DesktopSettings.readingProgress.value)[gallery.gid]
+        }
         runCatching {
             withContext(Dispatchers.IO) {
+                val localPages = runCatching {
+                    DesktopDownloadQueue.manager.localPageFiles(gallery.gid)
+                }.getOrDefault(emptyMap())
                 // 详情页一页只列部分图片页（大画廊分页）：按 ?p=2..N 继续抓，补齐 gallery.pages
                 // gallery.pages 未知（0）时只抓首页，避免无上限地打站点
                 val expected = gallery.pages.coerceAtLeast(0)
+                val offlineLinks = DesktopOfflineGalleryState.completePageLinks(gallery.gid, expected, localPages)
+                if (offlineLinks != null) return@withContext offlineLinks to localPages
                 val collected = mutableListOf<GalleryDetailPageLinksParser.PageLink>()
                 var detailPage = 1
                 while (detailPage <= MAX_DETAIL_PAGES) {
@@ -186,20 +204,22 @@ fun ReaderScreen(
                     if (expected == 0 || collected.size >= expected) break
                     detailPage += 1
                 }
-                collected.distinctBy { it.page }.sortedBy { it.page }
+                collected.distinctBy { it.page }.sortedBy { it.page } to localPages
             }
-        }.onSuccess { links ->
+        }.onSuccess { (links, localPages) ->
             if (links.isEmpty()) {
                 linksState = noLinksText
                 linksStateIsError = false
                 imageState = null
             } else {
                 pageLinks = links
+                localPageFiles = localPages
                 linksState = null
                 linksStateIsError = false
-                // 跨会话阅读进度：从持久化 "gid:page" 记录恢复上次读到的一页（越界钳制）
-                val savedPage = DesktopReadingProgress.decode(DesktopSettings.readingProgress.value)[gallery.gid]
-                page = DesktopReadingProgress.restorePage(savedPage, links.size)
+                // Cross-session reading progress is clamped to the recovered
+                // link list. The database value above also migrates the old
+                // preference-backed value on the first write below.
+                page = DesktopReadingProgress.restorePage(persistedPage, links.size)
                 // 恢复已完成，之后 page 的变化才是用户翻页，可以回写进度
                 progressRestored = true
             }
@@ -212,18 +232,22 @@ fun ReaderScreen(
         }
     }
 
-    // 翻页自动重置缩放与平移，并写入跨会话阅读进度（"gid:page" 编解码经 DesktopReadingProgress）
+    // 翻页自动重置缩放与平移，并把阅读位置写进共享数据库。
     LaunchedEffect(page, progressRestored) {
         zoomState = DesktopReaderZoomState()
         // 恢复完成前的 page（初值 1）不是用户翻页：此时回写会把持久化进度覆盖成第 1 页
         if (!progressRestored) return@LaunchedEffect
-        DesktopSettings.readingProgress.value = DesktopReadingProgress.encode(
-            DesktopReadingProgress.update(
-                progress = DesktopReadingProgress.decode(DesktopSettings.readingProgress.value),
-                gid = gallery.gid,
-                page = page,
-            ),
-        )
+        withContext(Dispatchers.IO) {
+            runCatching {
+                // ProgressDao intentionally ignores rows for missing galleries.
+                // Ensure online-only galleries are present before persisting
+                // their first reading position.
+                DesktopDatabase.eh.galleryDao().upsert(DesktopFavoritesState.toGalleryEntity(gallery))
+                DesktopDatabase.eh.progressDao().upsert(ProgressInfo(gallery.gid, page))
+            }.onFailure {
+                logcat("Reader", LogPriority.WARN) { "Reading progress write failed ${gallery.gid}: $it" }
+            }
+        }
     }
     AutoExpireNotifications(notifications) { notifications = it }
     // 重试（reloadKey 变化）时丢弃图片页地址缓存：否则点重试只会命中旧地址、不会重新解析
@@ -236,24 +260,32 @@ fun ReaderScreen(
         imageState = loadingImageText
         imageStateIsError = false
         imageUrl = null
+        imageModel = null
+        localPageFiles[link.page]?.let { localFile ->
+            imageModel = localFile.toFile()
+            imageState = null
+            return@LaunchedEffect
+        }
         // 预取已解析过的页直接命中，省掉一次图片页请求
         imageUrlCache[link.pageUrl]?.let { cached ->
             imageState = null
             imageUrl = cached
+            imageModel = cached
             return@LaunchedEffect
         }
         val outcome = withContext(Dispatchers.IO) {
             runCatching {
                 val pageResponse = desktopGet(link.pageUrl)
                 if (pageResponse.status !in 200..299) error("HTTP ${pageResponse.status}")
-                GalleryPageParser.parse(pageResponse.body)?.imageUrl
+                requireReaderImageUrl(GalleryPageParser.parse(pageResponse.body)?.imageUrl)
             }
         }
         outcome.fold(
             onSuccess = { url ->
                 imageState = null
                 imageUrl = url
-                if (url != null) imageUrlCache[link.pageUrl] = url
+                imageModel = url
+                imageUrlCache[link.pageUrl] = url
             },
             onFailure = { cause ->
                 // 解析/网络异常经本地化模板展示，原始异常文本作为占位参数
@@ -270,11 +302,12 @@ fun ReaderScreen(
     val prefetchLink = pageLinks.getOrNull(page - 1 + nextDelta)
     LaunchedEffect(prefetchLink) {
         val link = prefetchLink ?: return@LaunchedEffect
+        if (localPageFiles.containsKey(link.page)) return@LaunchedEffect
         val url = withContext(Dispatchers.IO) {
             imageUrlCache[link.pageUrl]?.takeIf { it.isNotBlank() } ?: runCatching {
                 val pageResponse = desktopGet(link.pageUrl)
                 if (pageResponse.status !in 200..299) error("HTTP ${pageResponse.status}")
-                GalleryPageParser.parse(pageResponse.body)?.imageUrl
+                requireReaderImageUrl(GalleryPageParser.parse(pageResponse.body)?.imageUrl)
             }.getOrNull()
         } ?: return@LaunchedEffect
         imageUrlCache[link.pageUrl] = url
@@ -571,6 +604,7 @@ fun ReaderScreen(
                         .padding(12.dp),
                 )
                 val url = imageUrl
+                val model = imageModel
                 val copyLinkLabel = stringResource(MR.strings.copy_link)
                 val openInBrowserLabel = stringResource(MR.strings.open_in_browser)
                 val saveLabel = stringResource(MR.strings.action_save)
@@ -583,76 +617,77 @@ fun ReaderScreen(
                 }
                 val coroutineScope = rememberCoroutineScope()
                 when {
-                    url != null -> ContextMenuArea(
-                        items = {
-                            buildList {
-                                if (canPrev) {
-                                    add(ContextMenuItem(prevPageLabel) { page += prevDelta })
-                                }
-                                if (canNext) {
-                                    add(ContextMenuItem(nextPageLabel) { page += nextDelta })
-                                }
-                                add(ContextMenuItem(retryLabel) { reloadKey += 1 })
-                                add(
-                                    ContextMenuItem(toggleReadingDirLabel) {
-                                        DesktopSettings.readingDirection.value = readingDirection.toggle().name
+                    model != null -> {
+                        val imageContent: @Composable () -> Unit = {
+                            AsyncImage(
+                                model = model,
+                                contentDescription = displayTitle,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        scaleX = zoomState.scale
+                                        scaleY = zoomState.scale
+                                        translationX = zoomState.offset.x
+                                        translationY = zoomState.offset.y
                                     },
-                                )
-                                add(
-                                    ContextMenuItem(copyLinkLabel) {
-                                        clipboard.setText(AnnotatedString(url))
-                                    },
-                                )
-                                add(
-                                    ContextMenuItem(openInBrowserLabel) {
-                                        DesktopBrowser.openUrl(url)
-                                    },
-                                )
-                                add(
-                                    ContextMenuItem(saveLabel) {
-                                        coroutineScope.launch {
-                                            runCatching {
-                                                DesktopImageSaver.saveImage(url, gallery.gid, page)
-                                            }.onSuccess { target ->
-                                                // image_saved 模板含 %s 路径占位；点击回调非组合语境，经 StringDesc 本地化
-                                                notifications = DesktopNotificationManager.post(
-                                                    current = notifications,
-                                                    message = StringDesc.ResourceFormatted(MR.strings.image_saved, target.toString()).localized(),
-                                                    timestamp = System.currentTimeMillis(),
-                                                    idProvider = { nextNotificationId.getAndIncrement() },
-                                                )
-                                            }.onFailure { cause ->
-                                                val detail = cause.message
-                                                notifications = DesktopNotificationManager.post(
-                                                    current = notifications,
-                                                    message = if (detail == null) {
-                                                        saveFailedText
-                                                    } else {
-                                                        StringDesc.ResourceFormatted(MR.strings.desktop_save_failed_reason, detail).localized()
-                                                    },
-                                                    timestamp = System.currentTimeMillis(),
-                                                    idProvider = { nextNotificationId.getAndIncrement() },
-                                                )
-                                            }
+                                contentScale = ContentScale.Fit,
+                            )
+                        }
+                        if (url == null) {
+                            imageContent()
+                        } else {
+                            ContextMenuArea(
+                                items = {
+                                    buildList {
+                                        if (canPrev) {
+                                            add(ContextMenuItem(prevPageLabel) { page += prevDelta })
                                         }
-                                    },
-                                )
-                            }
-                        },
-                    ) {
-                        AsyncImage(
-                            model = url,
-                            contentDescription = displayTitle,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    scaleX = zoomState.scale
-                                    scaleY = zoomState.scale
-                                    translationX = zoomState.offset.x
-                                    translationY = zoomState.offset.y
+                                        if (canNext) {
+                                            add(ContextMenuItem(nextPageLabel) { page += nextDelta })
+                                        }
+                                        add(ContextMenuItem(retryLabel) { reloadKey += 1 })
+                                        add(
+                                            ContextMenuItem(toggleReadingDirLabel) {
+                                                DesktopSettings.readingDirection.value = readingDirection.toggle().name
+                                            },
+                                        )
+                                        add(ContextMenuItem(copyLinkLabel) { clipboard.setText(AnnotatedString(url)) })
+                                        add(ContextMenuItem(openInBrowserLabel) { DesktopBrowser.openUrl(url) })
+                                        add(
+                                            ContextMenuItem(saveLabel) {
+                                                coroutineScope.launch {
+                                                    runCatching {
+                                                        DesktopImageSaver.saveImage(url, gallery.gid, page)
+                                                    }.onSuccess { target ->
+                                                        // image_saved 模板含 %s 路径占位；点击回调非组合语境，经 StringDesc 本地化
+                                                        notifications = DesktopNotificationManager.post(
+                                                            current = notifications,
+                                                            message = StringDesc.ResourceFormatted(MR.strings.image_saved, target.toString()).localized(),
+                                                            timestamp = System.currentTimeMillis(),
+                                                            idProvider = { nextNotificationId.getAndIncrement() },
+                                                        )
+                                                    }.onFailure { cause ->
+                                                        val detail = cause.message
+                                                        notifications = DesktopNotificationManager.post(
+                                                            current = notifications,
+                                                            message = if (detail == null) {
+                                                                saveFailedText
+                                                            } else {
+                                                                StringDesc.ResourceFormatted(MR.strings.desktop_save_failed_reason, detail).localized()
+                                                            },
+                                                            timestamp = System.currentTimeMillis(),
+                                                            idProvider = { nextNotificationId.getAndIncrement() },
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    }
                                 },
-                            contentScale = ContentScale.Fit,
-                        )
+                            ) {
+                                imageContent()
+                            }
+                        }
                     }
                     // 无链接 / 链接解析失败此前仅赋值未渲染（用户只见空白视口），补齐可见占位卡；失败时提供重载
                     linksState != null && imageState == null -> Box(

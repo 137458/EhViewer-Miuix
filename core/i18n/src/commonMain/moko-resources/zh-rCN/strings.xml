@@ -797,6 +797,8 @@
     <string name="desktop_error_dns_unresolved">DNS / 主机解析失败</string>
     <string name="desktop_error_connection_refused">连接被拒绝</string>
     <string name="desktop_error_connection_timed_out">连接超时</string>
+    <string name="desktop_error_storage_full">磁盘空间不足</string>
+    <string name="desktop_error_permission_denied">无权访问下载目录</string>
     <string name="desktop_error_ssl_handshake_failed">SSL 握手失败</string>
     <string name="desktop_anonymous">匿名</string>
     <string name="desktop_window_reading">阅读中</string>
@@ -830,5 +832,17 @@
     <string name="desktop_ui_scale">界面缩放</string>
     <string name="desktop_ui_scale_summary">整体缩放界面，系统 DPI 缩放不可用时作为兜底</string>
     <string name="desktop_a11y_menu">更多</string>
+    <string name="desktop_download_add">下载</string>
+    <string name="desktop_download_pause">暂停</string>
+    <string name="desktop_download_resume">继续</string>
+    <string name="desktop_download_retry">重试</string>
+    <string name="desktop_download_cancel">移除下载</string>
+    <string name="desktop_download_waiting">排队中</string>
+    <string name="desktop_download_progress">%1$d / %2$d 页</string>
+    <string name="desktop_download_finished">已下载</string>
+    <string name="desktop_download_paused">已暂停</string>
+    <string name="desktop_download_failed">失败：%1$s</string>
+    <string name="desktop_download_concurrency">并发图库下载数</string>
+    <string name="desktop_download_concurrency_summary">最多同时下载 %1$d 个画廊</string>
     <!-- Tachiyomi Reader End-->
 </resources>

@@ -13,6 +13,8 @@ data class DesktopConnectionErrorLabels(
     val connectionRefused: String,
     val connectionTimedOut: String,
     val sslHandshakeFailed: String,
+    val storageFull: String,
+    val permissionDenied: String,
 )
 
 object DesktopConnectionState {
@@ -21,6 +23,16 @@ object DesktopConnectionState {
         val trimmed = rawMessage.trim()
         val firstLine = trimmed.lines().firstOrNull()?.trim() ?: ""
         return when {
+            firstLine.contains("No space left", ignoreCase = true) ||
+                firstLine.contains("disk full", ignoreCase = true) ||
+                firstLine.contains("not enough space", ignoreCase = true) ||
+                firstLine.contains("ENOSPC", ignoreCase = true) ->
+                labels.storageFull
+            firstLine.contains("AccessDeniedException", ignoreCase = true) ||
+                firstLine.contains("access denied", ignoreCase = true) ||
+                firstLine.contains("permission denied", ignoreCase = true) ||
+                firstLine.contains("operation not permitted", ignoreCase = true) ->
+                labels.permissionDenied
             firstLine.contains("UnknownHostException", ignoreCase = true) ||
                 firstLine.contains("Unable to resolve host", ignoreCase = true) ||
                 firstLine.contains("No address associated with hostname", ignoreCase = true) ->

@@ -432,4 +432,18 @@
     <string name="update_msg_restore_alert">กู้คืนการแจ้งเตือนสำหรับ %1$s แล้ว</string>
     <string name="update_msg_ignore_alert">ไม่สนใจเวอร์ชัน %1$s แล้ว</string>
     <string name="desktop_a11y_back">ย้อนกลับ</string>
+    <string name="desktop_download_add">ดาวน์โหลด</string>
+    <string name="desktop_download_pause">หยุดชั่วคราว</string>
+    <string name="desktop_download_resume">ดำเนินการต่อ</string>
+    <string name="desktop_download_retry">ลองอีกครั้ง</string>
+    <string name="desktop_download_cancel">ลบรายการดาวน์โหลด</string>
+    <string name="desktop_download_waiting">รอคิว</string>
+    <string name="desktop_download_progress">%1$d / %2$d หน้า</string>
+    <string name="desktop_download_finished">ดาวน์โหลดแล้ว</string>
+    <string name="desktop_download_paused">หยุดชั่วคราว</string>
+    <string name="desktop_download_failed">ล้มเหลว: %1$s</string>
+    <string name="desktop_error_storage_full">พื้นที่ดิสก์ไม่เพียงพอ</string>
+    <string name="desktop_error_permission_denied">ไม่มีสิทธิ์เข้าถึงโฟลเดอร์ดาวน์โหลด</string>
+    <string name="desktop_download_concurrency">จำนวนดาวน์โหลดแกลเลอรีพร้อมกัน</string>
+    <string name="desktop_download_concurrency_summary">ดาวน์โหลดพร้อมกันได้สูงสุด %1$d แกลเลอรี</string>
 </resources>

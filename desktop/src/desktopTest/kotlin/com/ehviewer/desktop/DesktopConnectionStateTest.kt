@@ -79,12 +79,18 @@ class DesktopConnectionStateTest {
             connectionRefused = "Connection refused",
             connectionTimedOut = "Connection timed out",
             sslHandshakeFailed = "SSL handshake failed",
+            storageFull = "Not enough disk space",
+            permissionDenied = "Permission denied",
         )
 
         // 边界：null 或 blank
         assertEquals("Network unavailable", DesktopConnectionState.cleanErrorMessage(null, labels))
         assertEquals("Network unavailable", DesktopConnectionState.cleanErrorMessage("", labels))
         assertEquals("Network unavailable", DesktopConnectionState.cleanErrorMessage("   ", labels))
+        assertEquals("Not enough disk space", DesktopConnectionState.cleanErrorMessage("No space left on device", labels))
+        assertEquals("Not enough disk space", DesktopConnectionState.cleanErrorMessage("There is not enough space on the disk", labels))
+        assertEquals("Permission denied", DesktopConnectionState.cleanErrorMessage("AccessDeniedException: denied", labels))
+        assertEquals("Permission denied", DesktopConnectionState.cleanErrorMessage("operation not permitted", labels))
 
         // DNS / Host 解析失败
         assertEquals(

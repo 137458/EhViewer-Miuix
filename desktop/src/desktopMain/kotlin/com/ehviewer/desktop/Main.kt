@@ -157,6 +157,11 @@ fun main() {
             DesktopPageStack.initial()
         }
         val pages = remember { navBackStackOf(*initialPages.toTypedArray()) }
+        val downloadManager = DesktopDownloadQueue.manager
+        val appScope = rememberCoroutineScope()
+        LaunchedEffect(downloadManager) {
+            withContext(Dispatchers.IO) { downloadManager.restore() }
+        }
         // 恢复尺寸钳入目标屏幕工作区（dp）：超屏尺寸会被 AWT 钳到最小值并使 windowState 与实际窗口脱钩
         val restoredPosition = rememberedWindowPosition()
         val restoredSize = run {
@@ -440,6 +445,9 @@ fun main() {
                                                         onOpenGalleryDialogClose = { showOpenGalleryDialog = false },
                                                         onOpenGallery = openGallery,
                                                         onOpenReader = openReader,
+                                                        onDownload = { gallery ->
+                                                            appScope.launch { downloadManager.enqueue(gallery) }
+                                                        },
                                                         onOpenSettings = {
                                                             if (pages.last() is DesktopPage.Settings) popPage() else DesktopPageStack.pushPage(pages, DesktopPage.Settings)
                                                         },
@@ -470,6 +478,9 @@ fun main() {
                                                             DesktopPageStack.updateTopGallery(pages, updated)
                                                         },
                                                         onOpenReader = openReader,
+                                                        onDownload = { gallery ->
+                                                            appScope.launch { downloadManager.enqueue(gallery) }
+                                                        },
                                                         onSearchTag = { tag ->
                                                             // 标签搜索：回到库页后驱动主库即时搜索（页面栈语义下的窗口内联动）
                                                             DesktopPageStack.popToRootPage(pages)
@@ -892,6 +903,7 @@ private fun GalleryDetailPageContent(
     onBack: (() -> Unit)? = null,
     onGalleryUpdated: ((BaseGalleryInfo) -> Unit)? = null,
     onOpenReader: ((BaseGalleryInfo) -> Unit)? = null,
+    onDownload: ((BaseGalleryInfo) -> Unit)? = null,
     onSearchTag: ((String) -> Unit)? = null,
 ) {
     var notifications by remember { mutableStateOf<List<DesktopNotification>>(emptyList()) }
@@ -912,6 +924,7 @@ private fun GalleryDetailPageContent(
     val metadataLoadingText = stringResource(MR.strings.desktop_gallery_metadata_loading)
     val metadataFailedText = stringResource(MR.strings.desktop_gallery_metadata_failed)
     val undoText = stringResource(MR.strings.desktop_notification_undo)
+    val downloadReady = !DesktopGalleryHydrator.needsHydration(currentGallery)
 
     fun showNotification(message: String) {
         val now = System.currentTimeMillis()
@@ -1077,6 +1090,26 @@ private fun GalleryDetailPageContent(
                             Text(
                                 text = stringResource(MR.strings.menu_read),
                                 color = MiuixTheme.colorScheme.onPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
+                    if (onDownload != null) {
+                        DesktopHoverPill(
+                            onClick = { if (downloadReady) onDownload(currentGallery) },
+                            enabled = downloadReady,
+                            shape = SquircleShape(8.dp),
+                            containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = stringResource(MR.strings.desktop_download_add),
+                                color = if (downloadReady) {
+                                    MiuixTheme.colorScheme.onSurface
+                                } else {
+                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                },
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
                             )

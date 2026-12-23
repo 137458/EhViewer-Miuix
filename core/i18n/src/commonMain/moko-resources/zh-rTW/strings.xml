@@ -615,6 +615,8 @@
     <string name="desktop_empty_no_match">沒有符合的畫廊</string>
     <string name="desktop_error_connection_refused">連線被拒絕</string>
     <string name="desktop_error_connection_timed_out">連線逾時</string>
+    <string name="desktop_error_storage_full">磁碟空間不足</string>
+    <string name="desktop_error_permission_denied">沒有存取下載目錄的權限</string>
     <string name="desktop_error_dns_unresolved">DNS / 主機解析失敗</string>
     <string name="desktop_error_network_unavailable">網路無法使用</string>
     <string name="desktop_error_ssl_handshake_failed">SSL 交握失敗</string>
@@ -796,4 +798,16 @@
     <string name="update_pref_restore_summary"> (點擊恢復提醒)</string>
     <string name="update_msg_restore_alert">已恢復版本 %1$s 的更新提醒</string>
     <string name="update_msg_ignore_alert">已忽略版本 %1$s</string>
+    <string name="desktop_download_add">下載</string>
+    <string name="desktop_download_pause">暫停</string>
+    <string name="desktop_download_resume">繼續</string>
+    <string name="desktop_download_retry">重試</string>
+    <string name="desktop_download_cancel">移除下載</string>
+    <string name="desktop_download_waiting">排隊中</string>
+    <string name="desktop_download_progress">%1$d / %2$d 頁</string>
+    <string name="desktop_download_finished">已下載</string>
+    <string name="desktop_download_paused">已暫停</string>
+    <string name="desktop_download_failed">失敗：%1$s</string>
+    <string name="desktop_download_concurrency">並行畫廊下載數</string>
+    <string name="desktop_download_concurrency_summary">最多同時下載 %1$d 個畫廊</string>
 </resources>

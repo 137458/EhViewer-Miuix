@@ -451,4 +451,18 @@
     <string name="update_msg_restore_alert">Alertes restaurées pour %1$s</string>
     <string name="update_msg_ignore_alert">Version %1$s ignorée</string>
     <string name="desktop_a11y_back">Retour</string>
+    <string name="desktop_download_add">Télécharger</string>
+    <string name="desktop_download_pause">Mettre en pause</string>
+    <string name="desktop_download_resume">Reprendre</string>
+    <string name="desktop_download_retry">Réessayer</string>
+    <string name="desktop_download_cancel">Supprimer le téléchargement</string>
+    <string name="desktop_download_waiting">En attente</string>
+    <string name="desktop_download_progress">%1$d / %2$d pages</string>
+    <string name="desktop_download_finished">Téléchargé</string>
+    <string name="desktop_download_paused">En pause</string>
+    <string name="desktop_download_failed">Échec : %1$s</string>
+    <string name="desktop_error_storage_full">Espace disque insuffisant</string>
+    <string name="desktop_error_permission_denied">Accès refusé au dossier de téléchargement</string>
+    <string name="desktop_download_concurrency">Téléchargements simultanés de galeries</string>
+    <string name="desktop_download_concurrency_summary">Jusqu’à %1$d galeries à la fois</string>
 </resources>

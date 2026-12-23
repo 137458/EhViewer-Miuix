@@ -427,4 +427,18 @@
     <string name="update_msg_restore_alert">Alertas restauradas para %1$s</string>
     <string name="update_msg_ignore_alert">Versión %1$s ignorada</string>
     <string name="desktop_a11y_back">Atrás</string>
+    <string name="desktop_download_add">Descargar</string>
+    <string name="desktop_download_pause">Pausar</string>
+    <string name="desktop_download_resume">Reanudar</string>
+    <string name="desktop_download_retry">Reintentar</string>
+    <string name="desktop_download_cancel">Quitar descarga</string>
+    <string name="desktop_download_waiting">En cola</string>
+    <string name="desktop_download_progress">%1$d / %2$d páginas</string>
+    <string name="desktop_download_finished">Descargado</string>
+    <string name="desktop_download_paused">Pausado</string>
+    <string name="desktop_download_failed">Error: %1$s</string>
+    <string name="desktop_error_storage_full">No hay suficiente espacio en disco</string>
+    <string name="desktop_error_permission_denied">Sin permiso para acceder a la carpeta de descargas</string>
+    <string name="desktop_download_concurrency">Descargas simultáneas de galerías</string>
+    <string name="desktop_download_concurrency_summary">Hasta %1$d galerías a la vez</string>
 </resources>

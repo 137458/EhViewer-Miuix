@@ -246,4 +246,18 @@
     <string name="update_msg_restore_alert">Varsler gjenopprettet for %1$s</string>
     <string name="update_msg_ignore_alert">Versjon %1$s ignorert</string>
     <string name="desktop_a11y_back">Tilbake</string>
+    <string name="desktop_download_add">Last ned</string>
+    <string name="desktop_download_pause">Sett på pause</string>
+    <string name="desktop_download_resume">Fortsett</string>
+    <string name="desktop_download_retry">Prøv igjen</string>
+    <string name="desktop_download_cancel">Fjern nedlasting</string>
+    <string name="desktop_download_waiting">I kø</string>
+    <string name="desktop_download_progress">%1$d / %2$d sider</string>
+    <string name="desktop_download_finished">Nedlastet</string>
+    <string name="desktop_download_paused">Pauset</string>
+    <string name="desktop_download_failed">Mislyktes: %1$s</string>
+    <string name="desktop_error_storage_full">Ikke nok diskplass</string>
+    <string name="desktop_error_permission_denied">Ingen tilgang til nedlastingsmappen</string>
+    <string name="desktop_download_concurrency">Samtidige gallerinedlastinger</string>
+    <string name="desktop_download_concurrency_summary">Opptil %1$d gallerier samtidig</string>
 </resources>

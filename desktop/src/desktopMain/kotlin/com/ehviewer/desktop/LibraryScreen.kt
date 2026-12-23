@@ -49,7 +49,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -87,6 +86,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import coil3.compose.AsyncImage
 import com.ehviewer.core.database.client.thumbUrl
+import com.ehviewer.core.database.model.DownloadInfo
 import com.ehviewer.core.database.model.GalleryEntity
 import com.ehviewer.core.database.model.HistoryInfo
 import com.ehviewer.core.database.model.LocalFavoriteInfo
@@ -114,6 +114,9 @@ import com.hippo.ehviewer.client.parser.GalleryDetailParser
 import com.hippo.ehviewer.client.parser.GalleryListParserKtProbe
 import com.hippo.ehviewer.client.parser.parseGalleryList
 import dev.icerock.moko.resources.compose.stringResource
+import dev.icerock.moko.resources.desc.Resource
+import dev.icerock.moko.resources.desc.ResourceFormatted
+import dev.icerock.moko.resources.desc.StringDesc
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Dispatchers
@@ -139,6 +142,21 @@ private fun formatBrowseTime(epochMillis: Long): String = java.time.Instant.ofEp
 
 fun formatGalleryTags(tags: List<String>?): String = tags?.joinToString(", ") ?: ""
 
+private fun downloadStatusLabel(item: DesktopDownloadItem, errorLabels: DesktopConnectionErrorLabels): String = when (item.state) {
+    DownloadInfo.STATE_WAIT -> StringDesc.Resource(MR.strings.desktop_download_waiting).localized()
+    DownloadInfo.STATE_DOWNLOAD -> StringDesc.ResourceFormatted(
+        MR.strings.desktop_download_progress,
+        item.finished,
+        item.total,
+    ).localized()
+    DownloadInfo.STATE_FINISH -> StringDesc.Resource(MR.strings.desktop_download_finished).localized()
+    DownloadInfo.STATE_FAILED -> StringDesc.ResourceFormatted(
+        MR.strings.desktop_download_failed,
+        DesktopConnectionState.cleanErrorMessage(item.error, errorLabels),
+    ).localized()
+    else -> StringDesc.Resource(MR.strings.desktop_download_paused).localized()
+}
+
 // 桌面交互叠加：单选/Ctrl 批量多选的描边高亮（共享条目无此概念，移动端无多选语义）
 @Composable
 private fun Modifier.gallerySelectionBorder(selected: Boolean, multiSelected: Boolean): Modifier = when {
@@ -156,6 +174,7 @@ fun LibraryScreen(
     onTabSelect: (LibraryTab) -> Unit,
     onOpenGallery: ((BaseGalleryInfo) -> Unit)? = null,
     onOpenReader: ((BaseGalleryInfo) -> Unit)? = null,
+    onDownload: ((BaseGalleryInfo) -> Unit)? = null,
     openGalleryDialogVisible: Boolean = false,
     onOpenGalleryDialogOpen: () -> Unit = {},
     onOpenGalleryDialogClose: () -> Unit = {},
@@ -200,6 +219,9 @@ fun LibraryScreen(
         .listGalleriesFlow()
         .collectAsState(initial = emptyList())
     val favoriteGids = remember(favorites) { favorites.map { it.gid }.toSet() }
+    val downloadItems by DesktopDownloadQueue.manager.items.collectAsState()
+    val downloadItemsByGid = remember(downloadItems) { downloadItems.associateBy { it.gid } }
+    val downloads = remember(downloadItems) { downloadItems.map { it.gallery } }
     var online by remember { mutableStateOf<List<BaseGalleryInfo>>(emptyList()) }
     var selected by remember { mutableStateOf<BaseGalleryInfo?>(null) }
     var connectionStatus by remember { mutableStateOf<DesktopConnectionStatus>(DesktopConnectionStatus.Checking) }
@@ -259,6 +281,8 @@ fun LibraryScreen(
         connectionRefused = stringResource(MR.strings.desktop_error_connection_refused),
         connectionTimedOut = stringResource(MR.strings.desktop_error_connection_timed_out),
         sslHandshakeFailed = stringResource(MR.strings.desktop_error_ssl_handshake_failed),
+        storageFull = stringResource(MR.strings.desktop_error_storage_full),
+        permissionDenied = stringResource(MR.strings.desktop_error_permission_denied),
     )
 
     fun showNotification(message: String) {
@@ -546,14 +570,6 @@ fun LibraryScreen(
 
     // 搜索视图展开态：Ctrl+F 与搜索胶囊共用（库页顶栏为共享 LibrarySearchBarScaffold）
     var searchBarExpanded by rememberSaveable { mutableStateOf(false) }
-
-    val downloads by produceState<List<BaseGalleryInfo>>(initialValue = emptyList(), currentTab) {
-        if (currentTab == LibraryTab.Downloads) {
-            withContext(Dispatchers.IO) {
-                value = DesktopDatabase.eh.downloadsDao().joinList().map { it.galleryInfo }
-            }
-        }
-    }
 
     LaunchedEffect(currentTab) {
         // 切 Tab 必须重置搜索态与游标栈：残留的查询词/游标会把上一个 Tab 的分页位置带进新列表（翻页错页），
@@ -1111,6 +1127,11 @@ fun LibraryScreen(
                             val openBrowserLabel = stringResource(MR.strings.open_in_browser)
                             val openGalleryLabel = stringResource(MR.strings.desktop_open_gallery_title)
                             val readLabel = stringResource(MR.strings.menu_read)
+                            val downloadLabel = stringResource(MR.strings.desktop_download_add)
+                            val pauseDownloadLabel = stringResource(MR.strings.desktop_download_pause)
+                            val resumeDownloadLabel = stringResource(MR.strings.desktop_download_resume)
+                            val retryDownloadLabel = stringResource(MR.strings.desktop_download_retry)
+                            val cancelDownloadLabel = stringResource(MR.strings.desktop_download_cancel)
                             val deleteLabel = stringResource(MR.strings.delete)
                             val addFavoriteLabel = stringResource(MR.strings.add_favorites_dialog_title)
                             val deleteFavoriteLabel = stringResource(MR.strings.delete_favorites_dialog_title)
@@ -1143,6 +1164,39 @@ fun LibraryScreen(
                                             onOpenGallery(gallery)
                                         },
                                     )
+                                }
+                                val downloadItem = downloadItemsByGid[gallery.gid]
+                                if (currentTab == LibraryTab.Downloads && downloadItem != null) {
+                                    val action = when (downloadItem.state) {
+                                        DownloadInfo.STATE_WAIT,
+                                        DownloadInfo.STATE_DOWNLOAD,
+                                        -> pauseDownloadLabel
+                                        DownloadInfo.STATE_NONE -> resumeDownloadLabel
+                                        DownloadInfo.STATE_FAILED -> retryDownloadLabel
+                                        else -> null
+                                    }
+                                    if (action != null) {
+                                        menuItems.add(
+                                            ContextMenuItem(action) {
+                                                coroutineScope.launch {
+                                                    if (downloadItem.state == DownloadInfo.STATE_WAIT ||
+                                                        downloadItem.state == DownloadInfo.STATE_DOWNLOAD
+                                                    ) {
+                                                        DesktopDownloadQueue.manager.pause(gallery.gid)
+                                                    } else {
+                                                        DesktopDownloadQueue.manager.resume(gallery.gid)
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    }
+                                    menuItems.add(
+                                        ContextMenuItem(cancelDownloadLabel) {
+                                            coroutineScope.launch { DesktopDownloadQueue.manager.cancel(gallery.gid) }
+                                        },
+                                    )
+                                } else if (onDownload != null) {
+                                    menuItems.add(ContextMenuItem(downloadLabel) { onDownload(gallery) })
                                 }
                                 menuItems.add(
                                     ContextMenuItem(
@@ -1242,38 +1296,54 @@ fun LibraryScreen(
                                         ContextMenuArea(
                                             items = { buildGalleryContextMenu(gallery, title, link) },
                                         ) {
-                                            GalleryInfoListItem(
-                                                onClick = {
-                                                    // Ctrl+点击进入/退出批量多选；普通点击收敛多选并单选（Ctrl 状态由根 onPreviewKeyEvent 双沿跟踪）
-                                                    if (ctrlDown) {
-                                                        multiSelection.toggle(gallery.gid)
-                                                    } else {
+                                            Column(modifier = Modifier.fillMaxWidth()) {
+                                                GalleryInfoListItem(
+                                                    onClick = {
+                                                        // Ctrl+点击进入/退出批量多选；普通点击收敛多选并单选（Ctrl 状态由根 onPreviewKeyEvent 双沿跟踪）
+                                                        if (ctrlDown) {
+                                                            multiSelection.toggle(gallery.gid)
+                                                        } else {
+                                                            multiSelection.clear()
+                                                            selected = gallery
+                                                            onOpenGallery?.invoke(gallery)
+                                                        }
+                                                    },
+                                                    onLongClick = {
                                                         multiSelection.clear()
                                                         selected = gallery
                                                         onOpenGallery?.invoke(gallery)
+                                                    },
+                                                    info = gallery,
+                                                    title = title,
+                                                    status = GalleryItemStatus(
+                                                        isFavorited = DesktopFavoritesState.isFavorite(favoriteGids, gallery.gid),
+                                                        isDownloaded = currentTab == LibraryTab.Downloads,
+                                                    ),
+                                                    postedText = when (currentTab) {
+                                                        LibraryTab.History -> historyTimeByGid[gallery.gid]?.let(::formatBrowseTime)
+                                                        LibraryTab.Favorites -> favoriteTimeByGid[gallery.gid]?.let(::formatBrowseTime)
+                                                        else -> null
+                                                    },
+                                                    modifier = Modifier.gallerySelectionBorder(
+                                                        selected = selected?.gid == gallery.gid,
+                                                        multiSelected = gallery.gid in multiSelection.gids,
+                                                    ),
+                                                )
+                                                if (currentTab == LibraryTab.Downloads) {
+                                                    downloadItemsByGid[gallery.gid]?.let { item ->
+                                                        Text(
+                                                            text = downloadStatusLabel(item, connectionErrorLabels),
+                                                            color = if (item.state == DownloadInfo.STATE_FAILED) {
+                                                                MiuixTheme.colorScheme.error
+                                                            } else {
+                                                                MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                                            },
+                                                            fontSize = 11.sp,
+                                                            modifier = Modifier.padding(start = 12.dp, top = 2.dp),
+                                                        )
                                                     }
-                                                },
-                                                onLongClick = {
-                                                    multiSelection.clear()
-                                                    selected = gallery
-                                                    onOpenGallery?.invoke(gallery)
-                                                },
-                                                info = gallery,
-                                                title = title,
-                                                status = GalleryItemStatus(
-                                                    isFavorited = DesktopFavoritesState.isFavorite(favoriteGids, gallery.gid),
-                                                    isDownloaded = currentTab == LibraryTab.Downloads,
-                                                ),
-                                                postedText = when (currentTab) {
-                                                    LibraryTab.History -> historyTimeByGid[gallery.gid]?.let(::formatBrowseTime)
-                                                    LibraryTab.Favorites -> favoriteTimeByGid[gallery.gid]?.let(::formatBrowseTime)
-                                                    else -> null
-                                                },
-                                                modifier = Modifier.gallerySelectionBorder(
-                                                    selected = selected?.gid == gallery.gid,
-                                                    multiSelected = gallery.gid in multiSelection.gids,
-                                                ),
-                                            )
+                                                }
+                                            }
                                         }
                                     },
                                     thumbItemContent = { gallery ->
@@ -1282,30 +1352,47 @@ fun LibraryScreen(
                                         ContextMenuArea(
                                             items = { buildGalleryContextMenu(gallery, title, link) },
                                         ) {
-                                            GalleryInfoGridItem(
-                                                onClick = {
-                                                    if (ctrlDown) {
-                                                        multiSelection.toggle(gallery.gid)
-                                                    } else {
+                                            Column {
+                                                GalleryInfoGridItem(
+                                                    onClick = {
+                                                        if (ctrlDown) {
+                                                            multiSelection.toggle(gallery.gid)
+                                                        } else {
+                                                            multiSelection.clear()
+                                                            selected = gallery
+                                                            onOpenGallery?.invoke(gallery)
+                                                        }
+                                                    },
+                                                    onLongClick = {
                                                         multiSelection.clear()
                                                         selected = gallery
                                                         onOpenGallery?.invoke(gallery)
+                                                    },
+                                                    info = gallery,
+                                                    status = GalleryItemStatus(
+                                                        isFavorited = DesktopFavoritesState.isFavorite(favoriteGids, gallery.gid),
+                                                        isDownloaded = currentTab == LibraryTab.Downloads,
+                                                    ),
+                                                    modifier = Modifier.gallerySelectionBorder(
+                                                        selected = selected?.gid == gallery.gid,
+                                                        multiSelected = gallery.gid in multiSelection.gids,
+                                                    ),
+                                                )
+                                                if (currentTab == LibraryTab.Downloads) {
+                                                    downloadItemsByGid[gallery.gid]?.let { item ->
+                                                        Text(
+                                                            text = downloadStatusLabel(item, connectionErrorLabels),
+                                                            color = if (item.state == DownloadInfo.STATE_FAILED) {
+                                                                MiuixTheme.colorScheme.error
+                                                            } else {
+                                                                MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                                            },
+                                                            fontSize = 11.sp,
+                                                            modifier = Modifier.padding(start = 8.dp, top = 2.dp),
+                                                        )
                                                     }
-                                                },
-                                                onLongClick = {
-                                                    multiSelection.clear()
-                                                    selected = gallery
-                                                    onOpenGallery?.invoke(gallery)
-                                                },
-                                                info = gallery,
-                                                status = GalleryItemStatus(
-                                                    isFavorited = DesktopFavoritesState.isFavorite(favoriteGids, gallery.gid),
-                                                ),
-                                                modifier = Modifier.gallerySelectionBorder(
-                                                    selected = selected?.gid == gallery.gid,
-                                                    multiSelected = gallery.gid in multiSelection.gids,
-                                                ),
-                                            )
+                                                }
+                                            }
                                         }
                                     },
                                 )

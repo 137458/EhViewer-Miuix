@@ -32,6 +32,12 @@ object DesktopSettings : DataStorePreferences("desktop") {
     // 图片保存目录；null/空 = 默认下载目录 ~/Downloads/EhViewer
     val imageSaveDir = stringOrNullPref("image_save_dir")
 
+    // 下载任务按图库记录根目录，修改图片保存目录后既有离线文件仍可定位
+    val downloadRoots = stringPref("download_roots", "")
+
+    // 每次最多下载的图库数；运行时限制为 1..4
+    val downloadConcurrency = intPref("download_concurrency", 2)
+
     // 搜索历史记录（多行编码字符串，持久化跨会话）
     val searchHistory = stringPref("search_history", "")
 
@@ -53,7 +59,7 @@ object DesktopSettings : DataStorePreferences("desktop") {
     // 阅读方向（LTR 西式 / RTL 日漫），影响阅读器点击区域与方向键语义
     val readingDirection = stringPref("reading_direction", "LTR")
 
-    // 阅读进度（"gid:page,..." 编解码经 DesktopReadingProgress，跨会话续读）
+    // 旧版阅读进度兼容缓存；当前阅读器以共享 PROGRESS 表为准，保留此值用于迁移
     val readingProgress = stringPref("reader_progress", "")
 
     // 导航栏样式：0 = 自动（宽屏侧栏/窄屏底栏），1 = 侧边导航栏 (Rail)，2 = 底部液态玻璃悬浮栏 (FloatingBottomBar)
