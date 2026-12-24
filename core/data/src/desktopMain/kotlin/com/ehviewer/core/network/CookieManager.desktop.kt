@@ -6,25 +6,52 @@ import io.ktor.http.Url
 import java.net.CookieStore
 import java.net.HttpCookie
 import java.net.URI
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.Path as NioPath
+import java.nio.file.StandardOpenOption
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import okio.Path
+import okio.Path.Companion.toPath
 
 // 落盘键：同一 cookie 无论由哪个请求 URI 写入都归并到一条记录
 internal data class CookieKey(val domain: String, val path: String, val name: String)
 
+private data class CookieFileStamp(val exists: Boolean, val size: Long, val lastModifiedMillis: Long)
+
 private val cookieStoreLocks = ConcurrentHashMap<Path, Any>()
+private val cookieStoreVersions = ConcurrentHashMap<Path, AtomicLong>()
+
+private fun lockFilePath(path: Path): Path = path.parent?.let { it / "${path.name}.lock" } ?: "${path.name}.lock".toPath()
+
+private fun readFileStamp(path: Path): CookieFileStamp {
+    val nioPath = NioPath.of(path.toString())
+    return if (!Files.exists(nioPath)) {
+        CookieFileStamp(exists = false, size = -1L, lastModifiedMillis = -1L)
+    } else {
+        runCatching {
+            CookieFileStamp(
+                exists = true,
+                size = Files.size(nioPath),
+                lastModifiedMillis = Files.getLastModifiedTime(nioPath).toMillis(),
+            )
+        }.getOrElse {
+            CookieFileStamp(exists = false, size = -1L, lastModifiedMillis = -1L)
+        }
+    }
+}
 
 // 内存 cookie 在桌面重启即丢登录态；getCookieManager() 每次调用返回新 CookieManager，
 // store 必须全局单例，否则多实例各自持内存态会互相覆盖
 internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieStore {
     private val entries = LinkedHashMap<CookieKey, CookieJsonRecord>()
-
-    // 每次按当前数据根构造（无状态轻对象），保证测试重定向 ehviewer.data.dir 即时生效
-    private val persistence: CookiePersistence
-        get() = CookiePersistence(cookieFile())
+    private var loadedPath: Path? = null
+    private var loadedVersion: Long = -1L
+    private var loadedFileStamp: CookieFileStamp? = null
 
     init {
-        persistence.load().forEach { entries[CookieKey(it.domain, it.path, it.name)] = it }
+        refreshEntriesFromDisk()
     }
 
     override fun add(uri: URI, cookie: HttpCookie) {
@@ -38,10 +65,10 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
         val path = cookie.path?.let(::normalizeCookiePath) ?: defaultCookiePath(uri)
         val key = CookieKey(domain, path, cookie.name)
         val maxAgeSeconds = cookie.maxAge
-        withLockedStore { persistence ->
+        withLockedStore { persistence, normalizedPath ->
             // maxAge=0 = 删除指令，不落盘新值
             if (maxAgeSeconds == 0L) {
-                if (entries.remove(key) != null) save(persistence)
+                if (entries.remove(key) != null) save(persistence, normalizedPath)
                 return@withLockedStore
             }
             val expiresAt = if (maxAgeSeconds > 0) System.currentTimeMillis() + maxAgeSeconds * 1000 else null
@@ -54,14 +81,14 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
                 hostOnly = hostOnly,
                 expiresAtEpochMs = expiresAt,
             )
-            save(persistence)
+            save(persistence, normalizedPath)
         }
     }
 
-    override fun get(uri: URI): List<HttpCookie> = synchronized(this) {
+    override fun get(uri: URI): List<HttpCookie> = withFreshEntries {
         val host = normalizedHost(uri)
         if (host == null) {
-            return@synchronized emptyList()
+            return@withFreshEntries emptyList()
         }
         val now = System.currentTimeMillis()
         val requestPath = normalizeCookiePath(uri.path)
@@ -76,28 +103,28 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
             .map { it.toHttpCookie(now) }
     }
 
-    override fun getCookies(): List<HttpCookie> = synchronized(this) {
+    override fun getCookies(): List<HttpCookie> = withFreshEntries {
         val now = System.currentTimeMillis()
         entries.values.filter { !it.isExpired(now) }.map { it.toHttpCookie(now) }
     }
 
-    override fun getURIs(): List<URI> = synchronized(this) {
+    override fun getURIs(): List<URI> = withFreshEntries {
         entries.values.map { URI("https", it.domain, it.path, null) }
     }
 
-    override fun remove(uri: URI, cookie: HttpCookie): Boolean = withLockedStore { persistence ->
+    override fun remove(uri: URI, cookie: HttpCookie): Boolean = withLockedStore { persistence, normalizedPath ->
         val host = normalizedHost(uri) ?: return@withLockedStore false
         val domain = cookie.domain?.let(::normalizeCookieDomain) ?: host
         val path = cookie.path?.let(::normalizeCookiePath) ?: defaultCookiePath(uri)
         val removed = entries.remove(CookieKey(domain, path, cookie.name)) != null
-        if (removed) save(persistence)
+        if (removed) save(persistence, normalizedPath)
         removed
     }
 
-    override fun removeAll(): Boolean = withLockedStore { persistence ->
+    override fun removeAll(): Boolean = withLockedStore { persistence, normalizedPath ->
         val hadAny = entries.isNotEmpty()
         entries.clear()
-        save(persistence)
+        save(persistence, normalizedPath)
         hadAny
     }
 
@@ -110,23 +137,94 @@ internal class DesktopCookieStore(private val cookieFile: () -> Path) : CookieSt
         return if (lastSlash <= 0) "/" else requestPath.substring(0, lastSlash)
     }
 
-    private fun <T> withLockedStore(block: (CookiePersistence) -> T): T {
-        val path = cookieFile()
-        val persistence = CookiePersistence(path)
-        val lock = cookieStoreLocks.computeIfAbsent(path) { Any() }
-        return synchronized(lock) {
-            synchronized(this) {
-                // Re-read under the per-file lock so separate store instances merge mutations
-                // instead of persisting snapshots captured before another instance's write.
-                entries.clear()
-                persistence.load().forEach { entries[CookieKey(it.domain, it.path, it.name)] = it }
-                block(persistence)
+    private fun <T> withCrossProcessLock(path: Path, block: () -> T): T {
+        val lockNioPath = NioPath.of(lockFilePath(path).toString())
+        lockNioPath.parent?.let { Files.createDirectories(it) }
+        return FileChannel.open(lockNioPath, StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
+            channel.lock().use {
+                block()
             }
         }
     }
 
-    private fun save(persistence: CookiePersistence) {
+    private fun reloadEntriesLocked(normalizedPath: Path, versionCounter: AtomicLong, persistence: CookiePersistence) {
+        entries.clear()
+        persistence.load().forEach { entries[CookieKey(it.domain, it.path, it.name)] = it }
+        loadedPath = normalizedPath
+        loadedVersion = versionCounter.get()
+        loadedFileStamp = readFileStamp(normalizedPath)
+    }
+
+    private fun refreshEntriesFromDisk() {
+        val normalizedPath = cookieFile().normalized()
+        val lock = cookieStoreLocks.computeIfAbsent(normalizedPath) { Any() }
+        val versionCounter = cookieStoreVersions.computeIfAbsent(normalizedPath) { AtomicLong(0L) }
+        synchronized(lock) {
+            synchronized(this) {
+                val persistence = CookiePersistence(normalizedPath)
+                if (Files.exists(NioPath.of(normalizedPath.toString()))) {
+                    withCrossProcessLock(normalizedPath) {
+                        reloadEntriesLocked(normalizedPath, versionCounter, persistence)
+                    }
+                } else {
+                    entries.clear()
+                    loadedPath = normalizedPath
+                    loadedVersion = versionCounter.get()
+                    loadedFileStamp = readFileStamp(normalizedPath)
+                }
+            }
+        }
+    }
+
+    private fun <T> withFreshEntries(block: () -> T): T {
+        val normalizedPath = cookieFile().normalized()
+        val lock = cookieStoreLocks.computeIfAbsent(normalizedPath) { Any() }
+        val versionCounter = cookieStoreVersions.computeIfAbsent(normalizedPath) { AtomicLong(0L) }
+        return synchronized(lock) {
+            synchronized(this) {
+                val currentVersion = versionCounter.get()
+                val currentStamp = readFileStamp(normalizedPath)
+                if (loadedPath != normalizedPath || loadedVersion != currentVersion || loadedFileStamp != currentStamp) {
+                    val persistence = CookiePersistence(normalizedPath)
+                    if (currentStamp.exists) {
+                        withCrossProcessLock(normalizedPath) {
+                            reloadEntriesLocked(normalizedPath, versionCounter, persistence)
+                        }
+                    } else {
+                        entries.clear()
+                        loadedPath = normalizedPath
+                        loadedVersion = currentVersion
+                        loadedFileStamp = currentStamp
+                    }
+                }
+                block()
+            }
+        }
+    }
+
+    private fun <T> withLockedStore(block: (CookiePersistence, Path) -> T): T {
+        val normalizedPath = cookieFile().normalized()
+        val persistence = CookiePersistence(normalizedPath)
+        val lock = cookieStoreLocks.computeIfAbsent(normalizedPath) { Any() }
+        val versionCounter = cookieStoreVersions.computeIfAbsent(normalizedPath) { AtomicLong(0L) }
+        return synchronized(lock) {
+            withCrossProcessLock(normalizedPath) {
+                synchronized(this) {
+                    // 在同进程锁与跨进程文件锁内重载磁盘，确保多实例与多进程合并变更而不互覆
+                    reloadEntriesLocked(normalizedPath, versionCounter, persistence)
+                    val result = block(persistence, normalizedPath)
+                    loadedPath = normalizedPath
+                    loadedVersion = versionCounter.get()
+                    loadedFileStamp = readFileStamp(normalizedPath)
+                    result
+                }
+            }
+        }
+    }
+
+    private fun save(persistence: CookiePersistence, normalizedPath: Path) {
         persistence.save(entries.values.toList())
+        cookieStoreVersions.computeIfAbsent(normalizedPath) { AtomicLong(0L) }.incrementAndGet()
     }
 }
 

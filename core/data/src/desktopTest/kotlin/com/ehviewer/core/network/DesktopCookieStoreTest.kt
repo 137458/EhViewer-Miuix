@@ -19,7 +19,10 @@ class DesktopCookieStoreTest {
 
     @AfterTest
     fun cleanup() {
-        created.forEach { runCatching { FileSystem.SYSTEM.delete(it) } }
+        created.forEach {
+            runCatching { FileSystem.SYSTEM.delete(it) }.getOrNull()
+            runCatching { FileSystem.SYSTEM.delete(it.parent!! / "${it.name}.lock") }.getOrNull()
+        }
     }
 
     private fun newStore(): DesktopCookieStore {
@@ -155,6 +158,24 @@ class DesktopCookieStoreTest {
 
         val restored = DesktopCookieStore { file }.getCookies().associate { it.name to it.value }
         assertEquals(mapOf("first" to "one", "second" to "two"), restored)
+    }
+
+    @Test
+    fun siblingStoreReadsLatestWritesAndRemovalsFromSharedFile() {
+        val file = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "cookie_store_live_read_${System.nanoTime()}.dat"
+        created += file
+        val uri = URI("https://e-hentai.org/")
+        val first = DesktopCookieStore { file }
+        val second = DesktopCookieStore { file }
+
+        first.add(uri, HttpCookie("session", "v1").apply { path = "/" })
+        assertEquals(listOf("session" to "v1"), second.get(uri).map { it.name to it.value })
+        assertEquals(listOf("session" to "v1"), second.getCookies().map { it.name to it.value })
+        assertEquals(1, second.getURIs().size)
+
+        first.removeAll()
+        assertTrue(second.get(uri).isEmpty(), "另一实例清空后，读取端必须立即反映最新状态")
+        assertTrue(second.getCookies().isEmpty())
     }
 
     @Test

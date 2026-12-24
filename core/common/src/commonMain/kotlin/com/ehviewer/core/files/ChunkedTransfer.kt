@@ -1,5 +1,7 @@
 package com.ehviewer.core.files
 
+import okio.IOException
+
 /** Linux sendfile(2) 单次传输上限（0x7ffff000）；一次要求更多字节会被内核以 EINVAL 拒绝。 */
 internal const val MAX_TRANSFER_CHUNK: Long = 0x7ffff000L
 
@@ -32,6 +34,8 @@ internal inline fun transferExactly(
     transfer: (offset: Long, size: Long) -> Long,
 ): Long {
     val copied = transferInChunks(total, maxChunk, transfer)
-    check(copied == total) { "Incomplete transfer: copied $copied of $total bytes" }
+    if (copied != total) {
+        throw IOException("Incomplete transfer: copied $copied of $total bytes")
+    }
     return copied
 }

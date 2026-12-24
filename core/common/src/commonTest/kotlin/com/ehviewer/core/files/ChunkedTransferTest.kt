@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import okio.IOException
 
 // 大文件复制的分块驱动：sendfile/transferTo 单次调用有内核上限，超限会被截断
 class ChunkedTransferTest {
@@ -57,7 +58,7 @@ class ChunkedTransferTest {
     @Test
     fun exactTransferDoesNotAcceptUnexpectedEndOfInput() {
         var calls = 0
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<IOException> {
             transferExactly(100L, 32L) { _, size ->
                 calls++
                 if (calls == 1) minOf(size, 20L) else 0L

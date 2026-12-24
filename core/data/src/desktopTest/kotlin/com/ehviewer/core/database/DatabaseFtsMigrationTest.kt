@@ -21,6 +21,15 @@ import okio.FileSystem
  */
 class DatabaseFtsMigrationTest {
     @Test
+    fun desktopMigrationsApplyOnlyToEhDatabase() {
+        val ehMigrations = desktopMigrationsFor(EhDatabase::class)
+        assertEquals(1, ehMigrations.size)
+        assertEquals(17, ehMigrations.single().startVersion)
+        assertEquals(18, ehMigrations.single().endVersion)
+        assertEquals(0, desktopMigrationsFor(SearchDatabase::class).size)
+    }
+
+    @Test
     fun desktopDatabaseMigratesVersion17AndDropsOnlyRowsWithoutToken() {
         val path = (
             FileSystem.SYSTEM_TEMPORARY_DIRECTORY /
