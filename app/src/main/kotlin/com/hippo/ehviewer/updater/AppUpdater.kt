@@ -174,6 +174,8 @@ object AppUpdater {
         return comparePrerelease(pre1, pre2)
     }
 
+    private fun isNumericSegment(value: String): Boolean = value.isNotEmpty() && value.all { it in '0'..'9' }
+
     // 非负十进制数字段按数值比较：先去前导零，再比位数与字典序，不限制位数
     private fun compareNumericSegment(a: String, b: String): Int {
         val digitsA = a.trimStart('0')
@@ -181,19 +183,19 @@ object AppUpdater {
         return digitsA.length.compareTo(digitsB.length).takeIf { it != 0 } ?: digitsA.compareTo(digitsB)
     }
 
-    // 预发布标识必须按标识逐个比较，且数字标识按数值比：直接比字符串会把 beta10 排在 beta2 前面
+    // 预发布标识必须按标识逐个比较，且纯数字标识按无溢出数值比、一律小于字母数字标识
     private fun comparePrerelease(a: String, b: String): Int {
         val ids1 = a.split('-', '_', '.')
         val ids2 = b.split('-', '_', '.')
         for (i in 0 until maxOf(ids1.size, ids2.size)) {
             val id1 = ids1.getOrNull(i) ?: return -1
             val id2 = ids2.getOrNull(i) ?: return 1
-            val num1 = id1.toIntOrNull()
-            val num2 = id2.toIntOrNull()
+            val isNum1 = isNumericSegment(id1)
+            val isNum2 = isNumericSegment(id2)
             val cmp = when {
-                num1 != null && num2 != null -> num1.compareTo(num2)
-                num1 != null -> -1
-                num2 != null -> 1
+                isNum1 && isNum2 -> compareNumericSegment(id1, id2)
+                isNum1 -> -1
+                isNum2 -> 1
                 else -> compareIdentifier(id1, id2)
             }
             if (cmp != 0) return cmp
@@ -207,15 +209,12 @@ object AppUpdater {
         var i = 0
         var j = 0
         while (i < a.length && j < b.length) {
-            if (a[i].isDigit() && b[j].isDigit()) {
+            if (a[i] in '0'..'9' && b[j] in '0'..'9') {
                 val startA = i
-                while (i < a.length && a[i].isDigit()) i++
+                while (i < a.length && a[i] in '0'..'9') i++
                 val startB = j
-                while (j < b.length && b[j].isDigit()) j++
-                // 去掉前导零后先比位数再比字典序，避免数值溢出的同时也让 0010 == 10
-                val digitsA = a.substring(startA, i).trimStart('0')
-                val digitsB = b.substring(startB, j).trimStart('0')
-                val cmp = digitsA.length.compareTo(digitsB.length).takeIf { it != 0 } ?: digitsA.compareTo(digitsB)
+                while (j < b.length && b[j] in '0'..'9') j++
+                val cmp = compareNumericSegment(a.substring(startA, i), b.substring(startB, j))
                 if (cmp != 0) return cmp
             } else {
                 val cmp = a[i].lowercaseChar().compareTo(b[j].lowercaseChar())

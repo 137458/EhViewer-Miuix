@@ -47,6 +47,33 @@ class AppUpdaterTest {
     }
 
     @Test
+    fun `compareVersions compares numeric prerelease identifiers beyond Int range by value`() {
+        assertTrue(
+            AppUpdater.compareVersions("1.0.0-00000000000000000001", "1.0.0-2") < 0,
+            "padded numeric prerelease 1 must be smaller than 2",
+        )
+        assertTrue(
+            AppUpdater.compareVersions("1.0.0-2", "1.0.0-00000000000000000001") > 0,
+            "numeric prerelease 2 must be greater than padded 1",
+        )
+        assertEquals(
+            0,
+            AppUpdater.compareVersions("1.0.0-00000000000000000001", "1.0.0-1"),
+        )
+        assertTrue(
+            AppUpdater.compareVersions("1.0.0-99999999999999999999", "1.0.0-100000000000000000000") < 0,
+        )
+        assertTrue(
+            AppUpdater.compareVersions("1.0.0-20261224140900", "1.0.0-alpha") < 0,
+            "pure numeric prerelease identifiers must sort below alphanumeric identifiers even beyond Int range",
+        )
+        assertTrue(
+            AppUpdater.compareVersions("1.0.0-2147483648", "1.0.0-0a") < 0,
+            "pure numeric prerelease identifiers beyond Int range must still sort below digit-prefixed alphanumeric identifiers",
+        )
+    }
+
+    @Test
     fun `compareVersions keeps missing numeric segments as zero`() {
         assertEquals(0, AppUpdater.compareVersions("1.16", "1.16.0"))
         assertTrue(AppUpdater.compareVersions("1.16.1", "1.16") > 0)
