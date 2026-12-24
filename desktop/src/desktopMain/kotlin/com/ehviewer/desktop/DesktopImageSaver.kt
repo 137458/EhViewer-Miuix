@@ -63,10 +63,23 @@ object DesktopImageSaver {
         val suffix = if (ext.isEmpty() || base == candidate) "" else ".$ext"
         val maxBaseChars = MAX_FILE_NAME_LENGTH - suffix.length
         val maxBaseBytes = MAX_FILE_NAME_BYTES - suffix.toByteArray(Charsets.UTF_8).size
-        if (suffix.isEmpty() || maxBaseChars <= 0 || maxBaseBytes <= 0) {
-            return withExt.takeWithinFileNameLimits(MAX_FILE_NAME_LENGTH, MAX_FILE_NAME_BYTES)
+        val truncated = if (suffix.isEmpty() || maxBaseChars <= 0 || maxBaseBytes <= 0) {
+            withExt.takeWithinFileNameLimits(MAX_FILE_NAME_LENGTH, MAX_FILE_NAME_BYTES)
+                .trimEnd('.', ' ')
+                .ifEmpty { "image" }
+        } else {
+            val truncatedBase = safeBase.takeWithinFileNameLimits(maxBaseChars, maxBaseBytes)
+                .trimEnd('.', ' ')
+            if (truncatedBase.isEmpty()) {
+                "image$suffix".takeWithinFileNameLimits(MAX_FILE_NAME_LENGTH, MAX_FILE_NAME_BYTES)
+                    .trimEnd('.', ' ')
+                    .ifEmpty { "image" }
+            } else {
+                truncatedBase + suffix
+            }
         }
-        return safeBase.takeWithinFileNameLimits(maxBaseChars, maxBaseBytes) + suffix
+        val finalBase = truncated.substringBeforeLast('.', missingDelimiterValue = truncated)
+        return if (isWindowsReservedName(finalBase)) "_$truncated" else truncated
     }
 
     // 按码点截断，避免把一个代理对拆成非法 UTF-16；同时不超过 UTF-8 字节预算
@@ -167,9 +180,9 @@ object DesktopImageSaver {
         try {
             fs.write(temp) { write(bytes) }
             fs.atomicMove(temp, target)
-        } catch (e: java.io.IOException) {
+        } catch (t: Throwable) {
             runCatching { fs.delete(temp, mustExist = false) }
-            throw e
+            throw t
         }
         target
     }

@@ -38,4 +38,17 @@ class PendingTextCommitTest {
 
         assertEquals(listOf(""), committedValues)
     }
+
+    @Test
+    fun immediateCommitAllowsRevertingToInitialValueOnSubsequentFlush() {
+        val committedValues = mutableListOf<String>()
+        val pending = PendingTextCommit("A") { committedValues += it }
+
+        pending.update("B")
+        pending.flush()
+        pending.update("A")
+        pending.flush()
+
+        assertEquals(listOf("B", "A"), committedValues)
+    }
 }

@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -102,6 +103,44 @@ class DesktopImageSaverTest {
         val byteLength = sanitizedCjk.toByteArray(Charsets.UTF_8).size
         assertTrue(byteLength <= 255, "UTF-8 文件名不能超过常见文件系统的 255 字节上限，实际: $byteLength")
         assertTrue(sanitizedCjk.length <= 120, "UTF-16 长度必须受限，实际: ${sanitizedCjk.length}")
+    }
+
+    @Test
+    fun overlyLongNamesEndingWithSpaceOrDotAtCutoffRemainValidSingleSegmentNames() {
+        val cases = listOf(
+            "a".repeat(119) + " " + "b".repeat(20),
+            "a".repeat(119) + "." + "b".repeat(20),
+            "a." + " ".repeat(118) + "b".repeat(20),
+            " ".repeat(5) + ".".repeat(130) + "x",
+        )
+        withTempDir("cutoff_trim") { dir ->
+            cases.forEach { raw ->
+                val sanitized = DesktopImageSaver.sanitizeFileName(raw)
+                assertTrue(
+                    DesktopImageSaver.isValidSingleSegmentName(sanitized),
+                    "截断后的文件名必须是合法单段名，raw=$raw, sanitized='$sanitized'",
+                )
+                assertTrue(
+                    !sanitized.endsWith(' ') && !sanitized.endsWith('.'),
+                    "截断后的文件名不能以空格或点结尾，raw=$raw, sanitized='$sanitized'",
+                )
+                assertEquals(dir, DesktopImageSaver.uniqueTarget(dir, sanitized, FileSystem.SYSTEM).parent)
+            }
+        }
+    }
+
+    @Test
+    fun saveBytesCleansTempFileOnCancellation() = runBlocking {
+        withTempDir("cancel_cleanup") { dir ->
+            val cancellingFs = object : ForwardingFileSystem(FileSystem.SYSTEM) {
+                override fun atomicMove(source: okio.Path, target: okio.Path): Unit = throw CancellationException("cancelled during move")
+            }
+            assertFailsWith<CancellationException> {
+                DesktopImageSaver.saveBytes(byteArrayOf(1, 2, 3), dir, "cover.jpg", cancellingFs)
+            }
+            val remaining = FileSystem.SYSTEM.list(dir)
+            assertTrue(remaining.isEmpty(), "协程取消后不得残留临时文件: $remaining")
+        }
     }
 
     @Test

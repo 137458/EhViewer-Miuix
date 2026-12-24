@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
@@ -338,6 +339,29 @@ internal class PendingTextCommit(
 
 @OptIn(FlowPreview::class)
 @Composable
+private fun DebouncedTextCommitEffect(
+    state: TextFieldState,
+    pendingCommit: PendingTextCommit,
+    debounceMillis: Long = 300L,
+) {
+    LaunchedEffect(state, pendingCommit) {
+        snapshotFlow { state.text.toString() }
+            .drop(1)
+            .debounce(debounceMillis)
+            .collect { text ->
+                pendingCommit.update(text)
+                pendingCommit.flush()
+            }
+    }
+    DisposableEffect(state, pendingCommit) {
+        onDispose {
+            pendingCommit.update(state.text.toString())
+            pendingCommit.flush()
+        }
+    }
+}
+
+@Composable
 private fun ProxySettingField() {
     val proxyState = rememberTextFieldState(DesktopSettings.proxy.value.orEmpty())
     val pendingCommit = remember(proxyState) {
@@ -350,22 +374,8 @@ private fun ProxySettingField() {
             }
         }
     }
-    LaunchedEffect(proxyState, pendingCommit) {
-        // 逐键直写会让每个字符都触发一次代理重建；去抖后再落盘，且只在值真正变化时才重建
-        snapshotFlow { proxyState.text.toString() }
-            .drop(1)
-            .debounce(300)
-            .collect { text ->
-                pendingCommit.update(text)
-                pendingCommit.flush()
-            }
-    }
-    DisposableEffect(proxyState, pendingCommit) {
-        onDispose {
-            pendingCommit.update(proxyState.text.toString())
-            pendingCommit.flush()
-        }
-    }
+    // 逐键直写会让每个字符都触发一次代理重建；去抖后再落盘，且只在值真正变化时才重建
+    DebouncedTextCommitEffect(state = proxyState, pendingCommit = pendingCommit)
     val proxyInvalid = remember(proxyState.text) {
         proxyState.text.isNotBlank() && parseHostPort(proxyState.text.toString().trim()) == null
     }
@@ -394,8 +404,8 @@ private fun ProxySettingField() {
                     textColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     onClick = {
                         proxyState.setTextAndPlaceCursorAtEnd("")
-                        DesktopSettings.proxy.value = null
-                        DesktopImageLoader.refreshNetworkIfProxyChanged()
+                        pendingCommit.update("")
+                        pendingCommit.flush()
                     },
                 )
             }
@@ -412,7 +422,6 @@ private fun ProxySettingField() {
 }
 
 // 图片保存目录：空 = 默认下载目录 ~/Downloads/EhViewer
-@OptIn(FlowPreview::class)
 @Composable
 private fun ImageSaveDirField() {
     val saveDirState = rememberTextFieldState(DesktopSettings.imageSaveDir.value.orEmpty())
@@ -421,22 +430,8 @@ private fun ImageSaveDirField() {
             DesktopSettings.imageSaveDir.value = text.trim().takeIf { it.isNotEmpty() }
         }
     }
-    LaunchedEffect(saveDirState, pendingCommit) {
-        // 组合期只做纯字符串计算，不碰磁盘：默认目录建不建得出来由保存时再探
-        snapshotFlow { saveDirState.text.toString() }
-            .drop(1)
-            .debounce(300)
-            .collect { text ->
-                pendingCommit.update(text)
-                pendingCommit.flush()
-            }
-    }
-    DisposableEffect(saveDirState, pendingCommit) {
-        onDispose {
-            pendingCommit.update(saveDirState.text.toString())
-            pendingCommit.flush()
-        }
-    }
+    // 组合期只做纯字符串计算，不碰磁盘：默认目录建不建得出来由保存时再探
+    DebouncedTextCommitEffect(state = saveDirState, pendingCommit = pendingCommit)
     val defaultDir = remember { DesktopImageSaver.defaultSaveDirPath(System.getProperty("user.home")) }
     val chooserTitle = stringResource(MR.strings.desktop_select_download_directory)
     Column(
@@ -474,7 +469,8 @@ private fun ImageSaveDirField() {
                     if (chooser.showOpenDialog(activeAwtWindowOrNull()) == javax.swing.JFileChooser.APPROVE_OPTION) {
                         val selected = chooser.selectedFile.absolutePath
                         saveDirState.setTextAndPlaceCursorAtEnd(selected)
-                        DesktopSettings.imageSaveDir.value = selected
+                        pendingCommit.update(selected)
+                        pendingCommit.flush()
                     }
                 },
             )
