@@ -106,8 +106,6 @@ Linux / macOS Bash：
 
 仓库包含 `app/src/main/jniLibs/arm64-v8a/libehviewer.so`。默认关闭 `externalNativeBuild`；普通 assemble 使用该文件，并通过 `:app:checkNativeLibs` 检查文件存在性及配置清单中的 JNI 动态导出。该检查不会自动扫描所有 Kotlin 原生声明，新增原生接口时还需维护检查清单和 CI 校验脚本。
 
-已知构建限制：当前入库二进制缺少 `archiveWriteOpen`、`archiveWriteEntry`、`archiveWriteClose` 和 `copyBitmapToAHB` 对应的四个 JNI 导出，标准 Release 构建会被该检查阻断。需先重编并同步原生库；跳过检查不能修复这些运行时接口。
-
 修改 `app/src/main/rust/` 或 `app/src/main/cpp/` 后，必须重编并同步提交新的 `.so`：
 
 ```powershell

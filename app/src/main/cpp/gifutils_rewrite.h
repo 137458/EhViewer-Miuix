@@ -29,7 +29,7 @@ static inline void doRewrite(GifByte *addr, size_t size) {
             addr[i + 3] == FRAME_DELAY_START_MARKER_BYTES[0]) {
             GifByte *end = addr + i + 4;
             if (end[4] != 0) continue;
-            int frameDelay = end[2] << 8 | end[1];
+            int frameDelay = ((unsigned char) end[2] << 8) | (unsigned char) end[1];
             if (frameDelay >= MINIMUM_FRAME_DELAY)
                 break;
             end[1] = DEFAULT_FRAME_DELAY;
