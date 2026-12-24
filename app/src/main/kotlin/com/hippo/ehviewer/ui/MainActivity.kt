@@ -156,6 +156,7 @@ import com.hippo.ehviewer.ui.tools.DialogState
 import com.hippo.ehviewer.ui.tools.IntentPolicy
 import com.hippo.ehviewer.ui.tools.awaitConfirmationOrCancel
 import com.hippo.ehviewer.ui.tools.awaitInputText
+import com.hippo.ehviewer.ui.tools.ignoreDialogDismiss
 import com.hippo.ehviewer.ui.update.AppForegroundTracker
 import com.hippo.ehviewer.ui.update.UpdateDialog
 import com.hippo.ehviewer.ui.update.UpdateDownloadManager
@@ -179,7 +180,6 @@ import com.ramcosta.composedestinations.utils.currentDestinationAsState
 import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
 import eu.kanade.tachiyomi.util.view.setSecureScreen
 import java.io.File
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -265,17 +265,19 @@ class MainActivity : AppCompatActivity() {
             suspend fun DialogState.checkDownloadLocation() {
                 val valid = withIOContext { downloadLocation.isDirectory }
                 if (!valid) {
-                    awaitConfirmationOrCancel(
-                        confirmText = R.string.open_settings,
-                        title = R.string.warning,
-                        showCancelButton = false,
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.invalid_download_location),
-                            style = MiuixTheme.textStyles.title4,
-                        )
+                    ignoreDialogDismiss {
+                        awaitConfirmationOrCancel(
+                            confirmText = R.string.open_settings,
+                            title = R.string.warning,
+                            showCancelButton = false,
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.invalid_download_location),
+                                style = MiuixTheme.textStyles.title4,
+                            )
+                        }
+                        navigator.navigate(DownloadScreenDestination)
                     }
-                    navigator.navigate(DownloadScreenDestination)
                 }
             }
 
@@ -670,6 +672,7 @@ class MainActivity : AppCompatActivity() {
                                         onClick = { navigateToTab(direction) },
                                         label = stringResource(id = stringId),
                                         icon = icon,
+                                        expanded = railState.isExpanded,
                                     )
                                 }
                             }
@@ -741,13 +744,11 @@ class MainActivity : AppCompatActivity() {
             val hasUnverified = userState.hostToStateMap.values.any { it == DOMAIN_STATE_NONE }
             if (hasUnverified) {
                 var checked by mutableStateOf(false)
-                var cancelledByUser = false
-                try {
+                ignoreDialogDismiss {
                     awaitConfirmationOrCancel(
                         confirmText = R.string.open_settings,
                         title = R.string.app_link_not_verified_title,
                         onCancelButtonClick = {
-                            cancelledByUser = true
                             if (checked) Settings.appLinkVerifyTip = true
                         },
                     ) {
@@ -766,25 +767,22 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                     }
-                } catch (error: CancellationException) {
-                    if (!cancelledByUser) throw error
-                    return
-                }
-                if (checked) {
-                    Settings.appLinkVerifyTip = true
-                }
-                try {
-                    val intent = Intent(
-                        android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                        "package:$packageName".toUri(),
-                    )
-                    startActivity(intent)
-                } catch (_: Throwable) {
-                    val intent = Intent(
-                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        "package:$packageName".toUri(),
-                    )
-                    startActivity(intent)
+                    if (checked) {
+                        Settings.appLinkVerifyTip = true
+                    }
+                    try {
+                        val intent = Intent(
+                            android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
+                            "package:$packageName".toUri(),
+                        )
+                        startActivity(intent)
+                    } catch (_: Throwable) {
+                        val intent = Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            "package:$packageName".toUri(),
+                        )
+                        startActivity(intent)
+                    }
                 }
             }
         }

@@ -69,7 +69,6 @@ import kotlin.math.sin
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.BadgedBox
-import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -126,24 +125,6 @@ object FloatingBottomBarDefaults {
         contentColor = contentColor,
         activeContentColor = activeContentColor,
     )
-}
-
-enum class FloatingBottomBarMode {
-    LiquidGlass,
-    Blur,
-    None,
-}
-
-private fun FloatingBottomBarMode.toBackdropEffectPreference(): BackdropEffectPreference = when (this) {
-    FloatingBottomBarMode.LiquidGlass -> BackdropEffectPreference.LiquidGlass
-    FloatingBottomBarMode.Blur -> BackdropEffectPreference.Blur
-    FloatingBottomBarMode.None -> BackdropEffectPreference.None
-}
-
-private fun BackdropEffectMode.toFloatingBottomBarMode(): FloatingBottomBarMode = when (this) {
-    BackdropEffectMode.LiquidGlass -> FloatingBottomBarMode.LiquidGlass
-    BackdropEffectMode.Blur -> FloatingBottomBarMode.Blur
-    BackdropEffectMode.Solid -> FloatingBottomBarMode.None
 }
 
 private val iosIndicatorSpecular: EdgeStroke = EdgeStroke(
@@ -235,10 +216,7 @@ fun FloatingBottomBar(
     backdrop: Backdrop?,
     tabsCount: Int,
     modifier: Modifier = Modifier,
-    mode: FloatingBottomBarMode = resolveBackdropEffectMode(
-        hasBackdrop = backdrop != null,
-        supportsRuntimeShader = isRuntimeShaderSupported(),
-    ).toFloatingBottomBarMode(),
+    mode: BackdropEffectPreference = BackdropEffectPreference.Automatic,
     colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
     directSelector: FloatingBottomBarDirectSelector? = null,
     content: @Composable RowScope.() -> Unit,
@@ -252,7 +230,7 @@ fun FloatingBottomBar(
     val effectMode = resolveBackdropEffectMode(
         hasBackdrop = backdrop != null,
         supportsRuntimeShader = isRuntimeShaderSupported(),
-        preference = mode.toBackdropEffectPreference(),
+        preference = mode,
     )
     val isLiquidGlassMode = effectMode == BackdropEffectMode.LiquidGlass
     val isBlurMode = effectMode == BackdropEffectMode.Blur
@@ -461,33 +439,6 @@ fun FloatingBottomBar(
     }
 }
 
-/**
- * 便捷包装组件：基于 [NavigationItem] 列表快速构建 Liquid Glass 悬浮底栏。
- */
-@Composable
-fun IosLiquidGlassNavigationBar(
-    items: List<NavigationItem>,
-    selectedIndex: Int,
-    onItemClick: (Int) -> Unit,
-    backdrop: Backdrop?,
-    modifier: Modifier = Modifier,
-    mode: FloatingBottomBarMode = resolveBackdropEffectMode(
-        hasBackdrop = backdrop != null,
-        supportsRuntimeShader = isRuntimeShaderSupported(),
-    ).toFloatingBottomBarMode(),
-    colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
-    badge: (Int) -> (@Composable () -> Unit)? = { null },
-) = IosLiquidGlassNavigationBarWithUiIcons(
-    items = items.map { NavigationBarItemSpec(it.label, UiIcon.Vector(it.icon)) },
-    selectedIndex = selectedIndex,
-    onItemClick = onItemClick,
-    backdrop = backdrop,
-    modifier = modifier,
-    mode = mode,
-    colors = colors,
-    badge = badge,
-)
-
 data class NavigationBarItemSpec(
     val label: String,
     val icon: UiIcon,
@@ -500,10 +451,7 @@ fun IosLiquidGlassNavigationBarWithUiIcons(
     onItemClick: (Int) -> Unit,
     backdrop: Backdrop?,
     modifier: Modifier = Modifier,
-    mode: FloatingBottomBarMode = resolveBackdropEffectMode(
-        hasBackdrop = backdrop != null,
-        supportsRuntimeShader = isRuntimeShaderSupported(),
-    ).toFloatingBottomBarMode(),
+    mode: BackdropEffectPreference = BackdropEffectPreference.Automatic,
     colors: FloatingBottomBarColors = FloatingBottomBarDefaults.colors(),
     badge: (Int) -> (@Composable () -> Unit)? = { null },
 ) {
