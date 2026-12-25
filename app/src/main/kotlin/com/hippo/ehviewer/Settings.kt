@@ -125,6 +125,7 @@ object Settings : DataStorePreferences(null) {
     val preloadThumbAggressively = boolPref("preload_thumb_aggressively", false)
     val animateItems = boolPref("animate_items", true)
     val desktopSite = boolPref("desktop_site", true)
+    val couiPreviewEnabled = boolPref("coui_preview_enabled", false)
 
     // About
     val backupBeforeUpdate = boolPref("backup_before_update", false)

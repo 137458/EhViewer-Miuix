@@ -8,11 +8,16 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
-// 端侧共享的 Miuix 主题控制器：浅色为 HyperOS 低饱和基底、深色支持 AMOLED 纯黑。
-// Android 端经 EhTheme 包裹（外层另叠 M3 动态取色），桌面端直接消费，保证两端同源配色。
+internal fun resolveColorSchemeMode(useDarkTheme: Boolean, isAmoled: Boolean): ColorSchemeMode = when {
+    useDarkTheme && isAmoled -> ColorSchemeMode.Dark
+    useDarkTheme -> ColorSchemeMode.MonetDark
+    else -> ColorSchemeMode.MonetLight
+}
+
+// 常规明暗模式使用平台 Monet 色板；AMOLED 深色保留显式纯黑色板。
 @Composable
 fun rememberMiuixThemeController(useDarkTheme: Boolean, isAmoled: Boolean): ThemeController = remember(useDarkTheme, isAmoled) {
-    val mode = if (useDarkTheme) ColorSchemeMode.Dark else ColorSchemeMode.Light
+    val mode = resolveColorSchemeMode(useDarkTheme, isAmoled)
     val lightColors = miuixLightColorScheme(
         background = Color(0xFFF6F7F9),
         surface = Color(0xFFF6F7F9),

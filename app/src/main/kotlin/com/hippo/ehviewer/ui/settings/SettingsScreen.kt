@@ -40,6 +40,7 @@ import com.hippo.ehviewer.ui.Screen
 import com.hippo.ehviewer.ui.destinations.AboutScreenDestination
 import com.hippo.ehviewer.ui.destinations.AdvancedScreenDestination
 import com.hippo.ehviewer.ui.destinations.BottomNavItemsScreenDestination
+import com.hippo.ehviewer.ui.destinations.CouiPreviewScreenDestination
 import com.hippo.ehviewer.ui.destinations.DownloadScreenDestination
 import com.hippo.ehviewer.ui.destinations.EhScreenDestination
 import com.hippo.ehviewer.ui.destinations.PrivacyScreenDestination
@@ -69,6 +70,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = Screen(navigator) {
     val scrollBehavior = MiuixScrollBehavior()
     val colorScheme = MiuixTheme.colorScheme
+    val couiPreviewEnabled by Settings.couiPreviewEnabled.collectAsState()
     val backdrop = rememberBlurBackdrop()
 
     Scaffold(
@@ -145,6 +147,14 @@ fun AnimatedVisibilityScope.SettingsScreen(navigator: DestinationsNavigator) = S
                         childRoute = BottomNavItemsScreenDestination,
                         navigator = navigator,
                     )
+                    if (couiPreviewEnabled) {
+                        PreferenceHeader(
+                            icon = UiIcon.Symbol(MiuixIcons.Symbol.Tune),
+                            title = R.string.settings_coui_preview,
+                            childRoute = CouiPreviewScreenDestination,
+                            navigator = navigator,
+                        )
+                    }
                 }
                 // 大屏导航栏样式：平板/横屏下可在侧边栏与悬浮底栏间切换，Auto 按窗口尺寸判定
                 Card(

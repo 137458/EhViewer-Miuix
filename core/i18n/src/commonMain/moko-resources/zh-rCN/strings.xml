@@ -22,6 +22,13 @@
     <string name="history">历史</string>
     <string name="downloads">下载</string>
     <string name="settings">设置</string>
+    <string name="settings_coui_preview">COUI 组件预览</string>
+    <string name="settings_coui_preview_summary">在设置中显示实验性的 COUI 组件预览入口。</string>
+    <string name="settings_coui_preview_group">交互控件</string>
+    <string name="settings_coui_preview_switch">示例开关</string>
+    <string name="settings_coui_preview_switch_summary">演示 COUI Switch 的状态更新与交互反馈。</string>
+    <string name="settings_coui_preview_components">组件样例</string>
+    <string name="settings_coui_preview_components_summary">包含 COUI Scaffold、TopAppBar、Group、Item、Text 和 Switch。</string>
     <string name="username">用户名</string>
     <string name="password">密码</string>
     <string name="sign_in">登录</string>

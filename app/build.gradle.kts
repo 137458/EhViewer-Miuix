@@ -212,6 +212,7 @@ dependencies {
     implementation(projects.core.ui)
 
     implementation(libs.miuix.material)
+    implementation(libs.coui)
 
     // https://developer.android.com/jetpack/androidx/releases/activity
     implementation(libs.androidx.activity.compose)

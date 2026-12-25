@@ -21,6 +21,7 @@ compose-bom = "2026.08.00"
 compose-multiplatform = "1.13.0"
 compose-destinations = "2.3.0"
 miuix = "0.9.5-rc06"
+coui = "17.0.3-alpha2"
 java = "21"
 kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
@@ -50,6 +51,7 @@ miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol", vers
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur", version.ref = "miuix" }
 miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material", version.ref = "miuix" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav", version.ref = "miuix" }
+coui = { module = "com.github.itoseo.coui-kit:coui", version.ref = "coui" }
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 accompanist-drawable-painter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanist" }

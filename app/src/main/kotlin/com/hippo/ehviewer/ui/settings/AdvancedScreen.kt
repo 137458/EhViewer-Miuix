@@ -204,6 +204,11 @@ fun AnimatedVisibilityScope.AdvancedScreen(navigator: DestinationsNavigator) = S
                         summary = stringResource(id = R.string.desktop_site_summary),
                         state = Settings.desktopSite.asMutableState(),
                     )
+                    SwitchPreference(
+                        title = stringResource(id = R.string.settings_coui_preview),
+                        summary = stringResource(id = R.string.settings_coui_preview_summary),
+                        state = Settings.couiPreviewEnabled.asMutableState(),
+                    )
                     SimpleMenuPreferenceInt(
                         title = stringResource(id = R.string.settings_advanced_read_cache_size),
                         entry = com.hippo.ehviewer.R.array.read_cache_size_entries,
