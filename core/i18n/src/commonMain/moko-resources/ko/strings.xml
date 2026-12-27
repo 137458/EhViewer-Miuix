@@ -280,6 +280,13 @@
     <string name="settings_download_clean_redundancy_done">잉여 파일을 청소했습니다. 모두 %d개 항목을 지웠습니다.</string>
 
     <string name="settings_advanced">고급</string>
+    <string name="settings_coui_preview">COUI 구성 요소 미리보기</string>
+    <string name="settings_coui_preview_summary">설정에 실험적인 COUI 구성 요소 미리보기 항목을 표시합니다.</string>
+    <string name="settings_coui_preview_group">대화형 컨트롤</string>
+    <string name="settings_coui_preview_switch">예시 스위치</string>
+    <string name="settings_coui_preview_switch_summary">COUI 스위치의 상태 변경 및 상호작용 피드백을 보여줍니다.</string>
+    <string name="settings_coui_preview_components">구성 요소 예시</string>
+    <string name="settings_coui_preview_components_summary">COUI Scaffold, TopAppBar, Group, Item, Text 및 Switch를 포함합니다.</string>
     <string name="settings_advanced_save_parse_error_body">파싱 오류 시 HTML 내용 저장</string>
     <string name="settings_advanced_save_parse_error_body_summary">HTML 파일에는 개인 정보가 포함될 수 있습니다.</string>
     <string name="settings_advanced_save_crash_log">앱 충돌 시 로그 저장</string>

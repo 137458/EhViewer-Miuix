@@ -78,10 +78,12 @@ fun AnimatedVisibilityScope.CouiPreviewScreen(navigator: DestinationsNavigator) 
                     .padding(contentPadding),
             ) {
                 Group(title = stringResource(R.string.settings_coui_preview_group)) {
+                    val switchInteractionSource = remember { MutableInteractionSource() }
                     Item(
                         modifier = Modifier.toggleable(
                             value = sampleEnabled,
                             role = Role.Switch,
+                            interactionSource = switchInteractionSource,
                             onValueChange = { sampleEnabled = it },
                         ),
                         title = {
@@ -100,6 +102,8 @@ fun AnimatedVisibilityScope.CouiPreviewScreen(navigator: DestinationsNavigator) 
                             Switch(
                                 checked = sampleEnabled,
                                 onCheckedChange = null,
+                                interactionSource = switchInteractionSource,
+                                onDragCheckedChange = { sampleEnabled = it },
                             )
                         },
                     )

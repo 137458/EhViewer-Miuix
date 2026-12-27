@@ -1,5 +1,8 @@
 package com.ehviewer.core.ui.component
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -9,6 +12,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
+import top.yukonga.miuix.kmp.squircle.isSquircleEnabled
 
 /**
  * 严格对齐 Xiaomi HyperOS / MIUIX 规范的连续曲率超椭圆 Shape。
@@ -46,4 +50,18 @@ class SquircleShape(
         result = 31 * result + squircleEnabled.hashCode()
         return result
     }
+}
+
+@Composable
+fun rememberEhSquircleShape(cornerRadius: Dp = 12.dp): Shape {
+    val squircleEnabled = isSquircleEnabled()
+    return remember(cornerRadius, squircleEnabled) {
+        resolveEhSquircleShape(cornerRadius, squircleEnabled)
+    }
+}
+
+internal fun resolveEhSquircleShape(cornerRadius: Dp, squircleEnabled: Boolean): Shape = if (squircleEnabled) {
+    SquircleShape(cornerRadius)
+} else {
+    RoundedCornerShape(cornerRadius)
 }

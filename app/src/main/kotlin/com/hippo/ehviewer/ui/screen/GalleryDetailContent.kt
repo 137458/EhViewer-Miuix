@@ -48,7 +48,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LocalPinnableContainer
@@ -94,7 +93,6 @@ import com.ehviewer.core.ui.component.FilledTertiaryIconToggleButton
 import com.ehviewer.core.ui.component.GalleryDetailRating
 import com.ehviewer.core.ui.component.GalleryRatingBar
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.icons.EhIcons
@@ -188,6 +186,7 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Folder
 import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 
@@ -489,7 +488,7 @@ fun GalleryDetailContent(
                         modifier = Modifier
                             .width(dividerWidth)
                             .height(dividerHeight)
-                            .clip(SquircleShape(3.dp))
+                            .squircleClip(3.dp)
                             .background(dividerColor),
                     )
                 }

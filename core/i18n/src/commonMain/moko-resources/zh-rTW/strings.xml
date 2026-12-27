@@ -346,6 +346,13 @@
     <string name="settings_download_clean_redundancy_no_redundancy">未發現冗餘檔案</string>
     <string name="settings_download_clean_redundancy_done">完成冗餘檔案清理，共清理了 %d 個檔案</string>
     <string name="settings_advanced">進階</string>
+    <string name="settings_coui_preview">COUI 元件預覽</string>
+    <string name="settings_coui_preview_summary">在設定中顯示實驗性的 COUI 元件預覽。</string>
+    <string name="settings_coui_preview_group">互動式控制項</string>
+    <string name="settings_coui_preview_switch">範例開關</string>
+    <string name="settings_coui_preview_switch_summary">展示 COUI 開關的狀態與互動回饋。</string>
+    <string name="settings_coui_preview_components">元件範例</string>
+    <string name="settings_coui_preview_components_summary">包含 COUI Scaffold、TopAppBar、Group、Item、Text 和 Switch。</string>
     <string name="settings_advanced_save_parse_error_body">解析失敗時儲存網頁的內容</string>
     <string name="settings_advanced_save_parse_error_body_summary">網頁內容可能含有敏感的隱私資料</string>
     <string name="settings_advanced_save_crash_log">應用程式崩潰時儲存錯誤日誌</string>

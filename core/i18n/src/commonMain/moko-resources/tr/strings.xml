@@ -8,6 +8,13 @@
     <string name="history">Geçmiş</string>
     <string name="downloads">İndirilenler</string>
     <string name="settings">Ayarlar</string>
+    <string name="settings_coui_preview">COUI bileşen önizlemesi</string>
+    <string name="settings_coui_preview_summary">Ayarlar'da deneysel COUI bileşen önizlemesini göster.</string>
+    <string name="settings_coui_preview_group">Etkileşimli denetimler</string>
+    <string name="settings_coui_preview_switch">Örnek anahtar</string>
+    <string name="settings_coui_preview_switch_summary">COUI anahtarının durumunu ve etkileşim geri bildirimini gösterir.</string>
+    <string name="settings_coui_preview_components">Bileşen örneği</string>
+    <string name="settings_coui_preview_components_summary">COUI Scaffold, TopAppBar, Group, Item, Text ve Switch bileşenlerini içerir.</string>
     <string name="username">Kullanıcı adı</string>
     <string name="password">Şifre</string>
     <string name="sign_in">Giriş yap</string>

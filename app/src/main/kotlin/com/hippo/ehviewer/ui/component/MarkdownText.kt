@@ -35,8 +35,8 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ehviewer.core.ui.component.SquircleShape
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -71,7 +71,7 @@ fun MarkdownText(
                                 modifier = Modifier
                                     .width(3.5.dp)
                                     .height(if (block.level == 1) 18.dp else 15.dp)
-                                    .clip(SquircleShape(2.dp))
+                                    .squircleClip(2.dp)
                                     .background(MiuixTheme.colorScheme.primary),
                             )
                         }
@@ -99,7 +99,7 @@ fun MarkdownText(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(SquircleShape(8.dp))
+                            .squircleClip(8.dp)
                             .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.45f))
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -108,7 +108,7 @@ fun MarkdownText(
                             modifier = Modifier
                                 .width(3.dp)
                                 .height(16.dp)
-                                .clip(SquircleShape(1.5.dp))
+                                .squircleClip(1.5.dp)
                                 .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.7f)),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -221,7 +221,7 @@ fun MarkdownText(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(SquircleShape(8.dp))
+                                .squircleClip(8.dp)
                                 .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.35f))
                                 .horizontalScroll(scrollState),
                         ) {
@@ -233,7 +233,7 @@ fun MarkdownText(
                                 // 表头
                                 Row(
                                     modifier = Modifier
-                                        .clip(SquircleShape(6.dp))
+                                        .squircleClip(6.dp)
                                         .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f))
                                         .padding(horizontal = TableRowHorizontalPadding, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -261,7 +261,7 @@ fun MarkdownText(
                                     }
                                     Row(
                                         modifier = Modifier
-                                            .clip(SquircleShape(6.dp))
+                                            .squircleClip(6.dp)
                                             .background(rowBg)
                                             .padding(horizontal = TableRowHorizontalPadding, vertical = 8.dp),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),

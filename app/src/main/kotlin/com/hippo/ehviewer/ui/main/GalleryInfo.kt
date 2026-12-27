@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,7 +33,7 @@ import com.ehviewer.core.model.GalleryInfo.Companion.NOT_FAVORITED
 import com.ehviewer.core.ui.component.CrystalCard
 import com.ehviewer.core.ui.component.GalleryListCardRating
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
-import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.rememberEhSquircleShape
 import com.ehviewer.core.ui.util.SharedElementBox
 import com.ehviewer.core.ui.util.TransitionsVisibilityScope
 import com.ehviewer.core.ui.util.listThumbGenerator
@@ -48,6 +47,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Download
 import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -157,7 +157,7 @@ fun GalleryInfoListItem(
                 Text(
                     text = categoryText,
                     modifier = Modifier
-                        .clip(SquircleShape(6.dp))
+                        .squircleClip(6.dp)
                         .background(categoryColor)
                         .padding(vertical = 2.dp, horizontal = 6.dp),
                     color = EhUtils.getCategoryTextColor(categoryColor),
@@ -173,7 +173,7 @@ fun GalleryInfoListItem(
                         Text(
                             text = tagText,
                             modifier = Modifier
-                                .clip(SquircleShape(4.dp))
+                                .squircleClip(4.dp)
                                 .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.8f))
                                 .padding(horizontal = 5.dp, vertical = 2.dp),
                             style = MiuixTheme.textStyles.footnote2,
@@ -222,7 +222,7 @@ fun GalleryInfoGridItem(
         },
     ) {
         with(listThumbGenerator) {
-            SharedElementBox(key = "${info.gid}", shape = SquircleShape(12.dp)) {
+            SharedElementBox(key = "${info.gid}", shape = rememberEhSquircleShape(12.dp)) {
                 var ratio by remember(info) {
                     val ratio = if (info.thumbHeight != 0) {
                         (info.thumbWidth.toFloat() / info.thumbHeight).coerceIn(MIN_RATIO, MAX_RATIO)
@@ -246,7 +246,7 @@ fun GalleryInfoGridItem(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(4.dp)
-                .clip(SquircleShape(6.dp))
+                .squircleClip(6.dp)
                 .background(categoryColor)
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,

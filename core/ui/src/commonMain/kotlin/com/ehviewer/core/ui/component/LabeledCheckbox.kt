@@ -10,11 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Checkbox
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @Composable
 fun LabeledCheckbox(
@@ -27,7 +27,7 @@ fun LabeledCheckbox(
 ) {
     Row(
         modifier = modifier
-            .clip(SquircleShape(8.dp))
+            .squircleClip(8.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = indication,

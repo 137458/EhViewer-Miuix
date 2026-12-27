@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -33,7 +32,6 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.model.GalleryDetail
 import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.big.SadAndroid
 import com.ehviewer.core.ui.util.LocalWindowLayout
@@ -49,6 +47,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Blocklist
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -59,7 +58,7 @@ fun GalleryDetailHeaderInfoCard(
 ) = detail.run {
     Column(
         modifier = modifier
-            .clip(SquircleShape(12.dp))
+            .squircleClip(12.dp)
             .background(MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.65f))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -174,7 +173,7 @@ fun GalleryDetailHeaderCard(
                 val categoryText = EhUtils.getCategory(info.category).uppercase()
                 Row(
                     modifier = Modifier
-                        .clip(SquircleShape(8.dp))
+                        .squircleClip(8.dp)
                         .background(MiuixTheme.colorScheme.surfaceContainer)
                         .clickable(role = Role.Button, onClick = onCategoryChipClick)
                         .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -200,7 +199,7 @@ fun GalleryDetailHeaderCard(
                     val canBlock = uploaderText != "(Disowned)"
                     Row(
                         modifier = Modifier
-                            .clip(SquircleShape(8.dp))
+                            .squircleClip(8.dp)
                             .background(MiuixTheme.colorScheme.surfaceContainer),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

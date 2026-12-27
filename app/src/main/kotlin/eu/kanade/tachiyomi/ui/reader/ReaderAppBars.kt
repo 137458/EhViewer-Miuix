@@ -33,9 +33,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.LiquidGlassSurface
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
+import com.ehviewer.core.ui.component.rememberEhSquircleShape
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.GoTo
 import com.ehviewer.core.ui.util.AdaptiveBreakpoints
@@ -87,7 +87,7 @@ fun BoxScope.ReaderAppBars(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = SquircleShape(20.dp),
+                shape = rememberEhSquircleShape(20.dp),
                 elevation = 8.dp,
                 containerColor = MiuixTheme.colorScheme.surfaceContainer,
             ) {

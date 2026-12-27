@@ -56,8 +56,8 @@ class CouiArchitectureTest {
         val settings = root.resolve("settings.gradle.kts").readText()
 
         assertTrue(
-            Regex("""(?m)^coui = "17\.0\.3-alpha2"$""").containsMatchIn(catalog),
-            "The COUI version must remain aligned with the reference project.",
+            Regex("""(?m)^coui = "a57f766b0b34b6970829d4fc2ccfb708499b3f39"$""").containsMatchIn(catalog),
+            "The COUI version must remain pinned to the audited upstream main commit.",
         )
         assertTrue(
             """coui = { module = "com.github.itoseo.coui-kit:coui", version.ref = "coui" }""" in catalog,

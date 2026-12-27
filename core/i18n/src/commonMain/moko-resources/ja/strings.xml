@@ -342,6 +342,13 @@
     <string name="settings_download_clean_redundancy_no_redundancy">不要なファイルが見つかりませんでした</string>
     <string name="settings_download_clean_redundancy_done">%d 件のファイルを削除しました</string>
     <string name="settings_advanced">その他の設定</string>
+    <string name="settings_coui_preview">COUI コンポーネントプレビュー</string>
+    <string name="settings_coui_preview_summary">設定に試験的な COUI コンポーネントプレビューを表示します。</string>
+    <string name="settings_coui_preview_group">インタラクティブなコントロール</string>
+    <string name="settings_coui_preview_switch">サンプルスイッチ</string>
+    <string name="settings_coui_preview_switch_summary">COUI Switch の状態更新と操作フィードバックを表示します。</string>
+    <string name="settings_coui_preview_components">コンポーネントサンプル</string>
+    <string name="settings_coui_preview_components_summary">COUI Scaffold、TopAppBar、Group、Item、Text、Switch を含みます。</string>
     <string name="settings_advanced_save_parse_error_body">解析の失敗時に HTML ファイルを保存</string>
     <string name="settings_advanced_save_parse_error_body_summary">HTML ファイルに個人情報が含まれている場合があります</string>
     <string name="settings_advanced_save_crash_log">アプリのクラッシュ時にレポートを保存</string>

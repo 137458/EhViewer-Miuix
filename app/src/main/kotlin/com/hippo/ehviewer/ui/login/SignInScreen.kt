@@ -43,7 +43,7 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.network.EhCookieStore
 import com.ehviewer.core.ui.component.LiquidGlassSurface
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
-import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.rememberEhSquircleShape
 import com.ehviewer.core.ui.util.LocalWindowLayout
 import com.ehviewer.core.ui.util.LocalWindowSizeClass
 import com.ehviewer.core.ui.util.isExpanded
@@ -242,7 +242,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                         modifier = Modifier
                             .widthIn(max = cardMaxWidth)
                             .fillMaxWidth(),
-                        shape = SquircleShape(24.dp),
+                        shape = rememberEhSquircleShape(24.dp),
                         elevation = 8.dp,
                     ) {
                         Column(
@@ -331,7 +331,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                             .weight(1f, fill = false)
                             .widthIn(max = dimensionResource(id = com.hippo.ehviewer.R.dimen.signinscreen_landscape_caption_frame_width))
                             .padding(end = 16.dp),
-                        shape = SquircleShape(24.dp),
+                        shape = rememberEhSquircleShape(24.dp),
                         elevation = 8.dp,
                     ) {
                         Column(
@@ -365,7 +365,7 @@ fun AnimatedVisibilityScope.SignInScreen(navigator: DestinationsNavigator) = Scr
                             .weight(1f, fill = false)
                             .widthIn(max = cardMaxWidth)
                             .fillMaxWidth(),
-                        shape = SquircleShape(24.dp),
+                        shape = rememberEhSquircleShape(24.dp),
                         elevation = 8.dp,
                     ) {
                         Column(

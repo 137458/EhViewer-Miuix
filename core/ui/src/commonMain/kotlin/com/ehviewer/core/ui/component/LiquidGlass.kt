@@ -125,11 +125,12 @@ fun Modifier.backdropBlur(
 @Composable
 fun Modifier.liquidGlass(
     backdrop: Backdrop?,
-    shape: Shape = SquircleShape(32.dp),
+    shape: Shape? = null,
     blurRadius: Dp = 20.dp,
     tintColor: Color = Color.Unspecified,
     tintAlpha: Float = 0.45f,
 ): Modifier {
+    val resolvedShape = shape ?: rememberEhSquircleShape(32.dp)
     // 高光随当前主题取明/暗预设，与 LiquidGlass、LiquidGlassSurface 保持一致
     val highlight = if (MiuixTheme.colorScheme.surface.luminance() < 0.5f) {
         LiquidGlassHighlightDark
@@ -145,7 +146,7 @@ fun Modifier.liquidGlass(
     return when (effectMode) {
         BackdropEffectMode.LiquidGlass -> this.drawBackdrop(
             backdrop = requireNotNull(backdrop),
-            shape = { shape },
+            shape = { resolvedShape },
             effects = {
                 padding = maxOf(padding, 40.dp.toPx())
                 vibrancy()
@@ -153,15 +154,15 @@ fun Modifier.liquidGlass(
                 lens(16.dp.toPx(), 20.dp.toPx())
             },
             onDrawSurface = { drawRect(color.copy(alpha = tintAlpha)) },
-        ).edgeStroke(shape = shape, stroke = highlight, alpha = highlightAlpha)
+        ).edgeStroke(shape = resolvedShape, stroke = highlight, alpha = highlightAlpha)
         BackdropEffectMode.Blur -> backdropBlur(
             backdrop = backdrop,
-            shape = shape,
+            shape = resolvedShape,
             blurRadius = blurRadius,
             tintColor = tintColor,
             tintAlpha = tintAlpha,
         )
-        BackdropEffectMode.Solid -> this.background(color.copy(alpha = tintAlpha), shape)
+        BackdropEffectMode.Solid -> this.background(color.copy(alpha = tintAlpha), resolvedShape)
     }
 }
 
@@ -177,7 +178,7 @@ fun LiquidGlass(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
-    val shape = remember(cornerRadius) { SquircleShape(cornerRadius) }
+    val shape = rememberEhSquircleShape(cornerRadius)
     val effectMode = resolveBackdropEffectMode(
         hasBackdrop = backdrop != null,
         supportsRuntimeShader = isRuntimeShaderSupported(),

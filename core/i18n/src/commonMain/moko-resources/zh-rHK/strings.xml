@@ -329,6 +329,13 @@
     <string name="settings_download_clean_redundancy_done">完成宂餘清理，共清理 %d 項</string>
 
     <string name="settings_advanced">高級</string>
+    <string name="settings_coui_preview">COUI 元件預覽</string>
+    <string name="settings_coui_preview_summary">在設定中顯示實驗性 COUI 元件預覽。</string>
+    <string name="settings_coui_preview_group">互動控制項</string>
+    <string name="settings_coui_preview_switch">示範開關</string>
+    <string name="settings_coui_preview_switch_summary">展示 COUI 開關的狀態及互動回饋。</string>
+    <string name="settings_coui_preview_components">元件示例</string>
+    <string name="settings_coui_preview_components_summary">包含 COUI Scaffold、TopAppBar、Group、Item、Text 及 Switch。</string>
     <string name="settings_advanced_save_parse_error_body">解析失敗時保存頁面內容</string>
     <string name="settings_advanced_save_parse_error_body_summary">頁面內容可能含有隱私敏感信息</string>
     <string name="settings_advanced_save_crash_log">應用崩潰時保存錯誤日誌</string>

@@ -43,7 +43,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -73,7 +72,6 @@ import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.LocalSideSheetState
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
 import com.ehviewer.core.ui.component.ProvideSideSheetContent
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.dismissDeleteAction
 import com.ehviewer.core.ui.icons.EhIcons
 import com.ehviewer.core.ui.icons.filled.Bookmarks
@@ -146,6 +144,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
 import top.yukonga.miuix.kmp.icon.symbol.Help
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Destination<RootGraph>
@@ -266,7 +265,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 2.dp)
-                        .clip(SquircleShape(12.dp))
+                        .squircleClip(12.dp)
                         .background(bgColor)
                         .selectable(
                             selected = isSelected,
@@ -431,7 +430,7 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 4.dp, vertical = 2.dp)
-                                        .clip(SquircleShape(12.dp))
+                                        .squircleClip(12.dp)
                                         .background(itemBg)
                                         .clickable(role = Role.Button) {
                                             if (urlBuilder.mode == MODE_WHATS_HOT) {

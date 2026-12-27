@@ -26,7 +26,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -43,7 +42,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.component.blurBackdropSource
@@ -78,6 +76,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Download
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.Recent
 import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal fun MainNavItem.icon(): UiIcon = when (this) {
@@ -226,7 +225,7 @@ private fun NavItemConfigRow(
         modifier = modifier
             .fillMaxWidth()
             .height(rowHeight)
-            .clip(SquircleShape(8.dp))
+            .squircleClip(8.dp)
             .background(background)
             .clickable(
                 interactionSource = interactionSource,

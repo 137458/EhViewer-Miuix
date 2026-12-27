@@ -31,7 +31,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
-    shape: Shape = SquircleShape(24.dp),
+    shape: Shape? = null,
     backdrop: Backdrop? = LocalBackdrop.current,
     containerColor: Color = MiuixTheme.colorScheme.surfaceContainer,
     elevation: Dp = 8.dp,
@@ -40,6 +40,7 @@ fun LiquidGlassSurface(
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val resolvedShape = shape ?: rememberEhSquircleShape(24.dp)
     val isDark = MiuixTheme.colorScheme.surface.luminance() < 0.5f
     val effectMode = resolveBackdropEffectMode(
         hasBackdrop = backdrop != null,
@@ -61,7 +62,7 @@ fun LiquidGlassSurface(
             .then(
                 if (elevation > 0.dp) {
                     Modifier.dropShadow(
-                        shape = shape,
+                        shape = resolvedShape,
                         shadow = Shadow(
                             radius = elevation,
                             color = Color.Black,
@@ -72,12 +73,12 @@ fun LiquidGlassSurface(
                     Modifier
                 },
             )
-            .clip(shape)
+            .clip(resolvedShape)
             .then(
                 if (backdrop != null && shaderSupported) {
                     Modifier.drawBackdrop(
                         backdrop = backdrop,
-                        shape = { shape },
+                        shape = { resolvedShape },
                         effects = {
                             padding = maxOf(padding, 32.dp.toPx())
                             vibrancy()
@@ -89,17 +90,17 @@ fun LiquidGlassSurface(
                         },
                         onDrawSurface = { drawRect(finalContainerColor) },
                     ).edgeStroke(
-                        shape = shape,
+                        shape = resolvedShape,
                         stroke = specularHighlight,
                         alpha = if (isDark) 0.9f else 0.85f,
                     )
                 } else {
                     Modifier
-                        .background(finalContainerColor, shape)
+                        .background(finalContainerColor, resolvedShape)
                         .border(
                             width = 1.dp,
                             color = if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.04f),
-                            shape = shape,
+                            shape = resolvedShape,
                         )
                 },
             ),

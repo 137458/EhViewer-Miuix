@@ -80,7 +80,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -106,7 +105,6 @@ import com.ehviewer.core.ui.component.LocalBackdrop
 import com.ehviewer.core.ui.component.LocalSideSheetState
 import com.ehviewer.core.ui.component.MutableSideSheet
 import com.ehviewer.core.ui.component.NavigationBarItemSpec
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiNavigationRailItem
 import com.ehviewer.core.ui.component.blurBackdropSource
@@ -205,6 +203,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Download
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.Recent
 import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val navItems = arrayOf<Triple<Direction, Int, UiIcon>>(
@@ -647,7 +646,7 @@ class MainActivity : AppCompatActivity() {
                                         modifier = Modifier
                                             .padding(vertical = 16.dp)
                                             .size(44.dp)
-                                            .clip(SquircleShape(12.dp)),
+                                            .squircleClip(12.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         if (appIcon != null) {

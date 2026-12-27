@@ -305,6 +305,13 @@
     <string name="settings_download_clean_redundancy_no_redundancy">Rien à effacer</string>
     <string name="settings_download_clean_redundancy_done">Nettoyage complété avec succès, %d objets effacés</string>
 
+    <string name="settings_coui_preview">Aperçu des composants COUI</string>
+    <string name="settings_coui_preview_summary">Afficher l'aperçu expérimental des composants COUI dans les paramètres.</string>
+    <string name="settings_coui_preview_group">Commandes interactives</string>
+    <string name="settings_coui_preview_switch">Interrupteur d'exemple</string>
+    <string name="settings_coui_preview_switch_summary">Démontre l'état de l'interrupteur COUI et les retours d'interaction.</string>
+    <string name="settings_coui_preview_components">Exemple de composants</string>
+    <string name="settings_coui_preview_components_summary">COUI Scaffold, TopAppBar, Group, Item, Text et Switch.</string>
     <string name="settings_advanced">Avancé</string>
     <string name="settings_advanced_save_parse_error_body">Enrég. les HTMLs avec erreurs</string>
     <string name="settings_advanced_save_parse_error_body_summary">Le fiche HTML pouvait contenir les informations personnelles</string>

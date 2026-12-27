@@ -51,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
@@ -71,7 +70,6 @@ import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.FastScrollLazyColumn
 import com.ehviewer.core.ui.component.LabeledCheckbox
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.UiIcon
 import com.ehviewer.core.ui.component.UiIconRenderer
 import com.ehviewer.core.ui.util.LocalWindowLayout
@@ -101,6 +99,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Create
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.layout.DialogDefaults as MiuixDialogDefaults
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -270,7 +269,7 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                         selected.forEach { text ->
                             Row(
                                 modifier = Modifier
-                                    .clip(SquircleShape(8.dp))
+                                    .squircleClip(8.dp)
                                     .background(MiuixTheme.colorScheme.primaryContainer)
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -326,7 +325,7 @@ suspend fun awaitSelectTags(): List<String> = dialog { cont ->
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 180.dp)
-                            .clip(SquircleShape(8.dp))
+                            .squircleClip(8.dp)
                             .background(MiuixTheme.colorScheme.surfaceContainer),
                     ) {
                         items(items.size) { i ->
@@ -904,7 +903,7 @@ suspend fun awaitSelectItemWithIconAndTextField(
             items.forEachIndexed { index, (icon, text) ->
                 Column(
                     modifier = Modifier
-                        .clip(IconWithTextCorner)
+                        .squircleClip(8.dp)
                         .clickable(role = Role.Button) { safeResume(index to note.text.toString()) }
                         .fillMaxWidth(0.2F),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -952,8 +951,6 @@ private fun CheckableItem(text: String, checked: Boolean, modifier: Modifier = M
         }
     }
 }
-
-private val IconWithTextCorner = SquircleShape(8.dp)
 
 /**
  * 给当前弹窗所在的窗口加上 FLAG_SECURE，禁止截图与录屏。

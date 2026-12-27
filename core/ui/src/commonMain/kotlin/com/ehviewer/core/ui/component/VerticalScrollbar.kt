@@ -64,11 +64,12 @@ fun VerticalScrollbar(
 }
 
 // 静息与悬停颜色分离；应用主题通过 LocalScrollbarStyle 注入 Miuix 配色。
+@Composable
 fun scrollbarStyle(thumbColor: Color, hoverThumbColor: Color) = ScrollbarStyle(
     minimalHeight = ThumbLength,
     thickness = ThumbThickness,
     padding = ThumbPadding,
-    shape = ThumbShape,
+    shape = rememberEhSquircleShape(ThumbThickness / 2),
     hoverDurationMillis = 300,
     unhoverColor = thumbColor,
     hoverColor = hoverThumbColor,
@@ -77,7 +78,6 @@ fun scrollbarStyle(thumbColor: Color, hoverThumbColor: Color) = ScrollbarStyle(
 private val ThumbPadding = 8.dp
 private val ThumbLength = 48.dp
 private val ThumbThickness = 8.dp
-private val ThumbShape = SquircleShape(ThumbThickness / 2)
 private val FadeOutAnimationSpec = tween<Float>(
     durationMillis = SCROLL_BAR_FADE_DURATION,
     delayMillis = 2000,

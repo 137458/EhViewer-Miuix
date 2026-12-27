@@ -73,6 +73,13 @@
     <string name="settings_eh_sign_out">Logg ut</string>
     <string name="settings_eh_identity_cookies_guest">Turistmodus</string>
     <string name="settings_about_version">Byggversjon</string>
+    <string name="settings_coui_preview">Forhåndsvisning av COUI-komponenter</string>
+    <string name="settings_coui_preview_summary">Vis den eksperimentelle forhåndsvisningen av COUI-komponenter i Innstillinger.</string>
+    <string name="settings_coui_preview_group">Interaktive kontroller</string>
+    <string name="settings_coui_preview_switch">Eksempelbryter</string>
+    <string name="settings_coui_preview_switch_summary">Viser tilstanden og tilbakemeldingen ved bruk av COUI-bryteren.</string>
+    <string name="settings_coui_preview_components">Komponenteksempel</string>
+    <string name="settings_coui_preview_components_summary">Inneholder COUI Scaffold, TopAppBar, Group, Item, Text og Switch.</string>
     <string name="settings_my_tags">Mine etiketter</string>
     <string name="settings_eh_tag_translations_source">Plassholder</string>
     <string name="settings_eh_show_gallery_pages">Vis gallerisider</string>

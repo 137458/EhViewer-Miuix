@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
@@ -38,7 +37,6 @@ import com.ehviewer.core.model.BaseGalleryInfo
 import com.ehviewer.core.ui.component.CrystalCard
 import com.ehviewer.core.ui.component.GalleryListCardRating
 import com.ehviewer.core.ui.component.MiuixSymbolIcon
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.util.thenIf
 import dev.icerock.moko.resources.compose.stringResource
 import top.yukonga.miuix.kmp.basic.Card
@@ -46,6 +44,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Download
 import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val MIN_RATIO = 0.5f
@@ -260,7 +259,7 @@ private fun CategoryChip(info: BaseGalleryInfo, status: GalleryItemStatus) {
     Text(
         text = labelOf(info.category),
         modifier = Modifier
-            .clip(SquircleShape(6.dp))
+            .squircleClip(6.dp)
             .background(categoryColor)
             .padding(vertical = 2.dp, horizontal = 6.dp),
         color = GalleryItemVisuals.categoryTextColor(categoryColor),
@@ -282,7 +281,7 @@ private fun CategoryBadge(
     Row(
         modifier = modifier
             .padding(4.dp)
-            .clip(SquircleShape(6.dp))
+            .squircleClip(6.dp)
             .background(categoryColor)
             .padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,

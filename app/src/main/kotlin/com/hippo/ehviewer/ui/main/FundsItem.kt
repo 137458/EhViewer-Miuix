@@ -8,12 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.ehviewer.core.ui.component.RollingNumber
-import com.ehviewer.core.ui.component.SquircleShape
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -30,7 +29,7 @@ fun FundsItem(
     ) {
         Box(
             modifier = Modifier
-                .clip(SquircleShape(4.dp))
+                .squircleClip(4.dp)
                 .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             contentAlignment = Alignment.Center,

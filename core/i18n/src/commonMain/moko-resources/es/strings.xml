@@ -270,6 +270,13 @@
     <string name="settings_download_clean_redundancy_no_redundancy">Sin imágenes para borrar</string>
     <string name="settings_download_clean_redundancy_done">Borrado de imágenes completada, un total de %d elementos borrados</string>
 
+    <string name="settings_coui_preview">Vista previa de componentes COUI</string>
+    <string name="settings_coui_preview_summary">Mostrar en Ajustes la vista previa experimental de componentes COUI.</string>
+    <string name="settings_coui_preview_group">Controles interactivos</string>
+    <string name="settings_coui_preview_switch">Interruptor de ejemplo</string>
+    <string name="settings_coui_preview_switch_summary">Muestra el estado del interruptor COUI y la respuesta a la interacción.</string>
+    <string name="settings_coui_preview_components">Ejemplo de componentes</string>
+    <string name="settings_coui_preview_components_summary">Incluye COUI Scaffold, TopAppBar, Group, Item, Text y Switch.</string>
     <string name="settings_advanced">Avanzado</string>
     <string name="settings_advanced_save_parse_error_body">Guardar contenido en HTML al analizar el error</string>
     <string name="settings_advanced_save_parse_error_body_summary">El contenido HTML puede ser sensible a la privacidad</string>

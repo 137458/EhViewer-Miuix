@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextDecoration
@@ -24,12 +23,12 @@ import com.ehviewer.core.model.GalleryTagGroup
 import com.ehviewer.core.model.PowerStatus
 import com.ehviewer.core.model.TagNamespace
 import com.ehviewer.core.model.VoteStatus
-import com.ehviewer.core.ui.component.SquircleShape
 import com.hippo.ehviewer.Settings
 import com.hippo.ehviewer.client.EhTagDatabase
 import com.hippo.ehviewer.collectAsState
 import com.hippo.ehviewer.ui.tools.includeFontPadding
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -107,7 +106,7 @@ private fun BaseRoundText(
     Box(
         modifier = Modifier
             .padding(4.dp)
-            .clip(GalleryTagCorner)
+            .squircleClip(64.dp)
             .background(bgColor),
     ) {
         Text(
@@ -119,5 +118,3 @@ private fun BaseRoundText(
         )
     }
 }
-
-private val GalleryTagCorner = SquircleShape(64.dp)

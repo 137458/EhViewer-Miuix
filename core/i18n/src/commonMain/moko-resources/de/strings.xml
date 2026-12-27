@@ -246,6 +246,13 @@
     <string name="settings_download_clean_redundancy_summary">Bilddateien, die sich im Downloadpfad befinden, aber nicht in Downloadliste, löschen</string>
     <string name="settings_download_clean_redundancy_no_redundancy">Keine zu löschenden Dateien gefunden</string>
     <string name="settings_download_clean_redundancy_done">Reinigung abgeschlossen. %d Datei(en) wurde(n) gelöscht.</string>
+    <string name="settings_coui_preview">COUI-Komponentenvorschau</string>
+    <string name="settings_coui_preview_summary">Experimentelle COUI-Komponentenvorschau in den Einstellungen anzeigen.</string>
+    <string name="settings_coui_preview_group">Interaktive Steuerelemente</string>
+    <string name="settings_coui_preview_switch">Beispielschalter</string>
+    <string name="settings_coui_preview_switch_summary">Demonstriert den Zustand und die Interaktionsrückmeldung des COUI-Schalters.</string>
+    <string name="settings_coui_preview_components">Komponentenbeispiel</string>
+    <string name="settings_coui_preview_components_summary">COUI Scaffold, TopAppBar, Group, Item, Text und Switch.</string>
     <string name="settings_advanced">Erweiterte Optionen</string>
     <string name="settings_advanced_save_parse_error_body">HTML-Datei beim Parsing-Fehler speichern</string>
     <string name="settings_advanced_save_parse_error_body_summary">Die Datei könnte etwas Privates enthalten</string>

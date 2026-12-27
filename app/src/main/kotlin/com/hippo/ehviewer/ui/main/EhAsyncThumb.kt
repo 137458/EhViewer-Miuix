@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import com.ehviewer.core.model.GalleryInfo
-import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.rememberEhSquircleShape
 import com.ehviewer.core.ui.util.SETNodeGenerator
 import com.ehviewer.core.ui.util.SharedElementBox
 import com.ehviewer.core.ui.util.TransitionsVisibilityScope
@@ -47,7 +47,7 @@ context(_: SharedTransitionScope, _: TransitionsVisibilityScope, _: SETNodeGener
 fun EhAsyncCropThumb(
     key: GalleryInfo,
     modifier: Modifier = Modifier,
-) = SharedElementBox(key = "${key.gid}", shape = SquircleShape(12.dp)) {
+) = SharedElementBox(key = "${key.gid}", shape = rememberEhSquircleShape(12.dp)) {
     var contentScale by remember(key) { mutableStateOf(ContentScale.Fit) }
     val request = requestOf(key)
     Image(
@@ -72,7 +72,7 @@ fun EhThumbCard(
     key: GalleryInfo,
     modifier: Modifier = Modifier,
 ) = Card(modifier = modifier) {
-    SharedElementBox(key = "${key.gid}", shape = SquircleShape(12.dp)) {
+    SharedElementBox(key = "${key.gid}", shape = rememberEhSquircleShape(12.dp)) {
         var contentScale by remember(key) { mutableStateOf(ContentScale.Fit) }
         val request = requestOf(key)
         val painter = rememberAsyncImagePainter(

@@ -294,6 +294,13 @@
     <string name="settings_download_clean_redundancy_done">การลบสิ่งที่ไม่จำเป็นเสร็จสิ้น ลบไปแล้วทั้งหมด %d ชิ้น</string>
 
     <string name="settings_advanced">ขั้นสูง</string>
+    <string name="settings_coui_preview">ตัวอย่างคอมโพเนนต์ COUI</string>
+    <string name="settings_coui_preview_summary">แสดงทางเข้าดูตัวอย่างคอมโพเนนต์ COUI ที่ยังอยู่ระหว่างทดลองในการตั้งค่า</string>
+    <string name="settings_coui_preview_group">ส่วนควบคุมแบบโต้ตอบ</string>
+    <string name="settings_coui_preview_switch">สวิตช์ตัวอย่าง</string>
+    <string name="settings_coui_preview_switch_summary">สาธิตการเปลี่ยนสถานะและการตอบสนองต่อการโต้ตอบของสวิตช์ COUI</string>
+    <string name="settings_coui_preview_components">ตัวอย่างคอมโพเนนต์</string>
+    <string name="settings_coui_preview_components_summary">ประกอบด้วย COUI Scaffold, TopAppBar, Group, Item, Text และ Switch</string>
     <string name="settings_advanced_save_parse_error_body">บันทึกเนื้อหาลง HTML เมื่อการวิเคราะห์ผิดพลาด</string>
     <string name="settings_advanced_save_parse_error_body_summary">เนื้อหาแบบ HTML อาจจะเป็นข้อมูลความเป็นส่วนตัวที่มีความอ่อนไหวได้</string>
     <string name="settings_advanced_save_crash_log">บันทึกข้อผิดพลาดเมื่อเกิด crash</string>

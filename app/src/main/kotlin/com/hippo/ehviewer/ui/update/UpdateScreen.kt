@@ -40,9 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.BlurredBar
-import com.ehviewer.core.ui.component.SquircleShape
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
+import com.ehviewer.core.ui.component.rememberEhSquircleShape
 import com.ehviewer.core.ui.effect.BgEffectBackground
 import com.ehviewer.core.ui.effect.isRuntimeShaderSupported
 import com.ehviewer.core.ui.util.LocalBottomBarContentPadding
@@ -482,6 +482,7 @@ fun AnimatedVisibilityScope.UpdateScreen(navigator: DestinationsNavigator) = Scr
 /** Hero 图标：横屏（compact）用小尺寸与更小的圆角。 */
 @Composable
 private fun UpdateHeroIcon(compact: Boolean, appIcon: ImageBitmap?, scrollProgress: Float) {
+    val iconShape = rememberEhSquircleShape(if (compact) 16.dp else 24.dp)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -489,7 +490,7 @@ private fun UpdateHeroIcon(compact: Boolean, appIcon: ImageBitmap?, scrollProgre
             .graphicsLayer {
                 val iconProgress = ((scrollProgress - 0.35f) / 0.15f).coerceIn(0f, 1f)
                 clip = true
-                shape = SquircleShape(if (compact) 16.dp else 24.dp)
+                shape = iconShape
                 alpha = 1 - iconProgress
                 scaleX = 1 - (iconProgress * 0.05f)
                 scaleY = 1 - (iconProgress * 0.05f)
