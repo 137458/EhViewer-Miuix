@@ -109,7 +109,6 @@ android {
 
     productFlavors {
         create("default") {
-            minSdk = 26
             applicationIdSuffix = ".miuix"
             versionNameSuffix = "-miuix"
         }
@@ -211,7 +210,12 @@ dependencies {
     implementation(projects.core.shell)
     implementation(projects.core.ui)
 
+    implementation(libs.miuix.ui)
+    implementation(libs.miuix.preference)
+    implementation(libs.miuix.icons.symbol)
+    implementation(libs.miuix.blur)
     implementation(libs.miuix.material)
+    implementation(libs.miuix.glass)
     implementation(libs.coui)
 
     // https://developer.android.com/jetpack/androidx/releases/activity

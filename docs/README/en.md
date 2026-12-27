@@ -4,7 +4,7 @@
 
 [简体中文](../../README.md) | English | [正體中文](zh-tw.md) | [日本語](ja.md)
 
-An unofficial E-Hentai / ExHentai client with a Miuix / HyperOS style interface. The Android app supports browsing, reading, and downloads. The repository also includes a Compose Desktop implementation that reuses the shared core.
+An unofficial E-Hentai / ExHentai Android client with a Miuix / HyperOS style interface, supporting browsing, reading, and downloads.
 
 ## Download and Installation
 
@@ -12,10 +12,10 @@ Download an APK from this repository's [GitHub Releases](https://github.com/1374
 
 | Android Variant | Minimum System | CPU Architecture | Application ID |
 | --- | --- | --- | --- |
-| `default` | Android 8.0 (API 26) | ARM64 (`arm64-v8a`) | `moe.tarsin.ehviewer.miuix` |
-| `marshmallow` | Android 7.0 (API 24) | ARM64 (`arm64-v8a`) | `moe.tarsin.ehviewer.m` |
+| `default` | Android 13 (API 33) | ARM64 (`arm64-v8a`) | `moe.tarsin.ehviewer.miuix` |
+| `marshmallow` | Android 13 (API 33) | ARM64 (`arm64-v8a`) | `moe.tarsin.ehviewer.m` |
 
-Choose `default` for most devices, or `marshmallow` for Android 7.x. The variants have different application IDs, install separately, and store their data separately. Release builds currently include only ARM64 native libraries and do not support 32-bit ARM or x86 devices. Obfuscation mapping files are not installation packages.
+Both variants require Android 13 (API 33) or later. Their names distinguish application IDs and release configurations; they install separately and store their data separately. Release builds currently include only ARM64 native libraries and do not support 32-bit ARM or x86 devices. Obfuscation mapping files are not installation packages.
 
 Open the downloaded APK and follow the system prompts to allow installation from its source. Updating an existing installation requires the same application ID and signing certificate. If the signatures do not match, back up your data and check where the installed app and APK came from. Users do not need a development environment.
 
@@ -37,12 +37,6 @@ Open a gallery's detail page to read it or add a download. To change the save lo
 
 If background downloads stop, check the network, notification permission, and the system's background activity restrictions for the app. The names of these settings vary between HyperOS / MIUI versions. Allowing background activity does not guarantee that the system will never terminate the process.
 
-## Windows Desktop
-
-The desktop app provides history, favorites, online search, gallery details, comments, a reader, and settings, with keyboard controls, window state persistence, and a system tray. It reuses parts of the Android data, networking, and parsing implementations. Each platform stores its own local data; sharing code does not automatically synchronize it.
-
-Running from source requires JDK 21 and a separately prepared Rust JNI DLL. Building the JAR alone does not produce this DLL. Related parsing features are unavailable without it. See the [development guide (Chinese)](../development.md#windows-桌面端) for running, packaging, data directories, and keyboard shortcuts.
-
 ## FAQ
 
 ### Sign-in Fails or Sad Panda Appears
@@ -63,13 +57,13 @@ Check that the directory still exists, has enough free space, and remains access
 
 ## Reporting Issues
 
-Report reproducible problems through this repository's [Issues](https://github.com/137458/EhViewer-Miuix/issues). Include the full app version, variant, system version, device model, reproduction steps, and expected and actual results. For desktop issues, also explain how you prepared the DLL.
+Report reproducible problems through this repository's [Issues](https://github.com/137458/EhViewer-Miuix/issues). Include the full app version, variant, Android version, device model, reproduction steps, and expected and actual results.
 
-On Android, obtain logs through Settings > Advanced > Dump logcat. On desktop, find the log path in About. Before uploading, review the logs and redact cookies, account information, private links, and local paths. You do not need to uninstall the app or clear its data to report an issue.
+Obtain logs through Settings > Advanced > Dump logcat. Before uploading, review the logs and redact cookies, account information, private links, and local paths. You do not need to uninstall the app or clear its data to report an issue.
 
 ## Development and Contributions
 
-The [development guide (Chinese)](../development.md) covers modules, environment requirements, Android Release builds, signing, native libraries, desktop operation, and verification commands. Automated agents must also follow [AGENTS.md (Chinese)](../../AGENTS.md). See [CHANGELOG.md (Chinese)](../../CHANGELOG.md) for changes. Translations should stay consistent with the [Simplified Chinese README](../../README.md).
+The [development guide (Chinese)](../development.md) covers modules, environment requirements, Android Release builds, signing, native libraries, and verification commands. Automated agents must also follow [AGENTS.md (Chinese)](../../AGENTS.md). See [CHANGELOG.md (Chinese)](../../CHANGELOG.md) for changes. Translations should stay consistent with the [Simplified Chinese README](../../README.md).
 
 ## Credits
 

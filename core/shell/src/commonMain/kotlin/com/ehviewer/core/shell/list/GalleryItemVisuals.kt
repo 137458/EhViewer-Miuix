@@ -23,7 +23,7 @@ import com.materialkolor.ktx.toColor
 import dev.icerock.moko.resources.StringResource
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-// 画廊条目视觉常量（与 :app EhUtils 同值同规则，桌面/移动共享）。
+// 画廊条目视觉常量（与 :app EhUtils 同值同规则）。
 // 分类底色、chip 文字色规则、harmonize 色调融合均自 EhUtils 移植。
 object GalleryItemVisuals {
 
@@ -72,7 +72,7 @@ object GalleryItemVisuals {
         return Hct.from(fromHct.hue, toHct.chroma, toHct.tone).toColor()
     }
 
-    // 分类显示名资源（base 为站点 token，与 Android 端 GalleryCategoryFilterStrip / 桌面 DesktopCategories 同源）
+    // 分类显示名资源（base 为站点 token，与 Android 端 GalleryCategoryFilterStrip 同源）
     fun categoryLabelRes(category: Int): StringResource = when (category) {
         CATEGORY_MISC -> MR.strings.misc
         CATEGORY_DOUJINSHI -> MR.strings.doujinshi

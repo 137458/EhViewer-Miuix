@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ehviewer.core.i18n.R
+import com.ehviewer.core.ui.component.LocalBackdrop
 import com.ehviewer.core.util.isAtLeastO
 import com.hippo.ehviewer.BuildConfig
 import com.hippo.ehviewer.ui.component.MarkdownText
@@ -51,8 +52,8 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 private val DialogNotesMaxHeight = 240.dp
 private val DialogNotesFade = 40.dp
@@ -98,8 +99,9 @@ fun UpdateDialog(
         )
     }
 
-    WindowDialog(
+    GlassDialog(
         show = show,
+        backdrop = LocalBackdrop.current,
         title = stringResource(R.string.update_dialog_title),
         summary = summaryText,
         onDismissRequest = onDismiss,

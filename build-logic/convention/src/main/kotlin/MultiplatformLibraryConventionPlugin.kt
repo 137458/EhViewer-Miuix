@@ -10,11 +10,9 @@ import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.assign
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
-@OptIn(ExperimentalKotlinGradlePluginApi::class)
 class MultiplatformLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         apply(plugin = libs.plugins.kotlin.multiplatform.get().pluginId)
@@ -27,21 +25,6 @@ class MultiplatformLibraryConventionPlugin : Plugin<Project> {
             compilerOptions {
                 configureKotlin(includeKotlinX = path != ":core:i18n")
             }
-
-            applyHierarchyTemplate {
-                common {
-                    group("jvm") {
-                        withCompilations { it.target is KotlinMultiplatformAndroidLibraryTarget }
-                        withJvm()
-                    }
-                }
-            }
-
-            // jvm("desktop") {
-            //     compilerOptions {
-            //         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
-            //     }
-            // }
 
             configure<KotlinMultiplatformAndroidLibraryTarget> {
                 namespace = "com.ehviewer${path.replace(':', '.')}"

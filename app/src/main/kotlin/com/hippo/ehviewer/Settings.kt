@@ -160,7 +160,7 @@ object Settings : DataStorePreferences(null) {
     var lastDawnDays by intPref("last_dawn_days", 0)
     var recentToplist by stringPref("recent_toplist", "11")
 
-    // 底栏导航项配置（MainNavItems 编码串）；桌面 navItems 同款编解码
+    // 底栏导航项配置（MainNavItems 编码串）
     val bottomNavItems = stringPref("bottom_nav_items", "")
 
     // 大屏导航栏样式：0 = 跟随窗口尺寸（Auto），1 = 侧边导航栏，2 = 悬浮底栏

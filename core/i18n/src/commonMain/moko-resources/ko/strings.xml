@@ -422,4 +422,18 @@
     <string name="update_msg_restore_alert">%1$s 버전의 업데이트 알림을 복원했습니다</string>
     <string name="update_msg_ignore_alert">%1$s 버전을 무시했습니다</string>
     <string name="desktop_a11y_back">뒤로</string>
+    <string name="desktop_download_add">다운로드</string>
+    <string name="desktop_download_pause">일시 중지</string>
+    <string name="desktop_download_resume">다시 시작</string>
+    <string name="desktop_download_retry">다시 시도</string>
+    <string name="desktop_download_cancel">다운로드 삭제</string>
+    <string name="desktop_download_waiting">대기 중</string>
+    <string name="desktop_download_progress">%1$d / %2$d페이지</string>
+    <string name="desktop_download_finished">다운로드 완료</string>
+    <string name="desktop_download_paused">일시 중지됨</string>
+    <string name="desktop_download_failed">실패: %1$s</string>
+    <string name="desktop_error_storage_full">디스크 공간이 부족합니다</string>
+    <string name="desktop_error_permission_denied">다운로드 폴더에 접근할 권한이 없습니다</string>
+    <string name="desktop_download_concurrency">동시 갤러리 다운로드 수</string>
+    <string name="desktop_download_concurrency_summary">최대 %1$d개 갤러리를 동시에 다운로드</string>
 </resources>

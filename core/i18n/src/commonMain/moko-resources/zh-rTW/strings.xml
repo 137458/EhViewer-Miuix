@@ -598,7 +598,7 @@
     <string name="dark_theme_on">總是開啟</string>
     <string name="pref_crop_borders">邊緣裁剪</string>
     <!-- Tachiyomi Reader End-->
-    <!-- Desktop -->
+    <!-- Additional application strings -->
     <string name="desktop_about_log">日誌檔案</string>
     <string name="desktop_about_version">版本 %s</string>
     <string name="desktop_action_cancel">取消</string>
@@ -615,6 +615,8 @@
     <string name="desktop_empty_no_match">沒有符合的畫廊</string>
     <string name="desktop_error_connection_refused">連線被拒絕</string>
     <string name="desktop_error_connection_timed_out">連線逾時</string>
+    <string name="desktop_error_storage_full">磁碟空間不足</string>
+    <string name="desktop_error_permission_denied">沒有存取下載目錄的權限</string>
     <string name="desktop_error_dns_unresolved">DNS / 主機解析失敗</string>
     <string name="desktop_error_network_unavailable">網路無法使用</string>
     <string name="desktop_error_ssl_handshake_failed">SSL 交握失敗</string>
@@ -649,7 +651,7 @@
     <string name="desktop_reader_next">下一頁 ▶</string>
     <string name="desktop_reader_next_rtl">◀ 下一頁</string>
     <string name="desktop_reader_no_links">找不到頁面連結（需要登入或解析失敗）</string>
-    <string name="desktop_reader_page_progress">第 %1$d / %2$d 頁</string>
+    <string name="reader_page_progress">第 %1$d / %2$d 頁</string>
     <string name="desktop_reader_prev">◀ 上一頁</string>
     <string name="desktop_reader_prev_rtl">上一頁 ▶</string>
     <string name="desktop_reader_zoom">放大 / 縮小 / 重設縮放</string>
@@ -678,7 +680,7 @@
     <string name="desktop_view_list">清單</string>
     <string name="desktop_window_reading">閱讀中</string>
 
-    <!-- 桌面端消费词条五 locale 补齐（此前缺失回退英文） -->
+    <!-- Additional localized application strings -->
     <string name="menu_about">關於</string>
     <string name="menu_exit">結束</string>
     <string name="menu_file">檔案</string>
@@ -796,4 +798,16 @@
     <string name="update_pref_restore_summary"> (點擊恢復提醒)</string>
     <string name="update_msg_restore_alert">已恢復版本 %1$s 的更新提醒</string>
     <string name="update_msg_ignore_alert">已忽略版本 %1$s</string>
+    <string name="desktop_download_add">下載</string>
+    <string name="desktop_download_pause">暫停</string>
+    <string name="desktop_download_resume">繼續</string>
+    <string name="desktop_download_retry">重試</string>
+    <string name="desktop_download_cancel">移除下載</string>
+    <string name="desktop_download_waiting">排隊中</string>
+    <string name="desktop_download_progress">%1$d / %2$d 頁</string>
+    <string name="desktop_download_finished">已下載</string>
+    <string name="desktop_download_paused">已暫停</string>
+    <string name="desktop_download_failed">失敗：%1$s</string>
+    <string name="desktop_download_concurrency">並行畫廊下載數</string>
+    <string name="desktop_download_concurrency_summary">最多同時下載 %1$d 個畫廊</string>
 </resources>

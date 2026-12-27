@@ -135,4 +135,18 @@
     <string name="update_msg_restore_alert">%1$s için uyarılar geri yüklendi</string>
     <string name="update_msg_ignore_alert">%1$s sürümü yoksayıldı</string>
     <string name="desktop_a11y_back">Geri</string>
+    <string name="desktop_download_add">İndir</string>
+    <string name="desktop_download_pause">Duraklat</string>
+    <string name="desktop_download_resume">Sürdür</string>
+    <string name="desktop_download_retry">Yeniden dene</string>
+    <string name="desktop_download_cancel">İndirmeyi kaldır</string>
+    <string name="desktop_download_waiting">Sırada</string>
+    <string name="desktop_download_progress">%1$d / %2$d sayfa</string>
+    <string name="desktop_download_finished">İndirildi</string>
+    <string name="desktop_download_paused">Duraklatıldı</string>
+    <string name="desktop_download_failed">Başarısız: %1$s</string>
+    <string name="desktop_error_storage_full">Yeterli disk alanı yok</string>
+    <string name="desktop_error_permission_denied">İndirme klasörüne erişim izni reddedildi</string>
+    <string name="desktop_download_concurrency">Eşzamanlı galeri indirme sayısı</string>
+    <string name="desktop_download_concurrency_summary">Aynı anda en fazla %1$d galeri indir</string>
 </resources>

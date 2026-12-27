@@ -16,15 +16,15 @@ interface HistoryDao {
     @Query("SELECT HISTORY.* FROM HISTORY JOIN GALLERIES USING(GID) ORDER BY TIME")
     suspend fun list(): List<HistoryInfo>
 
-    // 桌面等无 Paging 环境的一次性历史画廊快照（带标题等画廊字段）
+    // 非 Paging 的一次性历史画廊快照（带标题等画廊字段）
     @Query("SELECT GALLERIES.* FROM HISTORY JOIN GALLERIES USING(GID) ORDER BY TIME DESC")
     suspend fun listGalleries(): List<GalleryEntity>
 
-    // 桌面响应式历史画廊流（增删改自动推送，替代手动刷新）
+    // 历史画廊的响应式快照（增删改自动推送，替代手动刷新）
     @Query("SELECT GALLERIES.* FROM HISTORY JOIN GALLERIES USING(GID) ORDER BY TIME DESC")
     fun listGalleriesFlow(): Flow<List<GalleryEntity>>
 
-    // 桌面历史浏览时间流（GID→最后浏览 epoch millis），供列表展示
+    // 历史浏览时间流（GID→最后浏览 epoch millis），供列表展示
     @Query("SELECT HISTORY.GID AS gid, HISTORY.TIME AS time FROM HISTORY ORDER BY TIME DESC")
     fun listTimesFlow(): Flow<List<HistoryTime>>
 

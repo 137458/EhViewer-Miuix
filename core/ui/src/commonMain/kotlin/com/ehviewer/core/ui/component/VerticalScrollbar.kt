@@ -63,7 +63,7 @@ fun VerticalScrollbar(
     )
 }
 
-// 滚动条样式：静息/悬停双色分离（悬停加深为桌面惯例），由桌面根节点以 Miuix 配色注入 LocalScrollbarStyle
+// 静息与悬停颜色分离；应用主题通过 LocalScrollbarStyle 注入 Miuix 配色。
 fun scrollbarStyle(thumbColor: Color, hoverThumbColor: Color) = ScrollbarStyle(
     minimalHeight = ThumbLength,
     thickness = ThumbThickness,

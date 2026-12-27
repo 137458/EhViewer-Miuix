@@ -4,7 +4,7 @@
 
 简体中文 | [English](docs/README/en.md) | [正體中文](docs/README/zh-tw.md) | [日本語](docs/README/ja.md)
 
-采用 Miuix / HyperOS 风格界面的非官方 E-Hentai / ExHentai 客户端。Android 版提供浏览、阅读与下载功能；仓库同时包含复用共享核心的 Compose Desktop 实现。
+采用 Miuix / HyperOS 风格界面的非官方 E-Hentai / ExHentai Android 客户端，提供浏览、阅读与下载功能。
 
 ## 下载与安装
 
@@ -12,10 +12,10 @@
 
 | Android 变体 | 最低系统 | CPU 架构 | 应用 ID |
 | --- | --- | --- | --- |
-| `default` | Android 8.0（API 26） | ARM64（`arm64-v8a`） | `moe.tarsin.ehviewer.miuix` |
-| `marshmallow` | Android 7.0（API 24） | ARM64（`arm64-v8a`） | `moe.tarsin.ehviewer.m` |
+| `default` | Android 13（API 33） | ARM64（`arm64-v8a`） | `moe.tarsin.ehviewer.miuix` |
+| `marshmallow` | Android 13（API 33） | ARM64（`arm64-v8a`） | `moe.tarsin.ehviewer.m` |
 
-优先选择 `default`；Android 7.x 设备选择 `marshmallow`。两种变体使用不同应用 ID，分别安装和保存数据。当前 Release 构建仅包含 ARM64 原生库，不支持 32 位 ARM 或 x86 设备。混淆映射文件不是安装包。
+两种变体的最低系统要求均为 Android 13（API 33）；变体名称仅用于区分应用 ID 和发布配置。它们可分别安装并保存数据。当前 Release 构建仅包含 ARM64 原生库，不支持 32 位 ARM 或 x86 设备。混淆映射文件不是安装包。
 
 下载后打开 APK，按系统提示允许当前安装来源。覆盖更新需要相同应用 ID 和签名；遇到签名不匹配时，先备份数据并核对安装来源。普通用户无需配置开发环境。
 
@@ -37,12 +37,6 @@
 
 后台下载中断时，检查网络、通知权限和系统对应用的后台运行限制。HyperOS / MIUI 的相关设置名称随系统版本变化，允许后台运行也不保证系统永不终止进程。
 
-## Windows 桌面端
-
-桌面端提供历史、收藏、在线搜索、画廊详情、评论、阅读器和设置，支持键盘操作、窗口状态保存与托盘。它与 Android 端复用部分数据、网络和解析实现；两端本地数据分别保存，不会因此自动同步。
-
-从源码运行需要 JDK 21 和单独准备的 Rust JNI DLL。仅构建 JAR 不会生成该 DLL，缺失时相关解析功能不可用。运行、打包、数据目录及快捷键见[开发指南](docs/development.md#windows-桌面端)。
-
 ## 常见问题
 
 ### 无法登录或出现 Sad Panda
@@ -63,13 +57,13 @@
 
 ## 问题反馈
 
-通过本仓库的 [Issues](https://github.com/137458/EhViewer-Miuix/issues) 提交可复现的问题。提供完整应用版本、变体、系统版本、设备型号、复现步骤、预期与实际结果；桌面端还应说明 DLL 的准备方式。
+通过本仓库的 [Issues](https://github.com/137458/EhViewer-Miuix/issues) 提交可复现的问题。提供完整应用版本、变体、系统版本、设备型号、复现步骤、预期与实际结果。
 
-Android 日志从「设置 → 高级 → 导出日志」获取。桌面日志路径可在「关于」中查看。上传前检查并遮盖 Cookie、账号信息、私人链接和本机路径。无需为提交问题而卸载应用或清空数据。
+Android 日志从「设置 → 高级 → 导出日志」获取。上传前检查并遮盖 Cookie、账号信息、私人链接和本机路径。无需为提交问题而卸载应用或清空数据。
 
 ## 开发与贡献
 
-模块、环境、Android Release 构建、签名、原生库、桌面运行和验证命令统一放在[开发指南](docs/development.md)。自动化代理另需遵守 [AGENTS.md](AGENTS.md)。版本变化见 [CHANGELOG.md](CHANGELOG.md)，文档翻译应与本页保持一致。
+模块、环境、Android Release 构建、签名、原生库和验证命令统一放在[开发指南](docs/development.md)。自动化代理另需遵守 [AGENTS.md](AGENTS.md)。版本变化见 [CHANGELOG.md](CHANGELOG.md)，文档翻译应与本页保持一致。
 
 ## 致谢
 

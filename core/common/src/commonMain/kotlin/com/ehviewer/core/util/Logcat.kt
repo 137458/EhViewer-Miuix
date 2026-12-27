@@ -1,7 +1,6 @@
 package com.ehviewer.core.util
 
-// 优先级枚举与平台无关的日志出口：logcat 库为 Android 专属，
-// 桌面目标由各平台 actual 提供实现；message 以 lambda 透传保持惰性求值。
+// 平台无关的日志出口；message 以 lambda 透传保持惰性求值。
 enum class LogPriority {
     VERBOSE,
     DEBUG,

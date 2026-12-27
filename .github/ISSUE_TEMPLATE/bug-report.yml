@@ -1,5 +1,5 @@
 name: Bug 反馈 / Bug report
-description: 报告 Android 或 Windows 桌面端问题 / Report an Android or Windows desktop issue
+description: 报告 Android 应用问题 / Report an Android app issue
 labels:
   - bug
 body:
@@ -17,7 +17,6 @@ body:
       options:
         - Android - default
         - Android - marshmallow
-        - Windows - desktop
     validations:
       required: true
 
@@ -25,7 +24,7 @@ body:
     id: version
     attributes:
       label: 完整应用版本 / Full application version
-      description: 填写「设置 → 关于」或桌面端「关于」中显示的完整版本，保留 SNAPSHOT 和变体后缀；源码构建另附提交号。 / Enter the full version shown in About, including SNAPSHOT and variant suffixes. Include the commit for source builds.
+      description: 填写「设置 → 关于」中显示的完整版本，保留 SNAPSHOT 和变体后缀；源码构建另附提交号。 / Enter the full version shown in Settings > About, including SNAPSHOT and variant suffixes. Include the commit for source builds.
       placeholder: 1.16.0-SNAPSHOT-miuix
     validations:
       required: true
@@ -34,8 +33,8 @@ body:
     id: system
     attributes:
       label: 系统版本 / Operating system version
-      description: Android 请注明系统版本与 ROM；桌面端请注明 Windows 版本。 / Include the Android version and ROM, or the Windows version.
-      placeholder: Android 13 / Windows 11
+      description: 请注明 Android 系统版本与 ROM。 / Include the Android version and ROM.
+      placeholder: Android 13 / HyperOS 2
     validations:
       required: true
 
@@ -43,8 +42,8 @@ body:
     id: device
     attributes:
       label: 设备与处理器架构 / Device and CPU architecture
-      description: Android 填设备型号与 SoC；桌面端填处理器架构。 / Include the device and SoC on Android, or the CPU architecture on desktop.
-      placeholder: Xiaomi 12 / Snapdragon 8 Gen 1 / ARM64; Windows x64
+      description: 填写设备型号与 SoC。 / Include the device model and SoC.
+      placeholder: Xiaomi 12 / Snapdragon 8 Gen 1 / ARM64
     validations:
       required: true
 
@@ -90,7 +89,7 @@ body:
     id: log
     attributes:
       label: 脱敏日志 / Redacted logs
-      description: Android 使用「设置 → 高级 → 导出日志」；桌面端从「关于」查看日志路径。上传前移除 Cookie、凭据、私人链接和个人路径，无法获取时说明原因。 / Export Android logs from Settings > Advanced > Dump logcat, or find the desktop log path in About. Remove credentials, cookies, private links, and personal paths. Explain if logs are unavailable.
+      description: 使用「设置 → 高级 → 导出日志」。上传前移除 Cookie、凭据、私人链接和个人路径，无法获取时说明原因。 / Export Android logs from Settings > Advanced > Dump logcat. Remove credentials, cookies, private links, and personal paths. Explain if logs are unavailable.
     validations:
       required: false
 
@@ -98,7 +97,7 @@ body:
     id: more
     attributes:
       label: 补充环境 / Additional environment details
-      description: 说明安装来源及相关设置；桌面端注明 Java 版本、Rust DLL 的准备方式与加载错误。不要粘贴完整环境变量或 Cookie。 / Include the installation source and relevant settings. On desktop, include the Java version, how the Rust DLL was prepared, and any loading errors. Do not paste all environment variables or cookies.
+      description: 说明安装来源及相关设置。不要粘贴完整环境变量或 Cookie。 / Include the installation source and relevant settings. Do not paste all environment variables or cookies.
     validations:
       required: false
 

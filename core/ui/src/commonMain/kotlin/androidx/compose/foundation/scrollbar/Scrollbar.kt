@@ -66,8 +66,7 @@ import kotlin.math.roundToInt
 
 /**
  * [CompositionLocal] used to pass [ScrollbarStyle] down the tree.
- * This value is typically set in some "Theme" composable function
- * (DesktopTheme, MaterialTheme)
+ * This value is typically set in a theme composable function.
  */
 val LocalScrollbarStyle = staticCompositionLocalOf { defaultScrollbarStyle() }
 

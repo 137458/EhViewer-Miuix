@@ -19,15 +19,15 @@ interface LocalFavoritesDao {
     @Query("SELECT LOCAL_FAVORITES.* FROM LOCAL_FAVORITES JOIN GALLERIES USING(GID) ORDER BY TIME")
     suspend fun list(): List<LocalFavoriteInfo>
 
-    // 桌面等无 Paging 环境的一次性本地收藏画廊快照（带标题等画廊字段）
+    // 非 Paging 的一次性本地收藏画廊快照（带标题等画廊字段）
     @Query("SELECT GALLERIES.* FROM LOCAL_FAVORITES JOIN GALLERIES USING(GID) ORDER BY TIME DESC")
     suspend fun listGalleries(): List<GalleryEntity>
 
-    // 桌面响应式本地收藏画廊流（增删改自动推送，替代手动刷新）
+    // 本地收藏画廊的响应式快照（增删改自动推送，替代手动刷新）
     @Query("SELECT GALLERIES.* FROM LOCAL_FAVORITES JOIN GALLERIES USING(GID) ORDER BY TIME DESC")
     fun listGalleriesFlow(): Flow<List<GalleryEntity>>
 
-    // 桌面收藏时间流（GID→收藏 epoch millis），供列表展示（别名对齐 TimeInfo 的 ColumnInfo）
+    // 本地收藏时间流（GID→收藏 epoch millis），供列表展示（别名对齐 TimeInfo 的 ColumnInfo）
     @Query("SELECT LOCAL_FAVORITES.GID AS GID, LOCAL_FAVORITES.TIME AS TIME FROM LOCAL_FAVORITES ORDER BY TIME DESC")
     fun listTimesFlow(): Flow<List<TimeInfo>>
 

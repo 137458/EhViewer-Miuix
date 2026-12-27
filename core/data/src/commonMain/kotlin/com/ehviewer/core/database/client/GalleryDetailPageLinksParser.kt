@@ -2,7 +2,7 @@ package com.ehviewer.core.database.client
 
 import io.ktor.http.Url
 
-// 画廊详情页图片页链接提取（桌面阅读链路：详情页 HTML → 各页 /s/ 地址与页码）。
+// 从画廊详情页 HTML 提取图片页链接与页码。
 // 页码升序返回；base 取自首条匹配以兼容镜像域。
 object GalleryDetailPageLinksParser {
     private val PATTERN_PAGE_LINK = Regex("href=\"([^\"]*/s/([0-9a-f]{10})/(\\d+)-(\\d+))(?:/)?\"")

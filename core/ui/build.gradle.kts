@@ -3,8 +3,6 @@ plugins {
 }
 
 kotlin {
-    jvm("desktop")
-
     sourceSets {
         commonMain {
             dependencies {
@@ -15,10 +13,11 @@ kotlin {
                 api(libs.androidx.lifecycle.compose)
                 api(libs.androidx.lifecycle.viewmodel.compose)
                 api(libs.miuix.ui)
-                api(libs.miuix.preference)
+                implementation(libs.miuix.preference)
                 api(libs.miuix.icons.symbol)
                 api(libs.miuix.blur)
                 implementation(libs.miuix.material)
+                implementation(libs.miuix.glass)
                 implementation(libs.compose.ui.backhandler)
                 implementation(libs.compose.ui.tooling.preview)
             }

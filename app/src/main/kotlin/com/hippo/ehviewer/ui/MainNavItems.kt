@@ -1,6 +1,6 @@
 package com.hippo.ehviewer.ui
 
-// 底栏导航项集合：显隐与顺序可配置，编解码约定与桌面 DesktopNavItems 一致
+// 底栏导航项集合：显隐与顺序可配置，偏好使用单字符串编解码
 // （单字符串偏好，隐藏项以 '!' 前缀标记）。声明顺序即默认顺序。
 enum class MainNavItem {
     Home,

@@ -7,9 +7,9 @@ import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 class MiuixThemeControllerTest {
     @Test
     fun `system dynamic colors match the resolved app mode except for amoled dark`() {
-        assertEquals(ColorSchemeMode.MonetLight, resolveColorSchemeMode(useDarkTheme = false, isAmoled = false))
-        assertEquals(ColorSchemeMode.MonetLight, resolveColorSchemeMode(useDarkTheme = false, isAmoled = true))
-        assertEquals(ColorSchemeMode.MonetDark, resolveColorSchemeMode(useDarkTheme = true, isAmoled = false))
-        assertEquals(ColorSchemeMode.Dark, resolveColorSchemeMode(useDarkTheme = true, isAmoled = true))
+        assertEquals(ColorSchemeMode.MonetLight, resolveMiuixThemeSpec(useDarkTheme = false, isAmoled = false).colorSchemeMode)
+        assertEquals(ColorSchemeMode.MonetLight, resolveMiuixThemeSpec(useDarkTheme = false, isAmoled = true).colorSchemeMode)
+        assertEquals(ColorSchemeMode.MonetDark, resolveMiuixThemeSpec(useDarkTheme = true, isAmoled = false).colorSchemeMode)
+        assertEquals(ColorSchemeMode.Dark, resolveMiuixThemeSpec(useDarkTheme = true, isAmoled = true).colorSchemeMode)
     }
 }

@@ -1,11 +1,9 @@
 package com.hippo.ehviewer.ui.settings
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
 import android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,7 +47,6 @@ import com.ehviewer.core.ui.component.BlurredBar
 import com.ehviewer.core.ui.component.blurBackdropSource
 import com.ehviewer.core.ui.component.rememberBlurBackdrop
 import com.ehviewer.core.ui.util.readableWidth
-import com.ehviewer.core.util.isAtLeastQ
 import com.ehviewer.core.util.launch
 import com.ehviewer.core.util.launchIO
 import com.ehviewer.core.util.logcat
@@ -79,7 +76,6 @@ import com.hippo.ehviewer.ui.tools.observed
 import com.hippo.ehviewer.util.AppConfig
 import com.hippo.ehviewer.util.displayPath
 import com.hippo.ehviewer.util.displayString
-import com.hippo.ehviewer.util.requestPermission
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -205,18 +201,6 @@ fun AnimatedVisibilityScope.DownloadScreen(navigator: DestinationsNavigator) = S
                                     // ActivityResultLauncher 必须在主线程发起
                                     withUIContext { selectDownloadDirLauncher.launch(null) }
                                 } catch (_: ActivityNotFoundException) {
-                                    if (!isAtLeastQ && requestPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                                        runCatching {
-                                            val path = Environment.getExternalStorageDirectory().toOkioPath() / AppConfig.APP_DIRNAME
-                                            path.mkdirs()
-                                            check(path.isDirectory) { "$path is not a directory" }
-                                            keepNoMediaFileStatus(path)
-                                            downloadLocationState = path
-                                            return@launchIO
-                                        }.onFailure {
-                                            logcat(it)
-                                        }
-                                    }
                                     launchSnackbar(cannotGetDownloadLocation)
                                 }
                             }

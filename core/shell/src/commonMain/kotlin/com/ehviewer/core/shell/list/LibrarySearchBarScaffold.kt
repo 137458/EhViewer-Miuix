@@ -92,7 +92,7 @@ import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 
-// 搜索建议条目（宿主供给；桌面=本地搜索历史，移动端=搜索库+标签翻译，共享层不感知）
+// 搜索建议条目由宿主提供；共享层不限定数据来源。
 data class SearchSuggestion(
     val keyword: String,
     val hint: String? = null,
@@ -353,7 +353,7 @@ fun LibrarySearchBarScaffold(
                                     searchFieldState.setTextAndPlaceCursorAtEnd(keyword)
                                 },
                                 onDelete = { keyword ->
-                                    // 删除确认在宿主回调内（桌面确认卡 / 移动端 DialogState）
+                                    // 删除确认通过宿主回调处理。
                                     suggestionScope.launch {
                                         onDeleteSuggestion(keyword)
                                         suggestionList = suggestionsProvider(searchFieldState.text.toString())

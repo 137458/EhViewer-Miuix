@@ -185,7 +185,8 @@ fun AnimatedVisibilityScope.GalleryListScreen(
     DrawerHandle(!searchBarExpanded)
 
     LaunchedEffect(urlBuilder) {
-        if (urlBuilder.category != EhUtils.NONE) category = urlBuilder.category
+        if (urlBuilder.category != EhUtils.NONE || urlBuilder.advanceSearch >= 0) category = urlBuilder.category
+        if (urlBuilder.advanceSearch >= 0) advancedSearchOption = urlBuilder.toAdvancedSearchOption()
         val keyword = urlBuilder.keyword?.let { keyword ->
             when (urlBuilder.mode) {
                 MODE_UPLOADER -> "uploader:\"$keyword\""
@@ -222,6 +223,23 @@ fun AnimatedVisibilityScope.GalleryListScreen(
     // （既读不到变化，也会和分页加载竞争）。统一复制一份、改完整体写回 state，再在主线程刷新分页。
     fun updateUrlBuilder(block: ListUrlBuilder.() -> Unit) {
         urlBuilder = urlBuilder.copy().apply(block)
+        data.refresh()
+    }
+
+    fun updateSearchFilters(
+        newCategory: Int = category,
+        newLanguage: Int = languageFilter,
+        newAdvancedOption: AdvancedSearchOption = advancedSearchOption,
+    ) {
+        if (!urlBuilder.supportsSearchFilters) return
+        category = newCategory
+        languageFilter = newLanguage
+        advancedSearchOption = newAdvancedOption
+        urlBuilder = urlBuilder.withSearchFilters(
+            category = newCategory,
+            language = newLanguage,
+            advancedOption = newAdvancedOption,
+        )
         data.refresh()
     }
 
@@ -562,28 +580,25 @@ fun AnimatedVisibilityScope.GalleryListScreen(
                     categories = galleryCategoryChips(),
                     selectedCategory = category,
                     allLabel = stringResource(R.string.category_all),
-                    onSelectCategory = { newCat ->
-                        category = newCat
-                        // Category changes start a new query; discard the previous paging cursor.
-                        updateUrlBuilder {
-                            setRange(0)
-                            this.category = newCat
-                        }
-                    },
+                    onSelectCategory = { newCategory -> updateSearchFilters(newCategory = newCategory) },
                 )
             }
         } else {
             null
         },
-        filter = {
-            SearchFilter(
-                category = category,
-                onCategoryChange = { category = it },
-                language = languageFilter,
-                onLanguageChange = { languageFilter = it },
-                advancedOption = advancedSearchOption,
-                onAdvancedOptionChange = { advancedSearchOption = it },
-            )
+        filter = if (urlBuilder.supportsSearchFilters) {
+            {
+                SearchFilter(
+                    category = category,
+                    onCategoryChange = { newCategory -> updateSearchFilters(newCategory = newCategory) },
+                    language = languageFilter,
+                    onLanguageChange = { newLanguage -> updateSearchFilters(newLanguage = newLanguage) },
+                    advancedOption = advancedSearchOption,
+                    onAdvancedOptionChange = { newAdvancedOption -> updateSearchFilters(newAdvancedOption = newAdvancedOption) },
+                )
+            }
+        } else {
+            null
         },
         floatingActionButton = {
             val gotoTitle = stringResource(R.string.go_to)

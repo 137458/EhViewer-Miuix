@@ -3,8 +3,6 @@ plugins {
 }
 
 kotlin {
-    jvm("desktop")
-
     sourceSets {
         commonMain {
             dependencies {
@@ -14,6 +12,9 @@ kotlin {
                 api(projects.core.ui)
                 api(libs.androidx.paging.compose)
                 api(libs.material.kolor)
+                implementation(libs.miuix.blur)
+                implementation(libs.miuix.ui)
+                implementation(libs.miuix.icons.symbol)
                 implementation(libs.miuix.material)
                 implementation(project.dependencies.platform(libs.coil.bom))
                 implementation(libs.coil.compose)

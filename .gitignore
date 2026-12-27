@@ -19,12 +19,7 @@ app/src/main/jniLibs/arm64-v8a/*
 hs_err_pid*.log
 replay_pid*.log
 
-# 桌面 Rust dll 由构建复制，不入库
-desktop/src/desktopMain/resources/native/
-
-# Rust 构建产物与本地工作草稿不入库
-app/src/main/rust/target-desk/
-app/src/main/rust/target-gnudesktop/
+# 本地工作草稿不入库
 .goal/
 
 # 签名材料不入库：只经 RELEASE_STORE_* 属性/环境变量提供

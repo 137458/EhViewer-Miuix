@@ -713,7 +713,7 @@
     <string name="desktop_reader_load_failed">Failed to load gallery</string>
     <string name="desktop_reader_loading_image">Loading image…</string>
     <string name="desktop_reader_loading">Loading…</string>
-    <string name="desktop_reader_page_progress">Page %1$d / %2$d</string>
+    <string name="reader_page_progress">Page %1$d / %2$d</string>
     <string name="settings_reading_direction">Reading direction</string>
     <string name="settings_reading_direction_ltr">Left to right</string>
     <string name="settings_reading_direction_rtl">Right to left (manga)</string>
@@ -730,6 +730,8 @@
     <string name="desktop_error_dns_unresolved">DNS / Host unresolved</string>
     <string name="desktop_error_connection_refused">Connection refused</string>
     <string name="desktop_error_connection_timed_out">Connection timed out</string>
+    <string name="desktop_error_storage_full">Not enough disk space</string>
+    <string name="desktop_error_permission_denied">Permission denied</string>
     <string name="desktop_error_ssl_handshake_failed">SSL handshake failed</string>
     <string name="desktop_anonymous">Anonymous</string>
     <string name="desktop_window_reading">Reading</string>
@@ -854,5 +856,17 @@
     <string name="desktop_ui_scale">Interface Scale</string>
     <string name="desktop_ui_scale_summary">Scale the whole interface; fallback when system DPI scaling is unavailable</string>
     <string name="desktop_a11y_menu">More</string>
+    <string name="desktop_download_add">Download</string>
+    <string name="desktop_download_pause">Pause</string>
+    <string name="desktop_download_resume">Resume</string>
+    <string name="desktop_download_retry">Retry</string>
+    <string name="desktop_download_cancel">Remove download</string>
+    <string name="desktop_download_waiting">Queued</string>
+    <string name="desktop_download_progress">%1$d / %2$d pages</string>
+    <string name="desktop_download_finished">Downloaded</string>
+    <string name="desktop_download_paused">Paused</string>
+    <string name="desktop_download_failed">Failed: %1$s</string>
+    <string name="desktop_download_concurrency">Concurrent gallery downloads</string>
+    <string name="desktop_download_concurrency_summary">Up to %1$d galleries at once</string>
     <!-- Tachiyomi Reader End-->
 </resources>

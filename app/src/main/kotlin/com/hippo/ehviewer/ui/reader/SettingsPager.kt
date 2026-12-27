@@ -10,8 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.ehviewer.core.i18n.R
+import com.ehviewer.core.ui.component.MiuixGlassTabRow
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 private val tabs = intArrayOf(
@@ -30,7 +30,7 @@ fun SettingsPager(isWebtoon: Boolean, modifier: Modifier = Modifier, onPageSelec
     }
     val scope = rememberCoroutineScope()
     val tabTitles = tabs.map { stringResource(id = it) }
-    TabRowWithContour(
+    MiuixGlassTabRow(
         tabs = tabTitles,
         selectedTabIndex = pagerState.currentPage,
         onTabSelected = { index ->

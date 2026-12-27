@@ -24,24 +24,36 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.ehviewer.core.i18n.R
 import com.ehviewer.core.ui.component.LiquidGlassSurface
 import com.ehviewer.core.ui.component.SquircleShape
+import com.ehviewer.core.ui.component.UiIcon
+import com.ehviewer.core.ui.component.UiIconRenderer
+import com.ehviewer.core.ui.icons.EhIcons
+import com.ehviewer.core.ui.icons.filled.GoTo
 import com.ehviewer.core.ui.util.AdaptiveBreakpoints
 import com.ehviewer.core.ui.util.LocalWindowLayout
 import com.hippo.ehviewer.ui.main.NavigationIcon
+import com.hippo.ehviewer.ui.tools.DialogState
+import com.hippo.ehviewer.ui.tools.awaitResult
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val animationSpec = tween<IntOffset>(200)
 
 @Composable
-context(navigator: DestinationsNavigator)
+context(_: DialogState, navigator: DestinationsNavigator)
 fun BoxScope.ReaderAppBars(
     visible: Boolean,
     title: String,
@@ -60,6 +72,7 @@ fun BoxScope.ReaderAppBars(
         enter = slideInVertically(initialOffsetY = { -it }, animationSpec = animationSpec),
         exit = slideOutVertically(targetOffsetY = { -it }, animationSpec = animationSpec),
     ) {
+        val scope = rememberCoroutineScope()
         val windowLayout = LocalWindowLayout.current
         val horizontalPadding = if (windowLayout.isWide) 32.dp else 16.dp
         val verticalPadding = if (windowLayout.isShortLandscape) 6.dp else 12.dp
@@ -101,6 +114,40 @@ fun BoxScope.ReaderAppBars(
                             color = MiuixTheme.colorScheme.onSurfaceSecondary,
                             modifier = Modifier.padding(end = 8.dp),
                         )
+                        val pageDescription = stringResource(
+                            R.string.reader_page_progress,
+                            currentPage,
+                            totalPages,
+                        )
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    val page = awaitResult(currentPage) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.reader_page_progress,
+                                                expectedValue,
+                                                totalPages,
+                                            ),
+                                            style = MiuixTheme.textStyles.body2,
+                                            color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                                        )
+                                        NumberPicker(
+                                            value = expectedValue,
+                                            onValueChange = { expectedValue = it },
+                                            range = 1..totalPages,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                    onSliderValueChange(page)
+                                }
+                            },
+                        ) {
+                            UiIconRenderer(
+                                icon = UiIcon.Vector(EhIcons.Default.GoTo),
+                                contentDescription = pageDescription,
+                            )
+                        }
                     }
                 }
             }

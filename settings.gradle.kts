@@ -39,7 +39,7 @@ plugins {
 
 android {
     compileSdk = 37
-    minSdk = 24
+    minSdk = 33
     targetSdk = 37
     ndkVersion = "29.0.14206865"
     buildToolsVersion = "37.0.0"
@@ -55,4 +55,3 @@ include(":core:data")
 include(":core:i18n")
 include(":core:shell")
 include(":core:ui")
-include(":desktop")

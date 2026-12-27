@@ -19,7 +19,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-// 空态/错误提示的唯一实现：移动端与桌面列表共用。
+// 空态与错误提示的通用实现。
 // retryText 由调用方按各自资源模块传入，避免 core-ui 反向依赖 i18n。
 @Composable
 fun ErrorTip(
