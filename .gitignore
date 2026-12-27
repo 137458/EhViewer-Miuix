@@ -6,10 +6,17 @@
 build
 .cxx
 .kotlin
+/.github/scripts/__pycache__/
+/.tmp-sigcheck/
 *.iml
 .idea
 .vscode
 /captures
+# Local Rust targets from retired non-Android builds
+/app/src/main/rust/target-desk/
+/app/src/main/rust/target-gnudesktop/
+# Local output from the retired desktop build
+/desktop/src/desktopMain/resources/native/ehviewer_rust.dll
 # Android 预编译 libehviewer.so 已入库（见 AGENTS.md 构建节），仅忽略其余本地产物
 app/src/main/jniLibs/*
 !app/src/main/jniLibs/arm64-v8a

@@ -43,14 +43,17 @@
 Windows PowerShell 基础命令：
 
 ```powershell
+py -3 .github/scripts/test_verify_miuix_integration.py
+py -3 .github/scripts/verify-miuix-integration.py
 .\gradlew.bat :core:common:testAndroidHostTest :core:data:testAndroidHostTest :core:i18n:testAndroidHostTest :core:shell:testAndroidHostTest :core:ui:testAndroidHostTest :app:testDefaultDebugUnitTest
 .\gradlew.bat spotlessCheck
+.\gradlew.bat :app:checkNativeLibs
 .\gradlew.bat assembleDefaultRelease
 ```
 
 按修改范围运行有效测试与检查，标准生产构建必须通过。测试失败先定位原因；同一问题连续三次仍未定位时停止并报告。报告区分执行通过、缓存结果、跳过与未执行；构建成功不等于实机验证。
 
-CI 检查 Miuix 接入、`.so` 导出、共享模块 Android host tests、Android 单元测试与格式；不负责 Android Release 构建或实机运行验证，也不发布产物。发版采用本地构建后手动上传 GitHub Release。
+仓库当前未启用 GitHub Actions 验证 workflow。Miuix 接入、`.so` 导出、共享模块 Android host tests、Android 单元测试与格式检查均需按上方命令在本地执行；Release 构建和实机运行验证也由本地完成。发版采用本地构建后手动上传 GitHub Release。
 
 交付遵循全局约定：验证、更新 CHANGELOG、按逻辑变更提交、经 SSH 推送。提交前明确核对暂存文件，禁止 `git add -A`，不混入构建产物和过程文档。无 remote 或网络不可用时保留本地提交并说明状态；不得擅自改写已推送历史。
 

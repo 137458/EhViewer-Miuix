@@ -53,6 +53,18 @@ py -3 .github/scripts/verify-miuix-integration.py
 
 扫描器会检查 Miuix 工件是否共用版本目录、Android 模块中的实际组件消费、已淘汰的导入命名空间是否回流，以及符号图标是否误作普通矢量图渲染。Android host 测试不能替代实机效果验证；修改 shader、窗口材质或无障碍交互后，还需在相应设备验证视觉、触控和无障碍行为。
 
+## COUI 组件试点
+
+COUI 仅由 `:app` 在 Android 层直接依赖，并通过高级设置中的开关控制独立预览入口；共享 `:core:*` 模块不依赖 COUI。版本唯一来源为 `gradle/libs.versions.toml` 中的 `coui` 项，JitPack 仓库通过 `content` 限定到 `com.github.itoseo.coui-kit` 组件组。
+
+`EhCouiTheme` 将当前 Miuix 色板映射到 COUI 主题；预览页面使用 COUI 控件，不与 Miuix 或 Material 控件混用。修改依赖、主题桥接或预览页后运行：
+
+```powershell
+.\gradlew.bat :app:testDefaultDebugUnitTest :app:compileDefaultDebugKotlin
+```
+
+`CouiArchitectureTest` 检查 COUI 导入边界、版本目录坐标和 JitPack 仓库范围；`EhCouiThemeTest` 覆盖主题映射。通过自动化测试不代表已完成实机视觉、触控或系统回退验证。
+
 ## Android Release
 
 Windows PowerShell：
@@ -73,10 +85,10 @@ Linux / macOS Bash：
 
 | 变体 | 最低 Android 版本 | 应用 ID | 版本名后缀 |
 | --- | --- | --- | --- |
-| `default` | 8.0 / API 26 | `moe.tarsin.ehviewer.miuix` | `-miuix` |
-| `marshmallow` | 7.0 / API 24 | `moe.tarsin.ehviewer.m` | `-M` |
+| `default` | 13 / API 33 | `moe.tarsin.ehviewer.miuix` | `-miuix` |
+| `marshmallow` | 13 / API 33 | `moe.tarsin.ehviewer.m` | `-M` |
 
-`marshmallow` 启用 core library desugaring。当前 Release 仅生成 `arm64-v8a` 拆分包，不生成 universal APK。Release 开启代码混淆和资源收缩；向设备安装时使用 Release 包。
+两个变体统一启用 core library desugaring。当前 Release 仅生成 `arm64-v8a` 拆分包，不生成 universal APK。Release 开启代码混淆和资源收缩；向设备安装时使用 Release 包。
 
 ### 版本与签名
 
@@ -103,7 +115,7 @@ Linux / macOS Bash：
 
 ### Android 原生库
 
-仓库包含 `app/src/main/jniLibs/arm64-v8a/libehviewer.so`。默认关闭 `externalNativeBuild`；普通 assemble 使用该文件，并通过 `:app:checkNativeLibs` 检查文件存在性及配置清单中的 JNI 动态导出。该检查不会自动扫描所有 Kotlin 原生声明，新增原生接口时还需维护检查清单和 CI 校验脚本。
+仓库包含 `app/src/main/jniLibs/arm64-v8a/libehviewer.so`。默认关闭 `externalNativeBuild`；普通 assemble 使用该文件，并通过 `:app:checkNativeLibs` 检查文件存在性及配置清单中的 JNI 动态导出。该检查不会自动扫描所有 Kotlin 原生声明，新增原生接口时还需维护检查清单和仓库校验脚本。
 
 修改 `app/src/main/rust/` 或 `app/src/main/cpp/` 后，必须重编并同步提交新的 `.so`：
 
@@ -113,7 +125,7 @@ Linux / macOS Bash：
 
 此命令启用 CMake / Rust。需准备指定 NDK、CMake、[Rust 工具链](../rust-toolchain.toml)及原生依赖构建工具。Windows 的 CMake 分支通过 WSL 执行部分依赖构建，还依赖 WSL 中可用的 Linux Android 工具链和路径配置；仅安装 WSL 不足以保证成功。
 
-从本次原生构建输出中取得对应 ARM64 `.so`，更新入库文件，再移除 `-PbuildNative` 执行标准 Release 构建，确认仓库中的二进制通过检查。新增接口时同步核对 [Android 构建脚本](../app/build.gradle.kts)与 [CI 原生符号校验脚本](../.github/scripts/verify-native-symbols.py)。
+从本次原生构建输出中取得对应 ARM64 `.so`，更新入库文件，再移除 `-PbuildNative` 执行标准 Release 构建，确认仓库中的二进制通过检查。新增接口时同步核对 [Android 构建脚本](../app/build.gradle.kts)与[原生符号校验脚本](../.github/scripts/verify-native-symbols.py)。
 
 出现“缺少 JNI 导出符号”意味着二进制与接口清单不匹配，需修复或重编原生库。`-PskipNativeCheck` 仅用于编译排错，生成 APK 不代表相应原生功能可运行，不能作为发布验证通过的依据。
 
@@ -122,14 +134,16 @@ Linux / macOS Bash：
 Windows PowerShell：
 
 ```powershell
+py -3 .github/scripts/test_verify_miuix_integration.py
+py -3 .github/scripts/verify-miuix-integration.py
 .\gradlew.bat :core:common:testAndroidHostTest :core:data:testAndroidHostTest :core:i18n:testAndroidHostTest :core:shell:testAndroidHostTest :core:ui:testAndroidHostTest :app:testDefaultDebugUnitTest
 .\gradlew.bat spotlessCheck :app:checkNativeLibs
 .\gradlew.bat assembleDefaultRelease
 ```
 
-Linux / macOS Bash 使用 `./gradlew` 替换 `.\gradlew.bat`。Android host tests 不需要安装应用，但不能替代实机视觉、触控和无障碍验证。格式修复可用 `spotlessApply`，执行后检查是否带入无关格式变化。
+Linux / macOS Bash 使用 `python3` 替换 `py -3`、使用 `./gradlew` 替换 `.\gradlew.bat`。Android host tests 不需要安装应用，但不能替代实机视觉、触控和无障碍验证。格式修复可用 `spotlessApply`，执行后检查是否带入无关格式变化。
 
-[CI](../.github/workflows/ci.yml) 在 Ubuntu / JDK 21 上检查 Miuix 依赖接入、入库 `.so` 导出、Android host/unit tests 和格式；它不构建 Android Release，也不执行实机运行验证。Release 构建和设备验证需按修改范围另行执行。
+仓库当前未启用 GitHub Actions 验证 workflow；上述 Python 脚本和 Gradle 命令是本地验证入口。Release 构建和设备验证也需按修改范围在本地执行。
 
 ## 贡献与发布
 
