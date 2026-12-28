@@ -49,6 +49,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Stable
 enum class FabLayoutValue { Hidden, Primary, Expand }
 
+internal fun fabPrimaryVisible(hidden: Boolean, appearProgress: Float): Boolean = !hidden && appearProgress > 0f
+
+internal fun fabExpansionActive(hidden: Boolean, expanded: Boolean): Boolean = !hidden && expanded
+
 @Stable
 @Composable
 fun rememberFabLayoutState(initialValue: FabLayoutValue = FabLayoutValue.Primary) = remember {
@@ -126,9 +130,10 @@ fun FabLayout(
     val updatedHidden by rememberUpdatedState(hidden)
     val updatedExpanded by rememberUpdatedState(expanded)
     val updatedOnExpandChanged = rememberUpdatedState(onExpandChanged)
+    val expansionActive = fabExpansionActive(updatedHidden, updatedExpanded)
     val newState = when {
         updatedHidden -> FabLayoutValue.Hidden
-        updatedExpanded -> FabLayoutValue.Expand
+        expansionActive -> FabLayoutValue.Expand
         else -> FabLayoutValue.Primary
     }
     val state = rememberFabLayoutState(newState)
@@ -155,7 +160,7 @@ fun FabLayout(
     val interval = remember(density) { with(density) { FabInterval.roundToPx() } }
     val padding = remember(density) { with(density) { FabPadding.roundToPx() } }
 
-    if (updatedExpanded && autoCancel) {
+    if (expansionActive && autoCancel) {
         Spacer(
             modifier = Modifier.fillMaxSize().pointerInput(Unit) {
                 detectTapGestures { updatedOnExpandChanged.value(false) }
@@ -164,7 +169,8 @@ fun FabLayout(
     }
 
     val animatedProgress by state.expandProgress.asState()
-    PredictiveBackHandler(updatedExpanded) { flow ->
+    val appearState by state.appearProgress.asState()
+    PredictiveBackHandler(expansionActive) { flow ->
         try {
             state.mutatorMutex.mutate(MutatePriority.UserInput) {
                 flow.collect {
@@ -181,8 +187,8 @@ fun FabLayout(
         modifier = Modifier.fillMaxSize().navigationBarsPadding().snackBarPadding(),
         contentAlignment = Alignment.BottomEnd,
     ) {
-        // 收起态（progress <= 0）不进入组合：alpha=0 的 FAB 仍然可点，会吃掉背后的手势
-        if (!state.appearProgress.isRunning && !updatedHidden && animatedProgress > 0f) {
+        // alpha=0 的 FAB 仍会拦截点击，等展开开始后再加入组合。
+        if (expansionActive && !state.appearProgress.isRunning && animatedProgress > 0f) {
             Box(
                 modifier = Modifier.fillMaxSize().graphicsLayer { alpha = animatedProgress },
                 contentAlignment = Alignment.BottomEnd,
@@ -211,24 +217,25 @@ fun FabLayout(
                 }
             }
         }
-        val appearState by state.appearProgress.asState()
-        FloatingActionButton(
-            onClick = { updatedOnExpandChanged.value(!updatedExpanded) },
-            containerColor = MiuixTheme.colorScheme.primary,
-            modifier = Modifier.padding(16.dp).graphicsLayer {
-                rotationZ = lerp(-90f, 0f, appearState)
-                scaleX = appearState
-                scaleY = appearState
-            },
-        ) {
-            MiuixSymbolIcon(
-                symbol = MiuixIcons.Symbol.Close1,
-                contentDescription = null,
-                tint = MiuixTheme.colorScheme.onPrimary,
-                modifier = Modifier.graphicsLayer {
-                    rotationZ = lerp(-135f, 0f, animatedProgress)
+        if (fabPrimaryVisible(updatedHidden, appearState)) {
+            FloatingActionButton(
+                onClick = { updatedOnExpandChanged.value(!updatedExpanded) },
+                containerColor = MiuixTheme.colorScheme.primary,
+                modifier = Modifier.padding(16.dp).graphicsLayer {
+                    rotationZ = lerp(-90f, 0f, appearState)
+                    scaleX = appearState
+                    scaleY = appearState
                 },
-            )
+            ) {
+                MiuixSymbolIcon(
+                    symbol = MiuixIcons.Symbol.Close1,
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.onPrimary,
+                    modifier = Modifier.graphicsLayer {
+                        rotationZ = lerp(-135f, 0f, animatedProgress)
+                    },
+                )
+            }
         }
     }
 }

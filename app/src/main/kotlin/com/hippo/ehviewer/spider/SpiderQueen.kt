@@ -40,21 +40,25 @@ import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import moe.tarsin.coroutines.runSuspendCatching
 import okio.FileNotFoundException
 import okio.Path
@@ -71,7 +75,7 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
     private val mPageStateLock = Any()
     private val mDownloadedPages = AtomicInt(0)
     private val mFinishedPages = AtomicInt(0)
-    private var mAllFailedNotified = false
+    private val mModeState = SpiderModeState()
 
     private enum class Completion {
         NONE,
@@ -164,8 +168,6 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
         }
     }
 
-    private var downloadMode = false
-
     private val isReady
         get() = this::spiderInfo.isInitialized && this::pageStates.isInitialized
 
@@ -179,11 +181,14 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
             } else {
                 MODE_READ
             }
-            spiderDen.setMode(mode)
-
             // Update download page
             val intoDownloadMode = mode == MODE_DOWNLOAD
-            if (intoDownloadMode && !downloadMode) {
+            if (!intoDownloadMode && mWorkerScope.isDownloadMode) {
+                mModeState.exitDownloadMode { spiderDen.setMode(mode) }
+            } else {
+                spiderDen.setMode(mode)
+            }
+            if (intoDownloadMode && !mWorkerScope.isDownloadMode) {
                 // Clear download state
                 synchronized(mPageStateLock) {
                     val temp: IntArray = pageStates
@@ -199,9 +204,10 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
                     mDownloadedPages.store(0)
                     mFinishedPages.store(0)
                 }
-                mWorkerScope.enterDownloadMode()
+                mModeState.enterDownloadMode {
+                    mWorkerScope.updateRAList((0 until size).toList(), allowDownloadMode = true)
+                }
             }
-            downloadMode = intoDownloadMode
         }
     }
 
@@ -417,9 +423,8 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
             if (mDownloadedPages.load() == pageStates.size) {
                 if (mFinishedPages.load() == pageStates.size) {
                     Completion.ALL_FINISHED
-                } else if (!mAllFailedNotified) {
+                } else if (mModeState.markAllFailedNotified()) {
                     // 只通告一次全部失败
-                    mAllFailedNotified = true
                     Completion.ALL_FAILED
                 } else {
                     Completion.NONE
@@ -508,7 +513,6 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
     }
 
     private val mWorkerScope = object {
-        private val jobs = hashMapOf<Int, Job>()
         private val totalSemaphore = Semaphore(Settings.multiThreadDownload.value)
         private val preloadSemaphore = Semaphore(calculatePreloadSlots(Settings.multiThreadDownload.value))
         private val pTokenLock = Mutex()
@@ -516,78 +520,66 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
         private val showKeyLock = Mutex()
         private val downloadDelay = Settings.downloadDelay.value.milliseconds
         private var lastRequestTime = TimeSource.Monotonic.markNow()
-        var isDownloadMode = false
-            private set
+        val isDownloadMode: Boolean
+            get() = mModeState.isDownloadMode
 
-        @Synchronized
-        fun enterDownloadMode() {
-            if (isDownloadMode) return
-            updateRAList((0 until size).toList())
-            isDownloadMode = true
-        }
-
-        fun updateRAList(list: List<Int>, aliveBound: IntRange = 0..Int.MAX_VALUE) {
-            if (isDownloadMode) return
-            synchronized(jobs) {
-                jobs.forEach { (i, job) ->
-                    if (i !in aliveBound) {
-                        job.cancel()
-                    }
-                }
-                list.forEach {
-                    if (pageStates[it] != STATE_FINISHED && jobs[it]?.isActive != true) {
-                        doLaunchDownloadJob(it, false, isPreload = true)
-                    }
-                }
+        fun updateRAList(
+            list: List<Int>,
+            aliveBound: IntRange = 0..Int.MAX_VALUE,
+            allowDownloadMode: Boolean = false,
+        ) {
+            mModeState.preloadPages(
+                list,
+                aliveBound,
+                { getPageState(it) == STATE_FINISHED },
+                allowDownloadMode,
+            ) {
+                launchPageJob(it, force = false, isPreload = true)
             }
         }
 
-        private fun doLaunchDownloadJob(index: Int, force: Boolean, orgImg: Boolean = false, isPreload: Boolean = false) {
-            val currentJob = jobs[index]
-            val skipHath = force && !orgImg && currentJob?.isActive == true
-            if (force) currentJob?.cancel(CancellationException(FORCE_RETRY))
-            if (currentJob?.isActive != true) {
-                jobs[index] = launch {
-                    runCatching {
-                        if (isPreload) {
-                            preloadSemaphore.withPermit {
-                                totalSemaphore.withPermit {
-                                    doInJob(index, force, orgImg, skipHath)
-                                }
-                            }
-                        } else {
-                            totalSemaphore.withPermit {
-                                doInJob(index, force, orgImg, skipHath)
-                            }
+        private fun launchPageJob(
+            index: Int,
+            force: Boolean,
+            orgImg: Boolean = false,
+            skipHath: Boolean = false,
+            isPreload: Boolean = false,
+        ): Job = launch {
+            runCatching {
+                if (isPreload) {
+                    preloadSemaphore.withPermit {
+                        totalSemaphore.withPermit {
+                            doInJob(index, force, orgImg, skipHath)
                         }
-                    }.onFailure {
-                        if (it is CancellationException) {
-                            if (mReadReference > 0) {
-                                logcat(WORKER_DEBUG_TAG) { "Download image $index cancelled" }
-                                if (it.message != FORCE_RETRY) {
-                                    updatePageState(index, STATE_NONE)
-                                }
-                            }
-                            throw it
-                        }
-                        updatePageState(index, STATE_FAILED, it.displayString())
                     }
+                } else {
+                    totalSemaphore.withPermit { doInJob(index, force, orgImg, skipHath) }
                 }
+            }.onFailure {
+                if (it is CancellationException) {
+                    if (mReadReference > 0) {
+                        logcat(WORKER_DEBUG_TAG) { "Download image $index cancelled" }
+                        if (it.message != FORCE_RETRY) {
+                            updatePageState(index, STATE_NONE)
+                        }
+                    }
+                    throw it
+                }
+                updatePageState(index, STATE_FAILED, it.displayString())
             }
         }
 
         fun launch(index: Int, force: Boolean = false, orgImg: Boolean) {
             check(index in 0 until size)
-            val state = pageStates[index]
-            if (!force && state == STATE_FINISHED) return notifyPageReady(index)
-            if (!isDownloadMode) {
-                synchronized(jobs) { doLaunchDownloadJob(index, force, orgImg, isPreload = false) }
-            }
+            if (!force && getPageState(index) == STATE_FINISHED) return notifyPageReady(index)
             launch {
-                // jobs 由多个线程增删，读取必须在锁内拿到引用后再 join
-                val job = synchronized(jobs) { jobs[index] }
-                job?.join()
-                if (pageStates[index] == STATE_FINISHED) notifyPageReady(index)
+                val ready = mModeState.awaitPageReady(
+                    index,
+                    force,
+                    orgImg,
+                    { getPageState(index) == STATE_FINISHED },
+                ) { skipHath -> launchPageJob(index, force, orgImg, skipHath) }
+                if (ready) notifyPageReady(index)
             }
         }
 
@@ -720,6 +712,134 @@ class SpiderQueen private constructor(val galleryInfo: GalleryInfo) : CoroutineS
         }
     }
     private val pTokenFailedMessage = appCtx.getString(R.string.error_get_ptoken_error)
+}
+
+internal class SpiderModeState {
+    private class PageJob(val job: Job) {
+        @Volatile
+        var cancelledForModeExit: CompletableDeferred<Unit>? = null
+    }
+
+    @Volatile
+    var isDownloadMode = false
+        private set
+
+    private var allFailedNotified = false
+    private var modeExitSignal: CompletableDeferred<Unit>? = null
+    private val jobs = hashMapOf<Int, PageJob>()
+
+    fun enterDownloadMode(schedule: () -> Unit) {
+        val entered = synchronized(this) {
+            if (isDownloadMode) return
+            allFailedNotified = false
+            modeExitSignal = CompletableDeferred()
+            isDownloadMode = true
+            true
+        }
+        if (entered) {
+            try {
+                schedule()
+            } catch (t: Throwable) {
+                synchronized(this) {
+                    if (isDownloadMode) {
+                        isDownloadMode = false
+                        modeExitSignal?.completeExceptionally(t)
+                        modeExitSignal = null
+                    }
+                }
+                throw t
+            }
+        }
+    }
+
+    suspend fun exitDownloadMode(onJobsCancelled: suspend () -> Unit = {}) {
+        val (modeExited, jobsToCancel) = synchronized(this) {
+            if (!isDownloadMode) return
+            val signal = modeExitSignal ?: CompletableDeferred<Unit>().also { modeExitSignal = it }
+            val jobsToCancel = jobs.values.toSet().also { currentJobs ->
+                currentJobs.forEach { it.cancelledForModeExit = signal }
+            }
+            signal to jobsToCancel
+        }
+        withContext(NonCancellable) {
+            try {
+                jobsToCancel.forEach { it.job.cancel() }
+                jobsToCancel.map { it.job }.joinAll()
+                onJobsCancelled()
+            } finally {
+                synchronized(this@SpiderModeState) {
+                    jobs.entries.removeAll { (_, job) -> job in jobsToCancel }
+                    allFailedNotified = false
+                    isDownloadMode = false
+                    modeExitSignal = null
+                    modeExited.complete(Unit)
+                }
+            }
+        }
+    }
+
+    fun preloadPages(
+        pages: List<Int>,
+        aliveBound: IntRange,
+        isPageReady: (Int) -> Boolean,
+        allowDownloadMode: Boolean = false,
+        launchWorker: (Int) -> Job,
+    ) {
+        val readyPages = pages.filterTo(hashSetOf(), isPageReady)
+        synchronized(this) {
+            if (isDownloadMode && !allowDownloadMode) return
+            val currentModeExitSignal = if (isDownloadMode) modeExitSignal else null
+            jobs.forEach { (index, pageJob) ->
+                if (index !in aliveBound) pageJob.job.cancel()
+            }
+            pages.forEach { index ->
+                if (index !in readyPages && jobs[index]?.job?.isActive != true) {
+                    jobs[index] = PageJob(launchWorker(index)).also {
+                        it.cancelledForModeExit = currentModeExitSignal
+                    }
+                }
+            }
+        }
+    }
+
+    suspend fun awaitPageReady(
+        index: Int,
+        force: Boolean,
+        orgImg: Boolean,
+        isPageReady: () -> Boolean,
+        launchWorker: (skipHath: Boolean) -> Job,
+    ): Boolean {
+        while (true) {
+            if (!force && isPageReady()) return true
+            val pageJob = synchronized(this) {
+                val currentJob = jobs[index]
+                if (isDownloadMode) {
+                    currentJob?.cancelledForModeExit = modeExitSignal
+                    currentJob
+                } else {
+                    val skipHath = force && !orgImg && currentJob?.job?.isActive == true
+                    if (force) currentJob?.job?.cancel(CancellationException(FORCE_RETRY))
+                    if (currentJob?.job?.isActive == true) {
+                        currentJob
+                    } else {
+                        PageJob(launchWorker(skipHath)).also { jobs[index] = it }
+                    }
+                }
+            } ?: return isPageReady()
+            pageJob.job.join()
+            if (isPageReady()) return true
+            val modeExited = pageJob.cancelledForModeExit
+            if (modeExited == null) return false
+            modeExited.await()
+        }
+    }
+
+    @Synchronized
+    fun markAllFailedNotified(): Boolean {
+        if (allFailedNotified) return false
+        allFailedNotified = true
+        return true
+    }
 }
 
 fun calculateBackoffDelay(retries: Int, baseDelayMs: Long = 500L, maxDelayMs: Long = 8000L): Long {

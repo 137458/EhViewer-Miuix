@@ -1,6 +1,9 @@
 package com.hippo.ehviewer.download
 
+import com.ehviewer.core.database.model.DownloadEntity
+import com.ehviewer.core.database.model.DownloadInfo
 import com.ehviewer.core.database.model.DownloadLabel
+import com.ehviewer.core.database.model.GalleryEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -61,7 +64,35 @@ class DownloadManagerTest {
         assertFalse(isSafeDownloadDirname(".."))
         assertFalse(isSafeDownloadDirname("."))
         assertFalse(isSafeDownloadDirname("../other"))
+        assertFalse(isSafeDownloadDirname("/outside"))
+        assertFalse(isSafeDownloadDirname("C:/outside"))
+        assertFalse(isSafeDownloadDirname("C:\\outside"))
+        assertFalse(isSafeDownloadDirname("\\\\server\\share"))
         assertFalse(isSafeDownloadDirname("a/b"))
         assertFalse(isSafeDownloadDirname("a\\b"))
+    }
+
+    @Test
+    fun downloadDir_returnsNullForUnsafeCachedDirnames() {
+        val gallery = GalleryEntity(
+            gid = 7,
+            token = "token",
+            title = "title",
+            titleJpn = null,
+            thumbKey = null,
+            category = 0,
+            posted = null,
+            uploader = null,
+            rating = 0f,
+            simpleTags = null,
+            pages = 1,
+            simpleLanguage = null,
+            favoriteSlot = -1,
+        )
+
+        for (dirname in listOf("../outside", "/outside", "C:\\outside", "nested/gallery")) {
+            val info = DownloadInfo(gallery, dirname, downloadInfo = DownloadEntity(gid = gallery.gid))
+            assertNull(info.downloadDir, dirname)
+        }
     }
 }

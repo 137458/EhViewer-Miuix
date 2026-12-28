@@ -123,6 +123,14 @@ private fun normalize(degree: Float) = (degree - 2 * PI * floor(degree / (2 * PI
 // Convert 2d euclidean space partial circle to UI Offset
 private fun numberOffsetToUIOffset(heightPx: Int, number: Float) = IntOffset(0, -(heightPx * 2 * number).toInt())
 
+internal fun rollingNumberDigits(number: Int): String = "${abs(number.toLong())}"
+
+internal fun rollingNumberPaddingCount(length: Int, digitCount: Int, isNegative: Boolean): Int {
+    val occupied = digitCount.toLong().coerceAtLeast(0L) + if (isNegative) 1L else 0L
+    val width = length.toLong().coerceAtLeast(occupied)
+    return (width - occupied).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+}
+
 @Composable
 fun RollingNumber(
     number: Int,
@@ -135,7 +143,7 @@ fun RollingNumber(
     val isNegative = number < 0
     val resolvedStyle = if (style == TextStyle.Default) MiuixTheme.textStyles.body1 else style
     val textColor = color.takeOrElse { resolvedStyle.color.takeOrElse { MiuixTheme.colorScheme.onSurface } }
-    val string = remember(number) { "${abs(number)}" }
+    val string = remember(number) { rollingNumberDigits(number) }
     val transition = updateTransition(string)
     val styleNoSpacing = resolvedStyle.merge(color = textColor).copy(letterSpacing = TextUnit.Unspecified)
     val size = rememberTextStyleNumberMaxSize(resolvedStyle)
@@ -200,7 +208,7 @@ fun RollingNumber(
             }
         }
         if (length != null) {
-            items(length - max - if (isNegative) 1 else 0) {
+            items(rollingNumberPaddingCount(length, max, isNegative)) {
                 Spacer(Modifier.size(size))
             }
         }

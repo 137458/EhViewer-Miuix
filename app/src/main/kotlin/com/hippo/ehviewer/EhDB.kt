@@ -41,6 +41,7 @@ import com.ehviewer.core.files.sendTo
 import com.ehviewer.core.model.GalleryInfo
 import com.ehviewer.core.util.logcat
 import com.hippo.ehviewer.download.DownloadManager
+import com.hippo.ehviewer.download.isSafeDownloadDirname
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.flow.Flow
 import kotlinx.io.readByteArray
@@ -150,9 +151,14 @@ object EhDB {
         dao.deleteByKey(gid)
     }
 
-    private suspend fun importDownloadDirname(downloadDirnameList: List<DownloadDirname>) {
+    private suspend fun importDownloadDirname(downloadDirnameList: List<DownloadDirname>): Map<Long, String> {
         val dao = db.downloadDirnameDao()
-        dao.insertOrIgnore(downloadDirnameList)
+        dao.insertOrIgnore(safeDownloadDirnamesForImport(downloadDirnameList))
+        val importedGids = downloadDirnameList.asSequence().mapTo(mutableSetOf()) { it.gid }
+        return dao.list()
+            .asSequence()
+            .filter { it.gid in importedGids && isSafeDownloadDirname(it.dirname) }
+            .associate { it.gid to it.dirname }
     }
 
     val downloadsCountByLabel
@@ -372,11 +378,12 @@ object EhDB {
                 addMigrations(Schema17to18())
             }
             try {
+                var importedDirnames = emptyMap<Long, String>()
                 db.useWriterConnection { conn ->
                     conn.immediateTransaction {
                         db.galleryDao().insertOrIgnore(oldDB.galleryDao().list())
                         db.progressDao().insertOrIgnore(oldDB.progressDao().list())
-                        importDownloadDirname(oldDB.downloadDirnameDao().list())
+                        importedDirnames = importDownloadDirname(oldDB.downloadDirnameDao().list())
                         importHistoryInfo(oldDB.historyDao().list())
                         importQuickSearch(importableQuickSearch(oldDB.quickSearchDao().list()))
                         importLocalFavorites(oldDB.localFavoritesDao().list())
@@ -386,7 +393,12 @@ object EhDB {
                 // DownloadManager caches download rows outside the database, so these merges run in
                 // their own transactions instead of one big write transaction.
                 DownloadManager.addDownloadLabel(oldDB.downloadLabelDao().list())
-                DownloadManager.addDownload(oldDB.downloadsDao().joinList().asReversed())
+                DownloadManager.addDownload(
+                    normalizeDownloadInfosForImport(
+                        oldDB.downloadsDao().joinList().asReversed(),
+                        importedDirnames,
+                    ),
+                )
                 oldDB.filterDao().list().forEach {
                     addFilter(it)
                 }
@@ -424,4 +436,13 @@ object EhDB {
             q.position = index + offset
         }
     }
+}
+
+internal fun safeDownloadDirnamesForImport(downloadDirnameList: List<DownloadDirname>): List<DownloadDirname> = downloadDirnameList.filter { isSafeDownloadDirname(it.dirname) }
+
+internal fun normalizeDownloadInfosForImport(
+    downloadInfoList: List<DownloadInfo>,
+    dirnameByGid: Map<Long, String>,
+): List<DownloadInfo> = downloadInfoList.map { info ->
+    info.copy(dirname = dirnameByGid[info.gid])
 }

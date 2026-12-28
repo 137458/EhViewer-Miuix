@@ -67,12 +67,13 @@ internal object UpdateNotifications {
         if (!canNotify(context)) return
         ensureChannel(context)
 
+        val internalToken = if (installAction) InternalIntentGuard.persistentToken ?: return else null
+
         val openApp = Intent(context, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             if (installAction) {
                 action = ACTION_INSTALL_UPDATE
-                // CONTRACT-6: 进程内 nonce，MainActivity 据此区分自建 intent 与外部伪造
-                putExtra(InternalIntentGuard.EXTRA_TOKEN, InternalIntentGuard.token)
+                putExtra(InternalIntentGuard.EXTRA_TOKEN, internalToken)
             }
         }
         val contentIntent = PendingIntent.getActivity(

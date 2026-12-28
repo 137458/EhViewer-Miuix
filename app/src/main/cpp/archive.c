@@ -34,6 +34,7 @@
 
 #include "natsort/strnatcmp.h"
 #include "ehviewer.h"
+#include "archive_ext.h"
 
 typedef struct {
     int using;
@@ -65,42 +66,13 @@ static entry *entries = NULL;
 static size_t entryCount = 0;
 static ssize_t max_file_size = 0;
 
-#define SUPPORT_EXT_COUNT 11
-
-const char supportExt[SUPPORT_EXT_COUNT][5] = {
-        "jpeg",
-        "jpg",
-        "png",
-        "gif",
-        "webp",
-        "bmp",
-        "ico",
-        "wbmp",
-        "heic",
-        "heif",
-        "avif"
-};
-
-static inline int filename_is_playable_file(const char *name) {
-    if (!name)
-        return false;
-    const char *dotptr = strrchr(name, '.');
-    if (!dotptr++)
-        return false;
-    int i;
-    for (i = 0; i < SUPPORT_EXT_COUNT; i++)
-        if (strcmp(dotptr, supportExt[i]) == 0)
-            return true;
-    return false;
-}
-
 static inline bool archive_entry_is_file(struct archive_entry *entry) {
     return archive_entry_filetype(entry) == AE_IFREG;
 }
 
 static inline bool archive_entry_is_playable(struct archive_entry *entry) {
     return archive_entry_is_file(entry) &&
-           filename_is_playable_file(archive_entry_pathname(entry));
+           archive_filename_is_playable_file(archive_entry_pathname(entry));
 }
 
 static inline int compare_entries(const void *a, const void *b) {
@@ -126,7 +98,7 @@ static void archive_map_entries_index(archive_ctx *ctx, bool sort) {
     bool zero_copy = true;
     while (archive_read_next_header(ctx->arc, &ctx->entry) == ARCHIVE_OK) {
         const char *name = archive_entry_pathname(ctx->entry);
-        if (archive_entry_is_file(ctx->entry) && filename_is_playable_file(name)) {
+        if (archive_entry_is_file(ctx->entry) && archive_filename_is_playable_file(name)) {
             entries[count].filename = strdup(name);
             entries[count].index = count;
             ssize_t size = archive_entry_size(ctx->entry);

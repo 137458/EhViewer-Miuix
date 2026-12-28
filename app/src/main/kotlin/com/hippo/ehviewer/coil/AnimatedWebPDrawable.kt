@@ -20,7 +20,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -65,7 +64,7 @@ class AnimatedWebPDrawable(private val source: ByteBuffer) : Drawable(), Animata
             throw e
         }
         // Coil 内存缓存驱逐不会调用 dispose()，靠引用队列兜底回收 native 解码器
-        DecoderCleaner.register(this, decoder)
+        DecoderCleaner.register(this, decoder, source)
     }
 
     override fun getIntrinsicWidth() = width
@@ -158,7 +157,7 @@ class AnimatedWebPDrawable(private val source: ByteBuffer) : Drawable(), Animata
     private fun destroyDecoder() {
         val handle = decoder.getAndSet(0L)
         if (handle != 0L) {
-            nativeDestroyDecoder(handle)
+            destroyWebPDecoder(handle, source)
         }
     }
 
@@ -167,8 +166,10 @@ class AnimatedWebPDrawable(private val source: ByteBuffer) : Drawable(), Animata
         stop()
         // 销毁 native 解码器等解码协程收尾需要阻塞；放到 IO 上做，避免主线程 runBlocking 卡 UI
         disposeScope.launch {
-            decodeScope.coroutineContext.job.cancelAndJoin()
-            destroyDecoder()
+            releaseWebPResourcesAfterDecode(
+                decodeJob = decodeScope.coroutineContext.job,
+                destroyDecoder = ::destroyDecoder,
+            )
             mainScope.coroutineContext.job.cancel()
         }
     }
@@ -184,13 +185,22 @@ class AnimatedWebPDrawable(private val source: ByteBuffer) : Drawable(), Animata
 private class PendingDecoderCleanup(
     drawable: AnimatedWebPDrawable,
     private val decoder: AtomicLong,
+    private val source: ByteBuffer,
     queue: ReferenceQueue<AnimatedWebPDrawable>,
 ) : WeakReference<AnimatedWebPDrawable>(drawable, queue) {
     fun clean() {
         val handle = decoder.getAndSet(0L)
         if (handle != 0L) {
-            nativeDestroyDecoder(handle)
+            destroyWebPDecoder(handle, source)
         }
+    }
+}
+
+private fun destroyWebPDecoder(handle: Long, source: ByteBuffer) {
+    try {
+        nativeDestroyDecoder(handle)
+    } finally {
+        java.lang.ref.Reference.reachabilityFence(source)
     }
 }
 
@@ -201,7 +211,7 @@ private object DecoderCleaner {
     @Volatile
     private var thread: Thread? = null
 
-    fun register(drawable: AnimatedWebPDrawable, decoder: AtomicLong) {
+    fun register(drawable: AnimatedWebPDrawable, decoder: AtomicLong, source: ByteBuffer) {
         if (thread == null) {
             synchronized(this) {
                 if (thread == null) {
@@ -212,7 +222,7 @@ private object DecoderCleaner {
                 }
             }
         }
-        pending += PendingDecoderCleanup(drawable, decoder, queue)
+        pending += PendingDecoderCleanup(drawable, decoder, source, queue)
     }
 
     private fun loop() {

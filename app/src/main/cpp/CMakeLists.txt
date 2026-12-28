@@ -1,5 +1,15 @@
 cmake_minimum_required(VERSION 3.14)
 project(ehviewer C)
+
+option(EHVIEWER_BUILD_ARCHIVE_EXT_TEST "Build the archive extension host test" OFF)
+if (EHVIEWER_BUILD_ARCHIVE_EXT_TEST)
+    enable_testing()
+    add_executable(archive_ext_test tests/archive_ext_test.c)
+    target_compile_features(archive_ext_test PRIVATE c_std_11)
+    add_test(NAME archive_ext_test COMMAND archive_ext_test)
+    return()
+endif ()
+
 include(ExternalProject)
 include(FetchContent)
 

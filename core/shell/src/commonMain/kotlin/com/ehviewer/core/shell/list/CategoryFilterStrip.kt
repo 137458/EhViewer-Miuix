@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,6 +39,23 @@ data class CategoryChipSpec(
     val label: String,
     val color: Color,
 )
+
+internal fun categorySelectionAfterToggle(currentSelection: Int, categoryFlag: Int, checked: Boolean): Int {
+    if (checked) {
+        return if (currentSelection == CategoryChipFlags.ALL || currentSelection <= 0) {
+            categoryFlag
+        } else {
+            currentSelection or categoryFlag
+        }
+    }
+
+    val newSelection = currentSelection and categoryFlag.inv()
+    return if (newSelection == 0) CategoryChipFlags.ALL else newSelection
+}
+
+internal fun categoryPillIsChecked(selectedCategory: Int, categoryFlag: Int): Boolean = selectedCategory > 0 &&
+    selectedCategory != CategoryChipFlags.ALL &&
+    selectedCategory and categoryFlag != 0
 
 // 分类位掩码（与移动端 EhUtils.ALL_CATEGORY 同值）；「全部」态在 UI 层仅作高亮判定
 object CategoryChipFlags {
@@ -70,8 +88,7 @@ fun CategoryFilterStrip(
         items(categories, key = { it.flag }) { spec ->
             CategoryPill(
                 spec = spec,
-                selected = selectedCategory > 0 && selectedCategory and spec.flag != 0,
-                isAllSelected = selectedCategory == CategoryChipFlags.ALL || selectedCategory <= 0,
+                selected = categoryPillIsChecked(selectedCategory, spec.flag),
                 currentSelection = selectedCategory,
                 onSelectCategory = onSelectCategory,
             )
@@ -103,8 +120,7 @@ fun CategoryPillRow(
         categories.forEach { spec ->
             CategoryPill(
                 spec = spec,
-                selected = selectedCategory > 0 && selectedCategory and spec.flag != 0,
-                isAllSelected = selectedCategory == CategoryChipFlags.ALL || selectedCategory <= 0,
+                selected = categoryPillIsChecked(selectedCategory, spec.flag),
                 currentSelection = selectedCategory,
                 onSelectCategory = onCategoryChange,
             )
@@ -148,7 +164,6 @@ private fun CategoryAllPill(
 private fun CategoryPill(
     spec: CategoryChipSpec,
     selected: Boolean,
-    isAllSelected: Boolean,
     currentSelection: Int,
     onSelectCategory: (Int) -> Unit,
 ) {
@@ -162,17 +177,9 @@ private fun CategoryPill(
         refractionHeight = 8.dp,
         refractionAmount = 8.dp,
         modifier = Modifier
-            .semantics { this.selected = selected }
-            .clickable(role = Role.RadioButton) {
+            .toggleable(value = selected, role = Role.Checkbox) { checked ->
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                if (selected) {
-                    val newCat = currentSelection and spec.flag.inv()
-                    onSelectCategory(if (newCat == 0) CategoryChipFlags.ALL else newCat)
-                } else if (isAllSelected) {
-                    onSelectCategory(spec.flag)
-                } else {
-                    onSelectCategory(currentSelection or spec.flag)
-                }
+                onSelectCategory(categorySelectionAfterToggle(currentSelection, spec.flag, checked))
             },
     ) {
         Row(

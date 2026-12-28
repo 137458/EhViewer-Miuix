@@ -43,6 +43,7 @@ import com.hippo.ehviewer.coil.read
 import com.hippo.ehviewer.coil.suspendEdit
 import com.hippo.ehviewer.download.DownloadManager
 import com.hippo.ehviewer.download.downloadLocation
+import com.hippo.ehviewer.download.isSafeDownloadDirname
 import com.hippo.ehviewer.download.tempDownloadDir
 import com.hippo.ehviewer.image.PathSource
 import com.hippo.ehviewer.jni.archiveWriteClose
@@ -110,7 +111,7 @@ class SpiderDen(val info: GalleryInfo) {
         get() = tempDownloadDir.takeIf { saveAsCbz } ?: downloadDir
 
     constructor(info: GalleryInfo, dirname: String) : this(info) {
-        downloadDir = downloadLocation / dirname
+        downloadDir = downloadDirPath(downloadLocation, dirname)
     }
 
     @Volatile
@@ -429,10 +430,12 @@ private val FileHashRegex = Regex("/h/([0-9a-f]{40})")
 fun perFilename(index: Int, extension: String = ""): String = "%08d.%s".format(index + 1, extension)
 
 suspend fun GalleryInfo.downloadDirname(): String {
-    var dirname = EhDB.getDownloadDirname(gid)
-    if (dirname == null) {
+    val storedDirname = EhDB.getDownloadDirname(gid)
+    val dirname = resolveDownloadDirname(storedDirname) {
         val title = getSuitableTitle(this)
-        dirname = FileUtils.sanitizeFilename("$gid-$title")
+        FileUtils.sanitizeFilename("$gid-$title")
+    }
+    if (dirname != storedDirname) {
         EhDB.putDownloadDirname(gid, dirname)
     }
     return dirname
@@ -442,3 +445,7 @@ suspend fun getGalleryDownloadDir(info: GalleryInfo): Path {
     val dirname = info.downloadDirname()
     return downloadLocation / dirname
 }
+
+internal fun resolveDownloadDirname(storedDirname: String?, create: () -> String): String = storedDirname?.takeIf(::isSafeDownloadDirname) ?: create()
+
+internal fun downloadDirPath(downloadLocation: Path, dirname: String): Path? = dirname.takeIf(::isSafeDownloadDirname)?.let { downloadLocation / it }

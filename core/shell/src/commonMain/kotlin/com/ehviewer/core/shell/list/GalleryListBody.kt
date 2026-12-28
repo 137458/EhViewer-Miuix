@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
@@ -125,7 +124,8 @@ fun GalleryListBody(
                 val thumbColumns = WindowLayout.thumbGridColumns(availableWidthDp, thumbColumnsConfigured)
                 LoadMoreEffectStaggered(thumbListState, items.size, onLoadMore)
                 FastScrollLazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(thumbColumns),
+                    columns = thumbColumns,
+                    fullLineItemIndices = if (showLoadMoreIndicator) setOf(items.size) else emptySet(),
                     modifier = Modifier.fillMaxSize(),
                     state = thumbListState,
                     contentPadding = contentPadding + PaddingValues(GALLERY_LIST_MARGIN_H, GALLERY_LIST_MARGIN_V),

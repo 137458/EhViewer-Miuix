@@ -61,6 +61,29 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal enum class NotificationActivityIntent {
+    DOWNLOADING,
+    DOWNLOADED,
+}
+
+internal data class NotificationActivityPendingIntentSpec(
+    val requestCode: Int,
+    val action: String,
+)
+
+private const val REQUEST_CODE_DOWNLOADING_ACTIVITY = 0xD01
+private const val REQUEST_CODE_DOWNLOADED_ACTIVITY = 0xD02
+
+internal fun notificationActivityPendingIntentSpec(
+    target: NotificationActivityIntent,
+): NotificationActivityPendingIntentSpec = NotificationActivityPendingIntentSpec(
+    requestCode = when (target) {
+        NotificationActivityIntent.DOWNLOADING -> REQUEST_CODE_DOWNLOADING_ACTIVITY
+        NotificationActivityIntent.DOWNLOADED -> REQUEST_CODE_DOWNLOADED_ACTIVITY
+    },
+    action = DownloadService.ACTION_START_DOWNLOADSCENE,
+)
+
 class DownloadService :
     Service(),
     DownloadManager.DownloadListener,
@@ -176,23 +199,28 @@ class DownloadService :
         val piClear = PendingIntent.getBroadcast(this, 0, clearIntent, PendingIntent.FLAG_IMMUTABLE)
         val bundle = Bundle()
         bundle.putString(KEY_ACTION, ACTION_CLEAR_DOWNLOAD_SERVICE)
-        val activityIntent = Intent(this, MainActivity::class.java)
-        activityIntent.action = ACTION_START_DOWNLOADSCENE
-        activityIntent.putExtra(ACTION_START_DOWNLOADSCENE_ARGS, bundle)
-        activityIntent.putExtra(InternalIntentGuard.EXTRA_TOKEN, InternalIntentGuard.token)
-        val piActivity = PendingIntent.getActivity(
-            this,
-            0,
-            activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val pendingIntentSpec = notificationActivityPendingIntentSpec(NotificationActivityIntent.DOWNLOADED)
+        val piActivity = InternalIntentGuard.persistentToken?.let { token ->
+            val activityIntent = Intent(this, MainActivity::class.java)
+            activityIntent.action = pendingIntentSpec.action
+            activityIntent.putExtra(ACTION_START_DOWNLOADSCENE_ARGS, bundle)
+            activityIntent.putExtra(InternalIntentGuard.EXTRA_TOKEN, token)
+            PendingIntent.getActivity(
+                this,
+                pendingIntentSpec.requestCode,
+                activityIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
         val builder = NotificationCompat.Builder(applicationContext, channelId)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(getString(R.string.stat_download_done_title))
             .setDeleteIntent(piClear)
             .setOngoing(false)
             .setAutoCancel(true)
-            .setContentIntent(piActivity)
+        if (piActivity != null) {
+            builder.setContentIntent(piActivity)
+        }
         return NotificationHandler(this, notifyManager, builder, ID_DOWNLOADED)
             .apply { launch { run() } }
     }
@@ -225,22 +253,27 @@ class DownloadService :
     override fun onStart(info: DownloadInfo) {
         val bundle = Bundle()
         bundle.putLong(KEY_GID, info.gid)
-        val activityIntent = Intent(this, MainActivity::class.java)
-        activityIntent.action = ACTION_START_DOWNLOADSCENE
-        activityIntent.putExtra(ACTION_START_DOWNLOADSCENE_ARGS, bundle)
-        activityIntent.putExtra(InternalIntentGuard.EXTRA_TOKEN, InternalIntentGuard.token)
-        val piActivity = PendingIntent.getActivity(
-            this,
-            0,
-            activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val pendingIntentSpec = notificationActivityPendingIntentSpec(NotificationActivityIntent.DOWNLOADING)
+        val piActivity = InternalIntentGuard.persistentToken?.let { token ->
+            val activityIntent = Intent(this, MainActivity::class.java)
+            activityIntent.action = pendingIntentSpec.action
+            activityIntent.putExtra(ACTION_START_DOWNLOADSCENE_ARGS, bundle)
+            activityIntent.putExtra(InternalIntentGuard.EXTRA_TOKEN, token)
+            PendingIntent.getActivity(
+                this,
+                pendingIntentSpec.requestCode,
+                activityIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
         downloadingNotification.run {
             builder.setContentTitle(EhUtils.getSuitableTitle(info))
                 .setContentText(null)
                 .setSubText(null)
                 .setProgress(0, 0, true)
-                .setContentIntent(piActivity)
+            if (piActivity != null) {
+                builder.setContentIntent(piActivity)
+            }
             startForeground()
         }
     }

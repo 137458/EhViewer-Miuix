@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -669,7 +668,7 @@ fun AnimatedVisibilityScope.DownloadsScreen(navigator: DestinationsNavigator) = 
                     // 横屏/宽屏下按可用宽度补足列数，避免固定列数把缩略图拉得过宽
                     val thumbColumns = WindowLayout.thumbGridColumns(availableWidthDp, configuredThumbColumns)
                     FastScrollLazyVerticalStaggeredGrid(
-                        columns = StaggeredGridCells.Fixed(thumbColumns),
+                        columns = thumbColumns,
                         modifier = Modifier.nestedScroll(searchBarConnection).fillMaxSize(),
                         contentPadding = realPadding,
                         verticalItemSpacing = gridInterval,

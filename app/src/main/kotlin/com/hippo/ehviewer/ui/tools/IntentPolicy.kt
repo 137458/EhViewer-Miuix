@@ -4,7 +4,7 @@ package com.hippo.ehviewer.ui.tools
  * 外部可触达 intent 的准入判定。
  *
  * MainActivity 的 action 会收到任意第三方 intent：
- * - 内部控件类 action（下载页跳转、安装更新）必须携带进程内 nonce，否则拒绝；
+ * - 内部控件类 action（下载页跳转、安装更新）必须携带应用私有令牌，否则拒绝；
  * - `file://` URI 不得指向应用私有目录（dataDir/filesDir/cacheDir），否则外部可借阅读器读取私有数据。
  */
 object IntentPolicy {
@@ -15,9 +15,10 @@ object IntentPolicy {
     fun isInternalIntentTrusted(
         action: String?,
         extraToken: String?,
-        expectedToken: String,
+        expectedToken: String?,
         restrictedActions: Collection<String>,
-    ): Boolean = !requiresInternalToken(action, restrictedActions) || extraToken == expectedToken
+    ): Boolean = !requiresInternalToken(action, restrictedActions) ||
+        (expectedToken?.isNotBlank() == true && extraToken == expectedToken)
 
     /** path 是否等于或在任一受保护目录内（按路径段边界比较，避免 `/a/b` 误伤 `/a/bc`）。 */
     fun isInsideAnyDir(path: String?, dirs: Collection<String>): Boolean {

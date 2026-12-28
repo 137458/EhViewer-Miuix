@@ -56,7 +56,8 @@ fun FastScrollLazyVerticalGrid(
 
 @Composable
 fun FastScrollLazyVerticalStaggeredGrid(
-    columns: StaggeredGridCells,
+    columns: Int,
+    fullLineItemIndices: Set<Int> = emptySet(),
     modifier: Modifier = Modifier,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues.Zero,
@@ -68,7 +69,7 @@ fun FastScrollLazyVerticalStaggeredGrid(
 ) {
     Box {
         LazyVerticalStaggeredGrid(
-            columns = columns,
+            columns = StaggeredGridCells.Fixed(columns),
             modifier = modifier,
             state = state,
             contentPadding = contentPadding,
@@ -79,7 +80,7 @@ fun FastScrollLazyVerticalStaggeredGrid(
             content = content,
         )
         VerticalScrollbar(
-            adapter = rememberScrollbarAdapter(state),
+            adapter = rememberScrollbarAdapter(state, columns, fullLineItemIndices),
             isScrollInProgress = state.isScrollInProgress,
             modifier = Modifier.align(Alignment.TopEnd),
             contentPadding = contentPadding,

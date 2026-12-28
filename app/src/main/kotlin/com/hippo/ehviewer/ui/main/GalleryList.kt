@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridItemScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
@@ -160,7 +159,8 @@ fun GalleryList(
                 // 横屏/宽屏下按可用宽度补足列数，避免固定列数把缩略图拉得过宽
                 val thumbColumns = WindowLayout.thumbGridColumns(availableWidthDp, configuredThumbColumns)
                 FastScrollLazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(thumbColumns),
+                    columns = thumbColumns,
+                    fullLineItemIndices = if (showLoadStateIndicator) setOf(data.itemCount) else emptySet(),
                     modifier = contentModifier.fillMaxSize(),
                     state = thumbListState,
                     contentPadding = contentPadding + PaddingValues(marginH, marginV),

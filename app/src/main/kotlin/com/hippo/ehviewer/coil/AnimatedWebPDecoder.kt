@@ -28,10 +28,15 @@ class AnimatedWebPDecoder(private val source: ByteBuffer) : Decoder {
             result: SourceFetchResult,
             options: Options,
             imageLoader: ImageLoader,
-        ) = if (DecodeUtils.isAnimatedWebP(result.source.source())) {
-            result.source.toByteBufferOrNull()?.let { AnimatedWebPDecoder(it) }
-        } else {
-            null
+        ): Decoder? {
+            if (!DecodeUtils.isAnimatedWebP(result.source.source())) return null
+            val source = result.source.toByteBufferOrNull() ?: return null
+            val decoderSource = if (result.source.metadata is ByteBufferMetadata || !source.isDirect) {
+                source.copyDirectBufferRemaining()
+            } else {
+                source
+            }
+            return AnimatedWebPDecoder(decoderSource)
         }
     }
 }

@@ -389,7 +389,7 @@ class MainActivity : AppCompatActivity() {
                                     if (!IntentPolicy.isInternalIntentTrusted(
                                             intent.action,
                                             intent.getStringExtra(InternalIntentGuard.EXTRA_TOKEN),
-                                            InternalIntentGuard.token,
+                                            InternalIntentGuard.persistentToken,
                                             restrictedInternalActions,
                                         )
                                     ) {
@@ -406,7 +406,7 @@ class MainActivity : AppCompatActivity() {
                                     if (!IntentPolicy.isInternalIntentTrusted(
                                             intent.action,
                                             intent.getStringExtra(InternalIntentGuard.EXTRA_TOKEN),
-                                            InternalIntentGuard.token,
+                                            InternalIntentGuard.persistentToken,
                                             restrictedInternalActions,
                                         )
                                     ) {
